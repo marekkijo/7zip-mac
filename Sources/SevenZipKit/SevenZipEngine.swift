@@ -1,0 +1,238 @@
+import Foundation
+
+/// Context needed to modify an existing (possibly encrypted) archive.
+public struct UpdateContext: Sendable {
+    public var password: String?
+    public var encryptHeaders: Bool
+    public init(password: String? = nil, encryptHeaders: Bool = false) {
+        self.password = password
+        self.encryptHeaders = encryptHeaders
+    }
+
+    var switches: [String] {
+        var a: [String] = []
+        if let p = password, !p.isEmpty {
+            a.append("-p\(p)")
+            if encryptHeaders { a.append("-mhe=on") }
+        }
+        return a
+    }
+}
+
+/// Wrapper around the `7zz` command line tool.
+public final class SevenZipEngine: @unchecked Sendable {
+    public let executableURL: URL
+
+    /// Common switches: UTF-8 console, progress to stdout, errors to stderr.
+    static let commonSwitches = ["-sccUTF-8", "-bso1", "-bse2", "-bsp1"]
+
+    public init(executableURL: URL) {
+        self.executableURL = executableURL
+    }
+
+    /// Creates an engine using the first 7zz found, or throws `.executableNotFound`.
+    public static func located() throws -> SevenZipEngine {
+        guard let url = SevenZipLocator.locate() else { throw SevenZipError.executableNotFound }
+        return SevenZipEngine(executableURL: url)
+    }
+
+    /// Version banner, e.g. "7-Zip (z) 25.00 (arm64)".
+    public func version() async -> String? {
+        let runner = ProcessRunner(executable: executableURL, arguments: ["i", "-sccUTF-8"], currentDirectory: nil, job: nil)
+        guard let r = try? await runner.run() else { return nil }
+        return r.output.split(whereSeparator: \.isNewline).first { $0.hasPrefix("7-Zip") }.map(String.init)
+    }
+
+    // MARK: Low level
+
+    @discardableResult
+    func run(_ args: [String], cwd: URL? = nil, job: JobController?) async throws -> CommandResult {
+        let runner = ProcessRunner(executable: executableURL, arguments: args, currentDirectory: cwd, job: job)
+        return try await runner.run()
+    }
+
+    private func passwordSwitch(_ password: String?) -> [String] {
+        guard let password else { return [] }
+        return ["-p\(password)"]
+    }
+
+    // MARK: List
+
+    /// Lists the archive. If `password` is nil and the archive needs one,
+    /// the job's interaction is asked; without interaction `.passwordRequired` is thrown.
+    public func list(archive: URL, password: String? = nil, job: JobController? = nil) async throws -> ArchiveListing {
+        var args = ["l", "-slt", "-sccUTF-8", "-bse2"]
+        args += passwordSwitch(password)
+        args += ["--", archive.path]
+        let result = try await run(args, job: job)
+        let defaultName = archive.deletingPathExtension().lastPathComponent
+        var listing = ListingParser.parse(result.output, defaultName: defaultName.isEmpty ? "[Content]" : defaultName)
+        if !result.errorOutput.isEmpty {
+            listing.warnings += result.errorOutput.split(whereSeparator: \.isNewline).map(String.init)
+                .filter { $0.hasPrefix("WARNING") || $0.hasPrefix("ERROR") }
+        }
+        return listing
+    }
+
+    // MARK: Test
+
+    public func test(archive: URL, items: [String] = [], password: String? = nil, job: JobController? = nil) async throws -> CommandResult {
+        var args = ["t"] + Self.commonSwitches + ["-spd"]
+        args += passwordSwitch(password)
+        args += ["--", archive.path] + items
+        return try await run(args, job: job)
+    }
+
+    // MARK: Extract
+
+    /// Extracts `items` (archive paths; empty = everything) to `destination`,
+    /// preserving the full archive paths (or none with `.noPaths`).
+    @discardableResult
+    public func extract(archive: URL, items: [String] = [], to destination: URL,
+                        pathMode: PathMode = .fullPaths, overwrite: OverwriteMode = .ask,
+                        password: String? = nil, job: JobController? = nil) async throws -> CommandResult {
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+        var args = [pathMode == .fullPaths ? "x" : "e"] + Self.commonSwitches + ["-spd", "-o\(destination.path)"]
+        if let s = overwrite.switchArgument { args.append(s) }
+        else if job?.interaction == nil { args.append("-aoa") }
+        args += passwordSwitch(password)
+        args += ["--", archive.path] + items
+        return try await run(args, job: job)
+    }
+
+    /// Extracts items that live inside `baseFolder` (an archive path, "" = root),
+    /// placing them relative to that folder in `destination` — like extracting a
+    /// selection from inside a folder in the 7-Zip File Manager.
+    @discardableResult
+    public func extractRelative(archive: URL, items: [String], baseFolder: String, to destination: URL,
+                                overwrite: OverwriteMode = .ask, password: String? = nil,
+                                job: JobController? = nil) async throws -> CommandResult {
+        let base = baseFolder.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        if base.isEmpty {
+            return try await extract(archive: archive, items: items, to: destination, pathMode: .fullPaths,
+                                     overwrite: overwrite, password: password, job: job)
+        }
+        let fm = FileManager.default
+        try fm.createDirectory(at: destination, withIntermediateDirectories: true)
+        // Stage next to the destination so the final move is a cheap rename.
+        let staging = destination.appendingPathComponent(".7zm-staging-\(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: staging) }
+        let result = try await extract(archive: archive, items: items, to: staging, pathMode: .fullPaths,
+                                       overwrite: .overwrite, password: password, job: job)
+        let stagedBase = staging.appendingPathComponent(base, isDirectory: true)
+        let merger = FileMerger(mode: overwrite, interaction: job?.interaction)
+        let tops = (try? fm.contentsOfDirectory(at: stagedBase, includingPropertiesForKeys: nil)) ?? []
+        for top in tops {
+            try await job?.checkpoint()
+            try await merger.move(top, into: destination)
+        }
+        return result
+    }
+
+    // MARK: Add
+
+    /// Adds files (absolute URLs) to `archive`, stored relative to their parent
+    /// folder (or with absolute paths per options). If `intoFolder` is non-empty
+    /// the files are stored under that archive folder.
+    @discardableResult
+    public func add(files: [URL], to archive: URL, options: AddOptions, intoFolder: String = "",
+                    job: JobController? = nil) async throws -> CommandResult {
+        guard !files.isEmpty else { return CommandResult(exitCode: 0, output: "", errorOutput: "") }
+        let folder = intoFolder.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        var args = ["a"] + Self.commonSwitches + ["-spd"] + options.switches()
+
+        if folder.isEmpty || options.pathMode == .absolute {
+            // Group by parent directory: 7-Zip stores a relative path for each
+            // argument, so run from the common parent when possible.
+            let parents = Set(files.map { $0.deletingLastPathComponent().standardizedFileURL.path })
+            if parents.count == 1, let p = parents.first, options.pathMode == .relative {
+                args += ["--", archive.path] + files.map { $0.lastPathComponent }
+                return try await run(args, cwd: URL(fileURLWithPath: p, isDirectory: true), job: job)
+            }
+            args += ["--", archive.path] + files.map { $0.path }
+            return try await run(args, job: job)
+        }
+
+        // Stage symlinks under <tmp>/<folder>/name; 7-Zip follows them (unless -snl).
+        let fm = FileManager.default
+        let stage = fm.temporaryDirectory.appendingPathComponent("7zm-add-\(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: stage) }
+        let target = stage.appendingPathComponent(folder, isDirectory: true)
+        try fm.createDirectory(at: target, withIntermediateDirectories: true)
+        for f in files {
+            try fm.createSymbolicLink(at: target.appendingPathComponent(f.lastPathComponent), withDestinationURL: f)
+        }
+        // Symlinks must be followed here, and -sdel would only delete the links.
+        args.removeAll { $0 == "-snl" }
+        let relativeItems = files.map { folder + "/" + $0.lastPathComponent }
+        args += ["--", archive.path] + relativeItems
+        let result = try await run(args, cwd: stage, job: job)
+        if options.deleteAfterCompression {
+            for f in files { try? fm.removeItem(at: f) }
+        }
+        return result
+    }
+
+    /// Adds/updates a file that sits at `root/<relativePath>` into the archive at
+    /// the same relative path (used to write back files edited from a temp copy).
+    @discardableResult
+    public func update(archive: URL, root: URL, relativePaths: [String], context: UpdateContext = UpdateContext(),
+                       job: JobController? = nil) async throws -> CommandResult {
+        var args = ["a"] + Self.commonSwitches + ["-spd"] + context.switches
+        args += ["--", archive.path] + relativePaths
+        return try await run(args, cwd: root, job: job)
+    }
+
+    // MARK: Delete / Rename
+
+    @discardableResult
+    public func delete(items: [String], from archive: URL, context: UpdateContext = UpdateContext(),
+                       job: JobController? = nil) async throws -> CommandResult {
+        guard !items.isEmpty else { return CommandResult(exitCode: 0, output: "", errorOutput: "") }
+        let args = ["d"] + Self.commonSwitches + ["-spd"] + context.switches + ["--", archive.path] + items
+        return try await run(args, job: job)
+    }
+
+    /// Renames an item (files or folders; folder contents follow).
+    @discardableResult
+    public func rename(item: String, to newPath: String, in archive: URL, context: UpdateContext = UpdateContext(),
+                       job: JobController? = nil) async throws -> CommandResult {
+        let args = ["rn"] + Self.commonSwitches + ["-spd"] + context.switches + ["--", archive.path, item, newPath]
+        return try await run(args, job: job)
+    }
+
+    /// Creates an empty folder inside an archive.
+    @discardableResult
+    public func createFolder(named path: String, in archive: URL, context: UpdateContext = UpdateContext(),
+                             job: JobController? = nil) async throws -> CommandResult {
+        let fm = FileManager.default
+        let stage = fm.temporaryDirectory.appendingPathComponent("7zm-mkdir-\(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: stage) }
+        let clean = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        try fm.createDirectory(at: stage.appendingPathComponent(clean, isDirectory: true), withIntermediateDirectories: true)
+        return try await update(archive: archive, root: stage, relativePaths: [clean], context: context, job: job)
+    }
+}
+
+/// Locates the 7zz binary.
+public enum SevenZipLocator {
+    public static var candidatePaths: [String] {
+        var paths = ["/opt/homebrew/bin/7zz", "/usr/local/bin/7zz"]
+        if let override = UserDefaults.standard.string(forKey: "SevenZipExecutablePath"), !override.isEmpty {
+            paths.insert(override, at: 0)
+        }
+        let envPath = ProcessInfo.processInfo.environment["PATH"] ?? ""
+        for dir in envPath.split(separator: ":") {
+            paths.append(String(dir) + "/7zz")
+        }
+        return paths
+    }
+
+    public static func locate() -> URL? {
+        let fm = FileManager.default
+        for p in candidatePaths where fm.isExecutableFile(atPath: p) {
+            return URL(fileURLWithPath: p)
+        }
+        return nil
+    }
+}

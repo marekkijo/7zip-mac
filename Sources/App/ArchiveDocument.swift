@@ -1,0 +1,72 @@
+import AppKit
+import SevenZipKit
+
+/// Read-only (viewer) NSDocument for an archive. The archive is never loaded
+/// into memory; 7zz lists and modifies it in place.
+@objc(ArchiveDocument)
+final class ArchiveDocument: NSDocument {
+    private(set) var model: ArchiveViewModel?
+    private var reloadWorkItem: DispatchWorkItem?
+
+    override class var autosavesInPlace: Bool { false }
+    override class func canConcurrentlyReadDocuments(ofType typeName: String) -> Bool { true }
+    override var isEntireFileLoaded: Bool { false }
+
+    override func read(from url: URL, ofType typeName: String) throws {
+        guard SevenZipLocator.locate() != nil else {
+            DispatchQueue.main.async { AppDelegate.shared?.showWelcome() }
+            throw NSError(domain: "SevenZipManager", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: "7-Zip (7zz) is not installed.",
+                NSLocalizedRecoverySuggestionErrorKey: "Install it with Homebrew:\n\nbrew install sevenzip",
+            ])
+        }
+        if let model {
+            DispatchQueue.main.async { model.reload() }
+        }
+    }
+
+    override func makeWindowControllers() {
+        guard let url = fileURL, let engine = try? SevenZipEngine.located() else { return }
+        let model = ArchiveViewModel(archiveURL: url, engine: engine)
+        model.document = self
+        self.model = model
+        let wc = ArchiveWindowController(model: model)
+        addWindowController(wc)
+        model.reload()
+    }
+
+    override func close() {
+        model?.cleanup()
+        super.close()
+    }
+
+    // MARK: File presenting
+    // 7zz rewrites archives via a temp file + rename. Don't let NSDocument treat
+    // that as the document moving or being deleted; just refresh the listing.
+
+    override func presentedItemDidChange() {
+        DispatchQueue.main.async { [weak self] in self?.scheduleExternalReload() }
+    }
+
+    override func presentedItemDidMove(to newURL: URL) {
+        DispatchQueue.main.async { [weak self] in self?.scheduleExternalReload() }
+    }
+
+    override func accommodatePresentedItemDeletion(completionHandler: @escaping (Error?) -> Void) {
+        completionHandler(nil)
+        DispatchQueue.main.async { [weak self] in self?.scheduleExternalReload() }
+    }
+
+    private func scheduleExternalReload() {
+        guard let model, !model.isBusy else { return }
+        reloadWorkItem?.cancel()
+        let item = DispatchWorkItem { [weak model] in
+            guard let model, !model.isBusy else { return }
+            if FileManager.default.fileExists(atPath: model.archiveURL.path) {
+                model.reloadIfChangedOnDisk()
+            }
+        }
+        reloadWorkItem = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: item)
+    }
+}

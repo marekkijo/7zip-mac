@@ -1,0 +1,63 @@
+name: SevenZipManager
+options:
+  bundleIdPrefix: com.marekkijo
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    DEAD_CODE_STRIPPING: YES
+targets:
+  SevenZipKit:
+    type: framework
+    platform: macOS
+    sources:
+      - Sources/SevenZipKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.marekkijo.SevenZipKit
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+  SevenZipManager:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/App
+    dependencies:
+      - target: SevenZipKit
+    settings:
+      base:
+        PRODUCT_NAME: "7-Zip Manager"
+        PRODUCT_MODULE_NAME: SevenZipManager
+        PRODUCT_BUNDLE_IDENTIFIER: com.marekkijo.SevenZipManager
+        INFOPLIST_FILE: Sources/App/Info.plist
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ENABLE_HARDENED_RUNTIME: YES
+        COMBINE_HIDPI_IMAGES: YES
+  SevenZipKitTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/SevenZipKitTests
+    dependencies:
+      - target: SevenZipKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.marekkijo.SevenZipKitTests
+schemes:
+  SevenZipManager:
+    build:
+      targets:
+        SevenZipManager: all
+        SevenZipKitTests: [test]
+    test:
+      targets:
+        - SevenZipKitTests

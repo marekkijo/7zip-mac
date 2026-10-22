@@ -1,0 +1,120 @@
+import XCTest
+@testable import SevenZipKit
+
+final class ParserTests: XCTestCase {
+    func testProgressParsing() {
+        XCTAssertEqual(ProcessRunner.parseProgress("  2% 1 + src/big.bin"),
+                       JobProgress(percent: 2, currentFile: "src/big.bin", filesDone: 1))
+        XCTAssertEqual(ProcessRunner.parseProgress(" 45% 13 - folder/file name.txt"),
+                       JobProgress(percent: 45, currentFile: "folder/file name.txt", filesDone: 13))
+        XCTAssertEqual(ProcessRunner.parseProgress("  0%"), JobProgress(percent: 0))
+        XCTAssertEqual(ProcessRunner.parseProgress("100% 3"), JobProgress(percent: 100, filesDone: 3))
+        XCTAssertNil(ProcessRunner.parseProgress("Archive size: 270 bytes (1 KiB)"))
+        XCTAssertNil(ProcessRunner.parseProgress("50% done of something else entirely ok"))
+    }
+
+    func testOverwriteBlockParsing() {
+        let text = """
+        Would you like to replace the existing file:
+          Path:     out/src/sub/b.txt
+          Size:     6 bytes (1 KiB)
+          Modified: 2026-12-03 00:29:11
+        with the file from archive:
+          Path:     src/sub/b.txt
+          Size:     7 bytes (1 KiB)
+          Modified: 2026-12-04 00:29:11
+
+        """
+        let r = ProcessRunner.parseOverwriteBlock(text)
+        XCTAssertEqual(r.existingPath, "out/src/sub/b.txt")
+        XCTAssertEqual(r.newPath, "src/sub/b.txt")
+        XCTAssertEqual(r.existingSize, "6 bytes (1 KiB)")
+        XCTAssertEqual(r.newModified, "2026-12-04 00:29:11")
+    }
+
+    func testUTF8Splitter() {
+        let full = Data("aż".utf8) // 'ż' = 2 bytes
+        let (t1, rest1) = UTF8Splitter.split(full.prefix(2))
+        XCTAssertEqual(t1, "a")
+        XCTAssertEqual(rest1.count, 1)
+        var d = rest1
+        d.append(full.suffix(1))
+        let (t2, rest2) = UTF8Splitter.split(d)
+        XCTAssertEqual(t2, "ż")
+        XCTAssertTrue(rest2.isEmpty)
+    }
+
+    func testListingParserHeaderAndEntries() {
+        let text = """
+        7-Zip (z) 25.00
+
+        Listing archive: x.7z
+
+        --
+        Path = x.7z
+        Type = 7z
+        Solid = +
+
+        ----------
+        Path = dir
+        Size = 0
+        Attributes = D drwxr-xr-x
+        Modified = 2026-01-02 03:04:05.123
+
+        Path = dir/f = g.txt
+        Size = 10
+        Packed Size = 8
+        Encrypted = +
+        CRC = ABCD1234
+        Method = LZMA2:12 7zAES:19
+
+        Path = other\\win.txt
+        Size = 3
+
+        """
+        let l = ListingParser.parse(text)
+        XCTAssertEqual(l.type, "7z")
+        XCTAssertEqual(l.property("Solid"), "+")
+        XCTAssertEqual(l.entries.count, 3)
+        let f = l.node(at: "dir/f = g.txt")
+        XCTAssertEqual(f?.size, 10)
+        XCTAssertEqual(f?.packedSize, 8)
+        XCTAssertEqual(f?.crc, "ABCD1234")
+        XCTAssertTrue(f?.encrypted ?? false)
+        XCTAssertNotNil(l.node(at: "dir")?.modified)
+        XCTAssertTrue(l.node(at: "dir")!.encrypted)
+        XCTAssertNotNil(l.node(at: "other/win.txt"))
+        XCTAssertEqual(l.root.size, 13)
+    }
+
+    func testSizeFormat() {
+        XCTAssertEqual(SizeFormat.switchValue(64 << 20), "64m")
+        XCTAssertEqual(SizeFormat.switchValue(1 << 30), "1g")
+        XCTAssertEqual(SizeFormat.switchValue(1000), "1000b")
+        XCTAssertEqual(SizeFormat.parse("100M"), 100 << 20)
+        XCTAssertEqual(SizeFormat.parse("1.5g"), UInt64(1.5 * Double(1 << 30)))
+        XCTAssertEqual(SizeFormat.parse("4096"), 4096)
+        XCTAssertNil(SizeFormat.parse("abc"))
+    }
+
+    func testAddOptionSwitches() {
+        var o = AddOptions()
+        o.level = 9
+        o.dictionarySize = 64 << 20
+        o.wordSize = 64
+        o.solidBlock = .bytes(4 << 30)
+        o.threads = 4
+        o.volumeSize = 100 << 20
+        o.password = "p"
+        o.encryptFileNames = true
+        o.deleteAfterCompression = true
+        let s = o.switches()
+        XCTAssertEqual(s, ["-t7z", "-mx=9", "-m0=LZMA2:d=64m:fb=64", "-ms=4g", "-mmt=4", "-v100m",
+                           "-up1q1r2x2y2z2w2", "-pp", "-mhe=on", "-sdel"])
+        var z = AddOptions(format: .zip)
+        z.password = "p"
+        z.encryptionMethod = .aes256
+        XCTAssertTrue(z.switches().contains("-mem=AES256"))
+        XCTAssertFalse(z.switches().contains { $0.hasPrefix("-mhe") })
+    }
+}

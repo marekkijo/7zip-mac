@@ -1,0 +1,310 @@
+import Foundation
+
+/// One item as reported by `7zz l -slt`.
+public struct ArchiveEntry: Hashable, Sendable {
+    public var path: String
+    public var isDirectory: Bool
+    public var size: UInt64?
+    public var packedSize: UInt64?
+    public var modified: Date?
+    public var created: Date?
+    public var accessed: Date?
+    public var crc: String?
+    public var encrypted: Bool
+    public var method: String?
+    public var attributes: String?
+    public var comment: String?
+    /// All raw key/value pairs, in order.
+    public var properties: [KeyValue]
+
+    public var name: String { (path as NSString).lastPathComponent }
+}
+
+public struct KeyValue: Hashable, Sendable {
+    public var key: String
+    public var value: String
+    public init(_ key: String, _ value: String) { self.key = key; self.value = value }
+}
+
+/// Node in the archive directory tree. Directories may be implicit
+/// (present only as a prefix of other paths).
+public final class ArchiveNode: Hashable, Identifiable {
+    public let name: String
+    public let path: String
+    public private(set) var entry: ArchiveEntry?
+    public let isDirectory: Bool
+    public private(set) weak var parent: ArchiveNode?
+    public private(set) var children: [ArchiveNode] = []
+    private var childIndex: [String: Int] = [:]
+
+    // Aggregated values (for directories: sum over descendants).
+    public private(set) var size: UInt64 = 0
+    public private(set) var packedSize: UInt64 = 0
+    public private(set) var fileCount: Int = 0
+    public private(set) var folderCount: Int = 0
+    public private(set) var containsEncrypted = false
+
+    public var id: String { path }
+    public var modified: Date? { entry?.modified }
+    public var crc: String? { entry?.crc }
+    public var method: String? { entry?.method }
+    public var encrypted: Bool { isDirectory ? containsEncrypted : (entry?.encrypted ?? false) }
+    public var isRoot: Bool { parent == nil }
+
+    init(name: String, path: String, isDirectory: Bool, parent: ArchiveNode?) {
+        self.name = name
+        self.path = path
+        self.isDirectory = isDirectory
+        self.parent = parent
+    }
+
+    public static func == (lhs: ArchiveNode, rhs: ArchiveNode) -> Bool { lhs === rhs }
+    public func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
+
+    public func child(named name: String) -> ArchiveNode? {
+        childIndex[name].map { children[$0] }
+    }
+
+    fileprivate func addChild(_ node: ArchiveNode) {
+        childIndex[node.name] = children.count
+        children.append(node)
+    }
+
+    fileprivate func replaceChild(named name: String, with node: ArchiveNode) {
+        if let i = childIndex[name] { children[i] = node } else { addChild(node) }
+    }
+
+    fileprivate func setEntry(_ e: ArchiveEntry) { entry = e }
+
+    fileprivate func aggregate() {
+        if !isDirectory {
+            size = entry?.size ?? 0
+            packedSize = entry?.packedSize ?? 0
+            fileCount = 0
+            folderCount = 0
+            containsEncrypted = entry?.encrypted ?? false
+            return
+        }
+        var s: UInt64 = 0, p: UInt64 = 0, f = 0, d = 0, enc = false
+        for c in children {
+            c.aggregate()
+            s &+= c.size
+            p &+= c.packedSize
+            if c.isDirectory { d += 1 + c.folderCount; f += c.fileCount } else { f += 1 }
+            enc = enc || c.encrypted
+        }
+        size = s; packedSize = p; fileCount = f; folderCount = d; containsEncrypted = enc
+    }
+
+    /// All descendant nodes (depth first), excluding self.
+    public func descendants() -> [ArchiveNode] {
+        var out: [ArchiveNode] = []
+        var stack = children.reversed() as [ArchiveNode]
+        while let n = stack.popLast() {
+            out.append(n)
+            stack.append(contentsOf: n.children.reversed())
+        }
+        return out
+    }
+
+    /// Path components from root (exclusive) to self.
+    public var pathComponents: [ArchiveNode] {
+        var out: [ArchiveNode] = []
+        var n: ArchiveNode? = self
+        while let cur = n, !cur.isRoot { out.append(cur); n = cur.parent }
+        return out.reversed()
+    }
+}
+
+/// Parsed result of listing an archive.
+public struct ArchiveListing {
+    /// Properties of the archive itself (Type, Physical Size, Method, Solid, ...).
+    /// For nested containers (e.g. tar inside gz) the outermost level comes first.
+    public var archiveProperties: [KeyValue]
+    public var entries: [ArchiveEntry]
+    public var root: ArchiveNode
+    public var warnings: [String]
+
+    public var type: String? { archiveProperties.last(where: { $0.key == "Type" })?.value }
+
+    public func property(_ key: String) -> String? {
+        archiveProperties.last(where: { $0.key == key })?.value
+    }
+
+    public func node(at path: String) -> ArchiveNode? {
+        if path.isEmpty { return root }
+        var n = root
+        for comp in path.split(separator: "/") {
+            guard let c = n.child(named: String(comp)) else { return nil }
+            n = c
+        }
+        return n
+    }
+
+    /// Name of the single top-level folder, if the archive contains exactly one
+    /// top-level item and it is a folder.
+    public var singleRootFolderName: String? {
+        guard root.children.count == 1, let only = root.children.first, only.isDirectory else { return nil }
+        return only.name
+    }
+
+    /// Compressed single streams (gzip, bzip2, ...) hold one unnamed item;
+    /// extract them without an item filter.
+    public var isSingleStream: Bool {
+        guard let t = type?.lowercased() else { return false }
+        return ["gzip", "bzip2", "xz", "lzma", "zstd", "z", "lz", "lz4", "brotli", "lzip"].contains(t)
+    }
+
+    /// Whether 7-Zip can modify archives of this type (add / delete / rename).
+    public var isUpdatable: Bool {
+        guard let t = type?.lowercased() else { return false }
+        return ["7z", "zip", "tar", "wim", "gzip", "bzip2", "xz", "zstd"].contains(t)
+    }
+}
+
+enum ListingParser {
+    /// `defaultName` is used for items without a path (e.g. bzip2 streams).
+    static func parse(_ text: String, defaultName: String = "[Content]") -> ArchiveListing {
+        var archiveProps: [KeyValue] = []
+        var entries: [ArchiveEntry] = []
+        var warnings: [String] = []
+
+        // Split header ("--" ... "----------") and entries.
+        let lines = text.components(separatedBy: "\n").map { $0.hasSuffix("\r") ? String($0.dropLast()) : $0 }
+        var i = 0
+        var inHeader = false
+        var sawSeparator = false
+        while i < lines.count {
+            let line = lines[i]
+            if line == "----------" { sawSeparator = true; i += 1; break }
+            if line == "--" { inHeader = true; i += 1; continue }
+            if inHeader, let kv = splitKV(line) {
+                archiveProps.append(kv)
+            } else if line.hasPrefix("WARNING") || line.hasPrefix("ERROR") || line.hasPrefix("Warnings:") || line.hasPrefix("Errors:") {
+                warnings.append(line)
+            }
+            i += 1
+        }
+        if !sawSeparator {
+            // `-ba` style output (no header): everything is entries.
+            i = 0
+            archiveProps = []
+        }
+
+        var current: [KeyValue] = []
+        func flush() {
+            if !current.isEmpty, let e = makeEntry(current, defaultName: defaultName) { entries.append(e) }
+            current = []
+        }
+        while i < lines.count {
+            let line = lines[i]
+            if line.isEmpty {
+                flush()
+            } else if let kv = splitKV(line) {
+                if kv.key == "Path" && current.contains(where: { $0.key == "Path" }) { flush() }
+                current.append(kv)
+            } else if line.hasPrefix("WARNING") || line.hasPrefix("ERROR") {
+                warnings.append(line)
+            }
+            i += 1
+        }
+        flush()
+
+        let root = buildTree(entries)
+        return ArchiveListing(archiveProperties: archiveProps, entries: entries, root: root, warnings: warnings)
+    }
+
+    static func splitKV(_ line: String) -> KeyValue? {
+        guard let r = line.range(of: " = ") else {
+            if line.hasSuffix(" =") { return KeyValue(String(line.dropLast(2)), "") }
+            return nil
+        }
+        return KeyValue(String(line[..<r.lowerBound]), String(line[r.upperBound...]))
+    }
+
+    private static let dateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return f
+    }()
+
+    static func parseDate(_ s: String?) -> Date? {
+        guard let s, s.count >= 19 else { return nil }
+        return dateFormatter.date(from: String(s.prefix(19)))
+    }
+
+    static func makeEntry(_ kvs: [KeyValue], defaultName: String = "[Content]") -> ArchiveEntry? {
+        var dict: [String: String] = [:]
+        for kv in kvs where dict[kv.key] == nil { dict[kv.key] = kv.value }
+        var path = dict["Path"] ?? defaultName
+        if path.isEmpty { path = defaultName }
+        path = path.replacingOccurrences(of: "\\", with: "/")
+        while path.hasPrefix("./") { path.removeFirst(2) }
+        while path.hasPrefix("/") { path.removeFirst() }
+        while path.hasSuffix("/") { path.removeLast() }
+        guard !path.isEmpty else { return nil }
+        let attr = dict["Attributes"]
+        let isDir = dict["Folder"] == "+" || (attr?.hasPrefix("D") ?? false)
+        func num(_ k: String) -> UInt64? { dict[k].flatMap { UInt64($0) } }
+        func nonEmpty(_ k: String) -> String? { dict[k].flatMap { $0.isEmpty ? nil : $0 } }
+        return ArchiveEntry(
+            path: path,
+            isDirectory: isDir,
+            size: num("Size"),
+            packedSize: num("Packed Size"),
+            modified: parseDate(dict["Modified"]),
+            created: parseDate(dict["Created"]),
+            accessed: parseDate(dict["Accessed"]),
+            crc: nonEmpty("CRC"),
+            encrypted: dict["Encrypted"] == "+",
+            method: nonEmpty("Method"),
+            attributes: nonEmpty("Attributes"),
+            comment: nonEmpty("Comment"),
+            properties: kvs)
+    }
+
+    static func buildTree(_ entries: [ArchiveEntry]) -> ArchiveNode {
+        let root = ArchiveNode(name: "", path: "", isDirectory: true, parent: nil)
+        for e in entries {
+            let comps = e.path.split(separator: "/").map(String.init)
+            var node = root
+            for (idx, comp) in comps.enumerated() {
+                let isLast = idx == comps.count - 1
+                let subPath = comps[0...idx].joined(separator: "/")
+                if isLast {
+                    if let existing = node.child(named: comp) {
+                        if existing.isDirectory == e.isDirectory {
+                            existing.setEntry(e)
+                        } else if e.isDirectory {
+                            // A file with the same name exists; keep the file.
+                        } else if existing.children.isEmpty {
+                            let n = ArchiveNode(name: comp, path: subPath, isDirectory: false, parent: node)
+                            n.setEntry(e)
+                            node.replaceChild(named: comp, with: n)
+                        }
+                    } else {
+                        let n = ArchiveNode(name: comp, path: subPath, isDirectory: e.isDirectory, parent: node)
+                        n.setEntry(e)
+                        node.addChild(n)
+                    }
+                } else {
+                    if let existing = node.child(named: comp), existing.isDirectory {
+                        node = existing
+                    } else {
+                        let n = ArchiveNode(name: comp, path: subPath, isDirectory: true, parent: node)
+                        if node.child(named: comp) != nil {
+                            node.replaceChild(named: comp, with: n)
+                        } else {
+                            node.addChild(n)
+                        }
+                        node = n
+                    }
+                }
+            }
+        }
+        root.aggregate()
+        return root
+    }
+}
