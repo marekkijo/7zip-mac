@@ -32,6 +32,7 @@ final class ArchiveDocument: NSDocument {
         self.model = model
         let wc = ArchiveWindowController(model: model)
         addWindowController(wc)
+        AppDelegate.shared?.closeWelcome()
         model.reload()
     }
 

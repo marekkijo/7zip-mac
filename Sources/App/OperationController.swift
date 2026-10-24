@@ -108,6 +108,7 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
 
     private func finish() {
         showWorkItem?.cancel()
+        showWorkItem = nil
         timer?.invalidate()
         timer = nil
         panel?.delegate = nil
@@ -140,18 +141,34 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
     /// Window to attach prompt sheets to.
     private func promptWindow() -> NSWindow? {
         if let panel { return panel }
+        // Prompt on the archive window; don't pop up the progress panel meanwhile.
+        if let parent = parentWindow, parent.isVisible {
+            showWorkItem?.cancel()
+            promptOpen = true
+            return parent
+        }
         return showPanel()
+    }
+
+    private var promptOpen = false
+
+    private func promptClosed() {
+        guard promptOpen else { return }
+        promptOpen = false
+        let item = DispatchWorkItem { [weak self] in self?.showPanel() }
+        showWorkItem = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: item)
     }
 
     // MARK: SevenZipInteraction
 
     nonisolated func passwordRequested() async -> String? {
-        await MainActor.run { () -> Void in }
-        return await askPassword()
+        await askPassword()
     }
 
     func askPassword() async -> String? {
         let pw = await Prompts.password(message: passwordPromptMessage, window: promptWindow())
+        promptClosed()
         if let pw { enteredPassword = pw }
         return pw
     }
@@ -161,7 +178,9 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
     }
 
     func askOverwrite(_ request: OverwriteRequest) async -> OverwriteAnswer {
-        await Prompts.overwrite(request, window: promptWindow())
+        let answer = await Prompts.overwrite(request, window: promptWindow())
+        promptClosed()
+        return answer
     }
 }
 

@@ -18,7 +18,7 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         window.title = model.archiveName
         window.toolbarStyle = .unified
         window.setFrameAutosaveName("ArchiveWindow")
-        window.tabbingMode = .preferred
+        window.tabbingMode = .automatic
         super.init(window: window)
         model.window = window
         shouldCascadeWindows = true

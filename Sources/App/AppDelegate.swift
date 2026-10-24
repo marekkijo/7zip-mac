@@ -21,9 +21,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        SelfTest.runIfRequested()
+        if ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] != nil { return }
+        #endif
         // Show the welcome window if launched without documents.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            if NSDocumentController.shared.documents.isEmpty && self.addWindows.isEmpty {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            if NSDocumentController.shared.documents.isEmpty && self.addWindows.isEmpty
+                && !NSApp.windows.contains(where: { $0.isVisible && $0.windowController is ArchiveWindowController }) {
                 self.showWelcome()
             }
         }
@@ -61,7 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         welcomeWindow = w
     }
 
-    private func closeWelcome() {
+    func closeWelcome() {
         welcomeWindow?.close()
     }
 
