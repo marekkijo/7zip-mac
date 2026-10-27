@@ -15,7 +15,7 @@ settings:
     DEAD_CODE_STRIPPING: YES
 targets:
   SevenZipKit:
-    type: framework
+    type: framework.static
     platform: macOS
     sources:
       - Sources/SevenZipKit
