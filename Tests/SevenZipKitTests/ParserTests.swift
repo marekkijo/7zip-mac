@@ -118,3 +118,27 @@ final class ParserTests: XCTestCase {
         XCTAssertFalse(z.switches().contains { $0.hasPrefix("-mhe") })
     }
 }
+
+final class HashTests: XCTestCase {
+    func testHashFilesAndFolder() async throws {
+        let engine = try SevenZipEngine.located()
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("7zm-hash-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("sub dir"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let f = dir.appendingPathComponent("hello world.txt")
+        try "hello".write(to: f, atomically: true, encoding: .utf8)
+        try "x".write(to: dir.appendingPathComponent("sub dir/a.txt"), atomically: true, encoding: .utf8)
+
+        let crc = try await engine.hash(files: [f], method: "CRC32")
+        XCTAssertEqual(crc.lines.count, 1)
+        XCTAssertEqual(crc.lines[0].hashes, ["3610A686"])
+        XCTAssertEqual(crc.lines[0].size, 5)
+        XCTAssertEqual(crc.lines[0].path, "hello world.txt")
+
+        let sha = try await engine.hash(files: [f, dir.appendingPathComponent("sub dir")], method: "SHA256")
+        XCTAssertEqual(sha.lines.first { $0.path == "hello world.txt" }?.hashes,
+                       ["2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"])
+        XCTAssertTrue(sha.lines.contains { $0.path.hasSuffix("a.txt") })
+        XCTAssertFalse(sha.summary.isEmpty)
+    }
+}

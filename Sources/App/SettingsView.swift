@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import SevenZipKit
+import FinderSync
 
 struct SettingsView: View {
     @State private var location = AppSettings.extractLocation
@@ -10,6 +11,9 @@ struct SettingsView: View {
     @State private var exePath = AppSettings.executablePathOverride
     @State private var detected = SevenZipLocator.locate()?.path
     @State private var version: String?
+    @State private var cascaded = FinderMenuSettings.cascaded(.standard)
+    @State private var hidden = FinderMenuSettings.hidden(.standard)
+    @State private var extensionEnabled = FIFinderSyncController.isExtensionEnabled
 
     var body: some View {
         Form {
@@ -35,6 +39,32 @@ struct SettingsView: View {
                 folderRow("Temp folder:", text: $tempFolder, placeholder: "System default") { AppSettings.customTempFolder = $0 }
                 Text("Used when opening files from an archive, for Quick Look and for nested archives. Cleaned when the app quits.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Finder context menu") {
+                LabeledContent("Extension:") {
+                    HStack {
+                        Text(extensionEnabled ? "Enabled" : "Not enabled")
+                            .foregroundStyle(extensionEnabled ? .green : .secondary)
+                        Spacer()
+                        Button("Manage…") { FIFinderSyncController.showExtensionManagementInterface() }
+                    }
+                }
+                if !extensionEnabled {
+                    Text("Enable “7-Zip Manager Finder Menu” in System Settings › General › Login Items & Extensions › File Providers / Finder.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Toggle("Cascaded menu (items in a “7-Zip” submenu)", isOn: $cascaded)
+                    .onChange(of: cascaded) { _, v in UserDefaults.standard.set(v, forKey: FinderMenuSettings.cascadedKey) }
+                DisclosureGroup("Menu items") {
+                    ForEach(FinderAction.allCases) { action in
+                        Toggle(action.settingsTitle, isOn: Binding(
+                            get: { !hidden.contains(action) },
+                            set: { on in
+                                if on { hidden.remove(action) } else { hidden.insert(action) }
+                                UserDefaults.standard.set(hidden.map(\.rawValue), forKey: FinderMenuSettings.hiddenKey)
+                            }))
+                    }
+                }
             }
             Section("7-Zip engine") {
                 LabeledContent("Detected:") {

@@ -9,6 +9,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var welcomeWindow: NSWindow?
     private var settingsWindow: NSWindow?
     private var addWindows: Set<NSWindow> = []
+    /// Launched by a Finder menu command: don't show the welcome window.
+    private var launchedForCommand = false
 
     override init() {
         super.init()
@@ -18,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.build()
         _ = NSDocumentController.shared
+        _ = QuickActions.token  // make sure the Finder extension has a token to read
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -27,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         // Show the welcome window if launched without documents.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            if NSDocumentController.shared.documents.isEmpty && self.addWindows.isEmpty
+            if NSDocumentController.shared.documents.isEmpty && self.addWindows.isEmpty && !self.launchedForCommand
                 && !NSApp.windows.contains(where: { $0.isVisible && $0.windowController is ArchiveWindowController }) {
                 self.showWelcome()
             }
@@ -161,11 +164,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Opening files (Finder double-click / drag on Dock icon)
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard ensureEngine() else { return }
-        for url in urls {
-            NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { doc, _, error in
-                if let error { NSApp.presentError(error) }
-                if doc != nil { self.closeWelcome() }
+        let commands = urls.filter { $0.scheme == FinderMenuSettings.urlScheme }
+        if !commands.isEmpty {
+            launchedForCommand = true
+            commands.forEach(QuickActions.handle)
+        }
+        let files = urls.filter(\.isFileURL)
+        guard !files.isEmpty, ensureEngine() else { return }
+        files.forEach { openArchive($0) }
+    }
+
+    /// Opens an archive window; optionally shows its Extract dialog once loaded.
+    func openArchive(_ url: URL, thenExtract: Bool = false) {
+        NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { doc, _, error in
+            if let error { NSApp.presentError(error) }
+            guard let doc = doc as? ArchiveDocument else { return }
+            self.closeWelcome()
+            guard thenExtract, let model = doc.model else { return }
+            Task { @MainActor in
+                for _ in 0..<600 where model.listing == nil && model.loadError == nil {
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                }
+                if model.listing != nil { model.showExtractDialog(selectionOnly: false) }
             }
         }
     }

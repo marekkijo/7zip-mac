@@ -1,0 +1,67 @@
+import Foundation
+
+public struct HashLine: Sendable, Equatable {
+    public var hashes: [String]
+    public var size: UInt64?
+    public var path: String
+}
+
+public struct HashReport: Sendable {
+    public var method: String
+    public var lines: [HashLine]
+    /// Summary lines such as "SHA256 for data: …".
+    public var summary: [String]
+}
+
+extension SevenZipEngine {
+    /// Computes checksums with `7zz h`. `method` is CRC32, CRC64, SHA1, SHA256, … or "*".
+    public func hash(files: [URL], method: String, job: JobController? = nil) async throws -> HashReport {
+        let parents = Set(files.map { $0.deletingLastPathComponent().standardizedFileURL.path })
+        var args = ["h", "-sccUTF-8", "-bse2", "-bsp1", "-spd", "-scrc\(method)", "--"]
+        var cwd: URL?
+        if parents.count == 1, let p = parents.first {
+            cwd = URL(fileURLWithPath: p, isDirectory: true)
+            args += files.map(\.lastPathComponent)
+        } else {
+            args += files.map(\.path)
+        }
+        let result = try await run(args, cwd: cwd, job: job)
+        return Self.parseHashOutput(result.output, method: method)
+    }
+
+    static func parseHashOutput(_ text: String, method: String) -> HashReport {
+        var lines: [HashLine] = []
+        var summary: [String] = []
+        var inTable = false
+        for raw in text.components(separatedBy: "\n") {
+            let line = raw.trimmingCharacters(in: CharacterSet(charactersIn: "\r"))
+            if line.hasPrefix("----") {
+                inTable.toggle()
+                continue
+            }
+            if inTable {
+                // "<hash> [<hash> …] <size> <name>"; names may contain spaces.
+                let parts = line.split(separator: " ", omittingEmptySubsequences: true)
+                guard parts.count >= 2 else { continue }
+                var hashes: [String] = []
+                var idx = 0
+                while idx < parts.count, parts[idx].allSatisfy({ $0.isHexDigit || $0 == "-" }), parts[idx].count >= 8 {
+                    hashes.append(String(parts[idx])); idx += 1
+                }
+                var size: UInt64?
+                if idx < parts.count, let s = UInt64(parts[idx]) { size = s; idx += 1 }
+                // Recover the name with its original spacing: skip `idx` tokens.
+                var rest = Substring(line)
+                for _ in 0..<idx {
+                    rest = rest.drop(while: { $0 == " " })
+                    rest = rest.drop(while: { $0 != " " })
+                }
+                let name = String(rest.drop(while: { $0 == " " }))
+                if !hashes.isEmpty && !name.isEmpty { lines.append(HashLine(hashes: hashes, size: size, path: name)) }
+            } else if line.contains(" for data") || line.hasPrefix("Files:") || line.hasPrefix("Folders:") || line.hasPrefix("Size:") {
+                summary.append(line)
+            }
+        }
+        return HashReport(method: method, lines: lines, summary: summary)
+    }
+}
