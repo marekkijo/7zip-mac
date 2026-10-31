@@ -77,24 +77,7 @@ schemes:
     build:
       targets:
         SevenZipManager: all
-        FinderExtension:
-    type: app-extension
-    platform: macOS
-    sources:
-      - Sources/FinderExtension
-      - Sources/Shared
-    settings:
-      base:
-        PRODUCT_NAME: FinderExtension
-        PRODUCT_MODULE_NAME: FinderExtension
-        PRODUCT_BUNDLE_IDENTIFIER: com.marekkijo.SevenZipManager.FinderExtension
-        INFOPLIST_FILE: Sources/FinderExtension/Info.plist
-        CODE_SIGN_ENTITLEMENTS: Sources/FinderExtension/FinderExtension.entitlements
-        MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "1"
-        ENABLE_HARDENED_RUNTIME: YES
-        SKIP_INSTALL: YES
-  SevenZipKitTests: [test]
+        SevenZipKitTests: [test]
     test:
       targets:
         - SevenZipKitTests

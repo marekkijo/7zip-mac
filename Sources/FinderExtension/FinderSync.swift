@@ -40,7 +40,7 @@ final class FinderSync: FIFinderSync {
             if action == .open && archives.count != 1 { continue }
             let name = action.needsArchive ? extractName : addName
             let item = NSMenuItem(title: action.title(name: name, multiple: archives.count > 1 || (multiple && action.needsArchive)),
-                                  action: #selector(perform(_:)), keyEquivalent: "")
+                                  action: #selector(runAction(_:)), keyEquivalent: "")
             item.target = self
             item.tag = FinderAction.allCases.firstIndex(of: action) ?? 0
             if action.isChecksum { checksums.append(item) } else { main.append(item) }
@@ -71,7 +71,7 @@ final class FinderSync: FIFinderSync {
         return menu
     }
 
-    @objc private func perform(_ sender: NSMenuItem) {
+    @objc func runAction(_ sender: NSMenuItem) {
         let all = FinderAction.allCases
         guard sender.tag >= 0, sender.tag < all.count else { return }
         let action = all[sender.tag]
