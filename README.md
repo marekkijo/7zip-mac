@@ -29,7 +29,7 @@ xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configura
 
 The app ends up at `~/Library/Developer/Xcode/DerivedData/SevenZipManager-*/Build/Products/Release/7-Zip Manager.app`.
 To put it somewhere predictable, add `-derivedDataPath build`; then it is at
-`build/Build/Products/Release/7-Zip Manager.app`.
+`build/Build/Products/Release/7-Zip Manager.app` (or use `-derivedDataPath build/rel` like the current local build).
 
 Tests (XCTest against the real `7zz`, using temp files):
 
@@ -50,7 +50,9 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip M
 | --- | --- |
 | `project.yml` | XcodeGen spec (targets: `SevenZipKit`, `SevenZipManager`, `SevenZipKitTests`) |
 | `Sources/SevenZipKit` | Engine: process runner (progress, prompts, cancel, pause), `l -slt` parser and tree, add options, commands |
-| `Sources/App` | The app: NSDocument viewer, archive window, table, dialogs, settings, menus |
+| `Sources/App` | The app: NSDocument viewer, archive window, table, dialogs, settings, menus, Finder command handler |
+| `Sources/FinderExtension` | Finder Sync extension (sandboxed), Finder context menu |
+| `Sources/Shared` | Finder action definitions and URL format, shared by the app and the extension |
 | `Sources/App/Info.plist` | Document types and UTIs (viewer role) |
 | `Tests/SevenZipKitTests` | Engine and parser tests |
 
@@ -132,6 +134,44 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip M
 - A native **Confirm File Replace** dialog: Yes, Yes to All, No, No to All, Auto Rename, Cancel.
 - A password prompt with *Show password*.
 
+### Finder context menu (Finder Sync extension)
+
+A sandboxed Finder Sync extension (`Sources/FinderExtension`) adds a **7-Zip** submenu to
+Finder's right-click menu. You can switch it to a flat menu in Settings. Commands:
+
+- **Archives only:** Open archive, Extract files…, Extract Here, Extract to "name/" (each
+  archive to its own folder when several are selected), and Test archive.
+- **Any selection:** Add to archive…, Add to "name.7z", Add to "name.zip", Compress to
+  "name.7z" / "name.zip" and email (Mail compose via `NSSharingService`).
+- **CRC SHA submenu:** CRC-32, CRC-64, SHA-1, SHA-256, and * (all methods), via `7zz h`.
+
+How it works:
+
+- The extension never runs `7zz`. It opens a URL like
+  `sevenzipmanager://run?action=…&token=…&path=…`, and the main app does the work, with
+  progress and password prompts.
+- The token is a random value stored in the app's preferences. The extension reads it, and
+  the app's settings, through a read-only sandbox exception for the app's defaults domain. The
+  app ignores URLs without the right token, so web pages and other apps cannot trigger
+  actions.
+- **Quick add** ("Add to name.7z/zip") uses the remembered settings for that format. It
+  never uses a password, volumes, or *delete after compression*.
+- **Extract to "name/"** respects *Eliminate duplication of root folder*.
+- In **Settings › Finder context menu** you can switch between the cascaded and flat menu and
+  choose which items are shown. It also shows whether the extension is enabled.
+
+**Enabling the extension:** open System Settings › General › Login Items & Extensions, then
+under *Extensions* choose *File Providers / Finder* (on older macOS: *Added Extensions*) and
+tick **7-Zip Manager Finder Menu**. The *Manage…* button in Settings opens this pane.
+From the command line:
+
+```bash
+pluginkit -e use -i com.marekkijo.SevenZipManager.FinderExtension
+```
+
+The app has to have been launched once from its final location, so that macOS registers the
+extension. If Finder doesn't show the menu, run `killall Finder`.
+
 ### Other
 
 - File menu: New Archive…, Open…, Open Recent.
@@ -169,7 +209,8 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip M
 ## Differences from Windows 7-Zip (not in v1)
 
 - **No RAR support.** The Homebrew `sevenzip` build has no RAR codec.
-- No Finder context-menu (Finder Sync / Services) integration yet. That is the next step.
+- No Finder toolbar button or drag-and-drop onto the Finder menu; the integration is
+  right-click only.
 - No self-extracting (SFX) archives. They are Windows executables, so the option is shown
   disabled.
 - The Windows File Manager's two-pane file system browser, Copy/Move between panes,
@@ -177,8 +218,8 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip M
   system.
 - Nested archives open as read-only temp copies. Changes inside them are not repacked into the
   parent archive, which Windows 7-Zip does.
-- No Benchmark, no hash calculator (CRC/SHA menu), no Split / Combine files commands, no
-  archive comments editor.
+- No Benchmark, no Split / Combine files commands, no archive comments editor. The CRC/SHA
+  calculator is only in the Finder menu.
 - *Create SFX*, *Compress shared files* and NTFS options are not applicable on macOS.
 - The memory estimate is approximate (LZMA/LZMA2/PPMd formulas), not 7-Zip's exact numbers.
 - No localisation yet (English UI).
