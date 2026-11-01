@@ -170,7 +170,12 @@ struct ArchiveTableView: NSViewRepresentable {
             case "size":
                 tf.stringValue = Self.formatSize(node.size, node: node)
             case "packedSize":
-                tf.stringValue = node.isDirectory || node.entry?.packedSize != nil ? Self.formatSize(node.packedSize, node: node) : ""
+                // Like 7-Zip on Windows: folders show a packed size only when it is known.
+                if node.isDirectory {
+                    tf.stringValue = node.packedSize > 0 ? Self.formatSize(node.packedSize, node: node) : ""
+                } else {
+                    tf.stringValue = node.entry?.packedSize.map { Self.formatSize($0, node: node) } ?? ""
+                }
             case "modified":
                 tf.stringValue = node.modified.map { Self.dateFormatter.string(from: $0) } ?? ""
             case "crc":
@@ -187,10 +192,14 @@ struct ArchiveTableView: NSViewRepresentable {
             return cell
         }
 
-        static func formatSize(_ size: UInt64, node: ArchiveNode) -> String {
+        private static let numberFormatter: NumberFormatter = {
             let f = NumberFormatter()
             f.numberStyle = .decimal
-            return f.string(from: NSNumber(value: size)) ?? "\(size)"
+            return f
+        }()
+
+        static func formatSize(_ size: UInt64, node: ArchiveNode) -> String {
+            numberFormatter.string(from: NSNumber(value: size)) ?? "\(size)"
         }
 
         static func icon(for node: ArchiveNode) -> NSImage {
@@ -367,37 +376,68 @@ final class ArchiveNSTableView: NSTableView, QLPreviewPanelDataSource, QLPreview
     // MARK: Quick Look
 
     func toggleQuickLook() {
-        guard let panel = QLPreviewPanel.shared() else { return }
-        if QLPreviewPanel.sharedPreviewPanelExists() && panel.isVisible {
+        if QLPreviewPanel.sharedPreviewPanelExists(), let panel = QLPreviewPanel.shared(), panel.isVisible {
             panel.orderOut(nil)
             return
         }
         guard let model else { return }
+        let pathsForPreview = model.selectedNodes.filter { !$0.isDirectory }.map(\.path)
         Task { @MainActor in
             let urls = await model.prepareQuickLook()
-            guard !urls.isEmpty else { return }
+            guard !urls.isEmpty, let window = self.window else { return }
             self.previewURLs = urls
-            panel.makeKeyAndOrderFront(nil)
+            self.previewPaths = pathsForPreview
+            // The panel finds its controller through the key window's responder
+            // chain, so make sure this table is first responder of the key window
+            // (a progress panel may have taken key status during extraction).
+            window.makeKeyAndOrderFront(nil)
+            window.makeFirstResponder(self)
+            guard let panel = QLPreviewPanel.shared() else { return }
+            panel.updateController()
+            if panel.dataSource !== self {
+                // Fallback when the responder chain did not reach us.
+                panel.dataSource = self
+                panel.delegate = self
+            }
             panel.reloadData()
+            panel.currentPreviewItemIndex = 0
+            panel.makeKeyAndOrderFront(nil)
         }
     }
 
-    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
+    /// Archive paths of `previewURLs`, same order (to find their rows).
+    private var previewPaths: [String] = []
+
+    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { !previewURLs.isEmpty }
 
     override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
         panel.dataSource = self
         panel.delegate = self
+        panel.reloadData()
     }
 
     override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
-        panel.dataSource = nil
-        panel.delegate = nil
+        if panel.dataSource === self { panel.dataSource = nil }
+        if panel.delegate === self { panel.delegate = nil }
+    }
+
+    /// Zoom the panel out of the selected row's icon (and let it position itself near it).
+    func previewPanel(_ panel: QLPreviewPanel!, sourceFrameOnScreenFor item: QLPreviewItem!) -> NSRect {
+        guard let window, let url = item as? URL ?? (item as? NSURL) as URL?,
+              let index = previewURLs.firstIndex(of: url) else { return .zero }
+        guard index < previewPaths.count,
+              let row = model?.items.firstIndex(where: { $0.path == previewPaths[index] }),
+              row < numberOfRows, visibleRect.intersects(rect(ofRow: row)) else { return .zero }
+        let cell = frameOfCell(atColumn: 0, row: row)
+        let iconRect = NSRect(x: cell.minX + 2, y: cell.midY - 8, width: 16, height: 16)
+        return window.convertToScreen(convert(iconRect, to: nil))
     }
 
     func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int { previewURLs.count }
 
     func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! {
-        previewURLs[index] as NSURL
+        guard index >= 0, index < previewURLs.count else { return nil }
+        return previewURLs[index] as NSURL
     }
 
     func previewPanel(_ panel: QLPreviewPanel!, handle event: NSEvent!) -> Bool {

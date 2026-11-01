@@ -21,6 +21,8 @@ enum SelfTest {
             for _ in 0..<50 where model.listing == nil { try? await Task.sleep(nanoseconds: 100_000_000) }
             guard let listing = model.listing else { out("FAIL no listing: \(model.loadError ?? "-")"); exit(1) }
             out("type=\(listing.type ?? "?") entries=\(listing.entries.count) root=\(model.items.map(\.name))")
+            let fileMenu = NSApp.mainMenu?.items.first { $0.title == "File" }?.submenu
+            out("file menu=\(fileMenu?.items.map { $0.isSeparatorItem ? "-" : $0.title } ?? [])")
             out("window=\(model.window?.title ?? "nil") canModify=\(model.canModify)")
             if let folder = model.items.first(where: { $0.isDirectory }) {
                 model.open(folder)

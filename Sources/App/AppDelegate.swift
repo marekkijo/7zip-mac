@@ -221,11 +221,8 @@ enum MainMenu {
         let file = NSMenu(title: "File")
         file.addItem(withTitle: "New Archive…", action: #selector(AppDelegate.newArchive(_:)), keyEquivalent: "n")
         file.addItem(withTitle: "Open…", action: #selector(AppDelegate.openDocument(_:)), keyEquivalent: "o")
-        let recentItem = file.addItem(withTitle: "Open Recent", action: nil, keyEquivalent: "")
-        let recent = NSMenu(title: "Open Recent")
-        recent.addItem(withTitle: "Clear Menu", action: #selector(NSDocumentController.clearRecentDocuments(_:)), keyEquivalent: "")
-        recentItem.submenu = recent
-        // NSDocumentController populates a menu whose last item is clearRecentDocuments:.
+        // No "Open Recent" item here: NSDocumentController inserts its own
+        // (populated, with "Clear Menu") right after the openDocument: item.
         file.addItem(.separator())
         file.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         file.addItem(.separator())

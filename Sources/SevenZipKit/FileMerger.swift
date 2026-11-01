@@ -57,7 +57,7 @@ final class FileMerger {
             func info(_ u: URL) -> (String?, String?) {
                 let attrs = try? fm.attributesOfItem(atPath: u.path)
                 let size = (attrs?[.size] as? NSNumber).map { "\($0) bytes" }
-                let date = (attrs?[.modificationDate] as? Date).map { "\($0)" }
+                let date = (attrs?[.modificationDate] as? Date).map(OverwriteRequest.format)
                 return (size, date)
             }
             let a = info(target), b = info(source)

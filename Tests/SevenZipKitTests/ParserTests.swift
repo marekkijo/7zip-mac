@@ -30,6 +30,11 @@ final class ParserTests: XCTestCase {
         XCTAssertEqual(r.newPath, "src/sub/b.txt")
         XCTAssertEqual(r.existingSize, "6 bytes (1 KiB)")
         XCTAssertEqual(r.newModified, "2026-12-04 00:29:11")
+        XCTAssertEqual(r.existingBytes, 6)
+        XCTAssertEqual(r.newBytes, 7)
+        let c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: r.existingDate!)
+        XCTAssertEqual([c.year, c.month, c.day, c.hour, c.minute], [2026, 12, 3, 0, 29])
+        XCTAssertEqual(OverwriteRequest.format(r.existingDate!), "2026-12-03 00:29:11")
     }
 
     func testUTF8Splitter() {
@@ -134,6 +139,11 @@ final class HashTests: XCTestCase {
         XCTAssertEqual(crc.lines[0].hashes, ["3610A686"])
         XCTAssertEqual(crc.lines[0].size, 5)
         XCTAssertEqual(crc.lines[0].path, "hello world.txt")
+        XCTAssertEqual(crc.hashNames, ["CRC32"])
+
+        let all = try await engine.hash(files: [f], method: "*")
+        XCTAssertEqual(all.hashNames.count, all.lines[0].hashes.count)
+        XCTAssertTrue(all.hashNames.contains("SHA256"))
 
         let sha = try await engine.hash(files: [f, dir.appendingPathComponent("sub dir")], method: "SHA256")
         XCTAssertEqual(sha.lines.first { $0.path == "hello world.txt" }?.hashes,

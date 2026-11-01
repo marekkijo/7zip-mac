@@ -59,7 +59,7 @@ final class FinderSync: FIFinderSync {
             let sub = NSMenu(title: "7-Zip")
             main.forEach(sub.addItem)
             let top = NSMenuItem(title: "7-Zip", action: nil, keyEquivalent: "")
-            top.image = NSImage(systemSymbolName: "archivebox", accessibilityDescription: nil)
+            top.image = NSImage(named: "MenuIcon") ?? NSImage(systemSymbolName: "archivebox", accessibilityDescription: nil)
             top.submenu = sub
             menu.addItem(top)
         } else {

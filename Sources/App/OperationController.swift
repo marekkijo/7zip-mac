@@ -264,12 +264,26 @@ enum Prompts {
     static func overwrite(_ r: OverwriteRequest, window: NSWindow?) async -> OverwriteAnswer {
         let alert = NSAlert()
         alert.messageText = "Confirm File Replace"
-        var info = "Destination folder already contains processed file.\n\nWould you like to replace the existing file\n\(r.existingPath)"
-        if let s = r.existingSize { info += "\n\(s)" }
-        if let m = r.existingModified { info += "  modified on \(m)" }
-        info += "\n\nwith this one?\n\(r.newPath)"
-        if let s = r.newSize { info += "\n\(s)" }
-        if let m = r.newModified { info += "  modified on \(m)" }
+        func describe(_ path: String, bytes: UInt64?, rawSize: String?, date: Date?, rawDate: String?) -> String {
+            var lines = [path]
+            if let bytes {
+                lines.append(Self.sizeDescription(bytes))
+            } else if let rawSize {
+                lines.append(rawSize)
+            }
+            if let date {
+                lines.append("Modified: " + Self.dateFormatter.string(from: date))
+            } else if let rawDate {
+                lines.append("Modified: " + rawDate)
+            }
+            return lines.joined(separator: "\n")
+        }
+        let info = "The destination folder already contains a file with this name.\n\n"
+            + "Would you like to replace the existing file\n"
+            + describe(r.existingPath, bytes: r.existingBytes, rawSize: r.existingSize,
+                       date: r.existingDate, rawDate: r.existingModified)
+            + "\n\nwith this one?\n"
+            + describe(r.newPath, bytes: r.newBytes, rawSize: r.newSize, date: r.newDate, rawDate: r.newModified)
         alert.informativeText = info
         let answers: [(String, OverwriteAnswer)] = [
             ("Yes", .yes), ("Yes to All", .yesToAll), ("No", .no), ("No to All", .skipAll),
@@ -280,6 +294,23 @@ enum Prompts {
         let index = response.rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
         guard index >= 0 && index < answers.count else { return .cancel }
         return answers[index].1
+    }
+
+    /// Localized medium date + short time in the user's time zone.
+    static let dateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateStyle = .medium
+        f.timeStyle = .short
+        f.timeZone = .current
+        return f
+    }()
+
+    /// "1.2 MB (1,234,567 bytes)", or "512 bytes".
+    static func sizeDescription(_ bytes: UInt64) -> String {
+        let n = NumberFormatter.localizedString(from: NSNumber(value: bytes), number: .decimal)
+        if bytes < 1024 { return bytes == 1 ? "1 byte" : "\(n) bytes" }
+        let human = ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .file)
+        return "\(human) (\(n) bytes)"
     }
 
     static func present(_ alert: NSAlert, window: NSWindow?) async -> NSApplication.ModalResponse {

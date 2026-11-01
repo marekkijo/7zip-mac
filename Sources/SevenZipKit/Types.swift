@@ -99,6 +99,22 @@ public struct OverwriteRequest: Sendable, Equatable {
         self.newSize = newSize
         self.newModified = newModified
     }
+
+    /// Size of the existing file in bytes, parsed from 7-Zip's "123 bytes (1 KiB)".
+    public var existingBytes: UInt64? { Self.bytes(existingSize) }
+    public var newBytes: UInt64? { Self.bytes(newSize) }
+    /// Modification dates, parsed from 7-Zip's local "yyyy-MM-dd HH:mm:ss".
+    public var existingDate: Date? { ListingParser.parseDate(existingModified) }
+    public var newDate: Date? { ListingParser.parseDate(newModified) }
+
+    static func bytes(_ s: String?) -> UInt64? {
+        guard let s else { return nil }
+        let digits = s.trimmingCharacters(in: .whitespaces).prefix { $0.isNumber }
+        return UInt64(digits)
+    }
+
+    /// Formats a date the way 7-Zip prints it (local time), for building requests.
+    static func format(_ date: Date) -> String { ListingParser.formatDate(date) }
 }
 
 /// Answer to an overwrite prompt; raw values are the keys 7-Zip expects on stdin.

@@ -55,6 +55,8 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip M
 | `Sources/Shared` | Finder action definitions and URL format, shared by the app and the extension |
 | `Sources/App/Info.plist` | Document types and UTIs (viewer role) |
 | `Tests/SevenZipKitTests` | Engine and parser tests |
+| `Sources/Shared/Assets.xcassets` | App icon (app + Finder extension) and Finder menu icon |
+| `Tools/make_icon.swift` | Vector source of the icon: `swift Tools/make_icon.swift dark out.png 1024` |
 
 ## Features
 

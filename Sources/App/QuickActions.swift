@@ -192,8 +192,10 @@ enum QuickActions {
             let view = ChecksumView(report: report)
             let w = NSWindow(contentViewController: NSHostingController(rootView: view))
             w.title = "Checksum: \(method == "*" ? "all" : method)"
-            w.styleMask = [.titled, .closable, .resizable]
+            w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             w.isReleasedWhenClosed = false
+            let rows = report.lines.reduce(0) { $0 + max(1, $1.hashes.count) }
+            w.setContentSize(NSSize(width: 900, height: min(620, 200 + CGFloat(rows) * 24)))
             w.center()
             w.makeKeyAndOrderFront(nil)
             checksumWindows.insert(w)
@@ -206,36 +208,130 @@ enum QuickActions {
     }
 }
 
+/// One row of the checksum table: a file and one of its hashes.
+struct ChecksumRow: Identifiable, Hashable {
+    let id: Int
+    let name: String
+    let method: String
+    let hash: String
+    let size: UInt64?
+}
+
 struct ChecksumView: View {
     let report: HashReport
+    let rows: [ChecksumRow]
+    let showsMethod: Bool
+    @State private var selection = Set<ChecksumRow.ID>()
 
-    private var text: String {
-        var lines = report.lines.map { l in
-            l.hashes.joined(separator: "  ") + "  " + l.path
+    init(report: HashReport) {
+        self.report = report
+        var rows: [ChecksumRow] = []
+        for line in report.lines {
+            for (i, hash) in line.hashes.enumerated() {
+                let method = i < report.hashNames.count ? report.hashNames[i] : report.method
+                rows.append(ChecksumRow(id: rows.count, name: line.path, method: method, hash: hash, size: line.size))
+            }
         }
+        self.rows = rows
+        showsMethod = Set(rows.map(\.method)).count > 1
+    }
+
+    private func line(_ r: ChecksumRow) -> String {
+        showsMethod ? "\(r.method)  \(r.hash)  \(r.name)" : "\(r.hash)  \(r.name)"
+    }
+
+    private func copy(_ ids: Set<ChecksumRow.ID>, hashOnly: Bool) {
+        let chosen = rows.filter { ids.contains($0.id) }
+        guard !chosen.isEmpty else { return }
+        let text = chosen.map { hashOnly ? $0.hash : line($0) }.joined(separator: "\n")
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    private var allText: String {
+        var lines = rows.map(line)
         if !report.summary.isEmpty { lines += [""] + report.summary }
         return lines.joined(separator: "\n")
     }
 
+    private var nameColumn: some TableColumnContent<ChecksumRow, Never> {
+        TableColumn("Name") { (r: ChecksumRow) in
+            Text(r.name).lineLimit(1).truncationMode(.middle).help(r.name)
+        }
+        .width(min: 120, ideal: 220)
+    }
+
+    private func hashColumn(_ title: String) -> some TableColumnContent<ChecksumRow, Never> {
+        TableColumn(title) { (r: ChecksumRow) in
+            Text(r.hash)
+                .font(.system(.body, design: .monospaced))
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .textSelection(.enabled)
+                .help(r.hash)
+        }
+        .width(min: 160, ideal: 520)
+    }
+
+    private var sizeColumn: some TableColumnContent<ChecksumRow, Never> {
+        TableColumn("Size") { (r: ChecksumRow) in
+            Text(r.size.map { NumberFormatter.localizedString(from: NSNumber(value: $0), number: .decimal) } ?? "")
+                .monospacedDigit()
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .width(min: 50, ideal: 80)
+    }
+
+    @ViewBuilder private var table: some View {
+        if showsMethod {
+            Table(rows, selection: $selection) {
+                nameColumn
+                TableColumn("Method") { (r: ChecksumRow) in Text(r.method).lineLimit(1) }
+                    .width(min: 60, ideal: 80)
+                hashColumn("Hash")
+                sizeColumn
+            }
+        } else {
+            Table(rows, selection: $selection) {
+                nameColumn
+                hashColumn(rows.first?.method ?? "Hash")
+                sizeColumn
+            }
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ScrollView {
-                Text(text)
-                    .font(.system(.body, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(8)
+            table
+            .contextMenu(forSelectionType: ChecksumRow.ID.self) { ids in
+                Button("Copy Hash") { copy(ids, hashOnly: true) }
+                Button("Copy Line") { copy(ids, hashOnly: false) }
             }
-            .background(Color(nsColor: .textBackgroundColor))
+            .onCopyCommand {
+                let chosen = rows.filter { selection.contains($0.id) }
+                let text = chosen.map { rows.count == 1 || chosen.count == 1 ? $0.hash : line($0) }.joined(separator: "\n")
+                return [NSItemProvider(object: text as NSString)]
+            }
+            if !report.summary.isEmpty {
+                Text(report.summary.joined(separator: "\n"))
+                    .font(.system(.callout, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .lineLimit(nil)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             HStack {
+                Text("Select rows and press ⌘C to copy the hash.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Spacer()
-                Button("Copy") {
+                Button("Copy All") {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(text, forType: .string)
+                    NSPasteboard.general.setString(allText, forType: .string)
                 }
             }
         }
         .padding(16)
-        .frame(minWidth: 620, minHeight: 200)
+        .frame(minWidth: 640, idealWidth: 900, minHeight: 240, idealHeight: 360)
     }
 }

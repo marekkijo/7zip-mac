@@ -8,6 +8,8 @@ public struct HashLine: Sendable, Equatable {
 
 public struct HashReport: Sendable {
     public var method: String
+    /// Hash names in column order (e.g. ["CRC32", "SHA256"]), from 7-Zip's header.
+    public var hashNames: [String] = []
     public var lines: [HashLine]
     /// Summary lines such as "SHA256 for data: …".
     public var summary: [String]
@@ -33,9 +35,15 @@ extension SevenZipEngine {
         var lines: [HashLine] = []
         var summary: [String] = []
         var inTable = false
+        var names: [String] = []
+        var previous = ""
         for raw in text.components(separatedBy: "\n") {
             let line = raw.trimmingCharacters(in: CharacterSet(charactersIn: "\r"))
+            defer { previous = line }
             if line.hasPrefix("----") {
+                if !inTable && names.isEmpty {
+                    names = previous.split(separator: " ").map(String.init).filter { $0 != "Size" && $0 != "Name" }
+                }
                 inTable.toggle()
                 continue
             }
@@ -62,6 +70,7 @@ extension SevenZipEngine {
                 summary.append(line)
             }
         }
-        return HashReport(method: method, lines: lines, summary: summary)
+        if names.isEmpty, method != "*" { names = [method] }
+        return HashReport(method: method, hashNames: names, lines: lines, summary: summary)
     }
 }

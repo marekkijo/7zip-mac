@@ -235,6 +235,8 @@ enum ListingParser {
         return dateFormatter.date(from: String(s.prefix(19)))
     }
 
+    static func formatDate(_ date: Date) -> String { dateFormatter.string(from: date) }
+
     static func makeEntry(_ kvs: [KeyValue], defaultName: String = "[Content]") -> ArchiveEntry? {
         var dict: [String: String] = [:]
         for kv in kvs where dict[kv.key] == nil { dict[kv.key] = kv.value }

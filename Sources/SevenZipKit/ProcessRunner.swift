@@ -80,7 +80,9 @@ final class ProcessRunner: @unchecked Sendable {
 
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (cont: CheckedContinuation<CommandResult, Error>) in
-                self.start(continuation: cont)
+                // Launch on the runner's own queue: never spawn or wait on the
+                // caller's thread (which may be the main thread).
+                self.queue.async { self.start(continuation: cont) }
             }
         } onCancel: {
             self.job?.cancel()
@@ -88,7 +90,12 @@ final class ProcessRunner: @unchecked Sendable {
         }
     }
 
+    /// Runs on `queue`.
     private func start(continuation: CheckedContinuation<CommandResult, Error>) {
+        if terminatedByUs || (job?.isCancelled ?? false) {
+            continuation.resume(throwing: SevenZipError.cancelled)
+            return
+        }
         _ = Self.ignoreSIGPIPE
         process.executableURL = executable
         process.arguments = arguments

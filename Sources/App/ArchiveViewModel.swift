@@ -53,6 +53,8 @@ final class ArchiveViewModel: ObservableObject {
     private var lastDiskModification: Date?
     private var activationObserver: NSObjectProtocol?
     private var hasLoadedOnce = false
+    /// Cached at load time (validation runs very often; don't touch the disk there).
+    private var archiveIsWritable = false
 
     init(archiveURL: URL, engine: SevenZipEngine) {
         self.archiveURL = archiveURL
@@ -84,7 +86,7 @@ final class ArchiveViewModel: ObservableObject {
 
     var canModify: Bool {
         guard let listing, listing.isUpdatable, !isNestedCopy, !isMultiVolume else { return false }
-        return FileManager.default.isWritableFile(atPath: archiveURL.path)
+        return archiveIsWritable
     }
 
     /// Whether files can be added (single-stream formats hold exactly one file).
@@ -109,10 +111,10 @@ final class ArchiveViewModel: ObservableObject {
     var statusText: String {
         let sel = selectedNodes
         if sel.isEmpty {
-            return "\(items.count) object(s)"
+            return items.count == 1 ? "1 object" : "\(items.count) objects"
         }
         let size = sel.reduce(UInt64(0)) { $0 &+ $1.size }
-        return "\(sel.count) object(s) selected — \(SizeFormat.human(size))"
+        return (sel.count == 1 ? "1 object" : "\(sel.count) objects") + " selected — \(SizeFormat.human(size))"
     }
 
     // MARK: Loading
@@ -122,8 +124,13 @@ final class ArchiveViewModel: ObservableObject {
     }
 
     func reloadIfChangedOnDisk() {
-        let mod = (try? FileManager.default.attributesOfItem(atPath: archiveURL.path)[.modificationDate]) as? Date
-        if mod != lastDiskModification { reload() }
+        let url = archiveURL
+        Task {
+            let mod = await Task.detached(priority: .utility) {
+                (try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date
+            }.value
+            if mod != lastDiskModification, !isBusy { reload() }
+        }
     }
 
     func load() async {
@@ -137,7 +144,13 @@ final class ArchiveViewModel: ObservableObject {
             } passwordEntered: { _ in
                 self.headersEncrypted = true
             }
-            lastDiskModification = (try? FileManager.default.attributesOfItem(atPath: archiveURL.path)[.modificationDate]) as? Date
+            let url = archiveURL
+            let (mod, writable) = await Task.detached(priority: .userInitiated) {
+                ((try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date,
+                 FileManager.default.isWritableFile(atPath: url.path))
+            }.value
+            lastDiskModification = mod
+            archiveIsWritable = writable
             self.listing = listing
             let folder = listing.node(at: previousPath) ?? listing.root
             setFolder(folder, keepSelection: true)
@@ -431,9 +444,13 @@ final class ArchiveViewModel: ObservableObject {
         let sel = selectedNodes
         guard canModify, !sel.isEmpty else { return }
         Task {
-            let what = sel.count == 1 ? "“\(sel[0].name)”" : "these \(sel.count) items"
+            let single = sel.count == 1
+            let what = single ? "“\(sel[0].name)”" : "these \(sel.count) items"
+            let info = single
+                ? "It will be removed from the archive. This cannot be undone."
+                : "They will be removed from the archive. This cannot be undone."
             guard await Prompts.confirm("Are you sure you want to delete \(what)?",
-                                        info: "They will be removed from the archive. This cannot be undone.",
+                                        info: info,
                                         ok: "Delete", destructive: true, window: window) else { return }
             do {
                 try await withPassword(title: "Deleting…") { pw, c in
