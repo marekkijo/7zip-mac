@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.build()
+        AppIconStyle.current.apply()
         _ = NSDocumentController.shared
         _ = QuickActions.token  // make sure the Finder extension has a token to read
     }

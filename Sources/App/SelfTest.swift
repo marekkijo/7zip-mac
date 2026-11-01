@@ -23,6 +23,7 @@ enum SelfTest {
             out("type=\(listing.type ?? "?") entries=\(listing.entries.count) root=\(model.items.map(\.name))")
             let fileMenu = NSApp.mainMenu?.items.first { $0.title == "File" }?.submenu
             out("file menu=\(fileMenu?.items.map { $0.isSeparatorItem ? "-" : $0.title } ?? [])")
+            out("icon styles=\(AppIconStyle.allCases.map { "\($0.rawValue):\($0.image != nil)" }) dockIcon=\(NSApp.applicationIconImage != nil)")
             out("window=\(model.window?.title ?? "nil") canModify=\(model.canModify)")
             if let folder = model.items.first(where: { $0.isDirectory }) {
                 model.open(folder)

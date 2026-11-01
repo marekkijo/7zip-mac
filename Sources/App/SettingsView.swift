@@ -14,9 +14,25 @@ struct SettingsView: View {
     @State private var cascaded = FinderMenuSettings.cascaded(.standard)
     @State private var hidden = FinderMenuSettings.hidden(.standard)
     @State private var extensionEnabled = FIFinderSyncController.isExtensionEnabled
+    @State private var iconStyle = AppIconStyle.current
 
     var body: some View {
         Form {
+            Section("Appearance") {
+                Picker("App icon:", selection: $iconStyle) {
+                    ForEach(AppIconStyle.allCases) { style in
+                        Label {
+                            Text(style.title)
+                        } icon: {
+                            if let img = style.image { Image(nsImage: img).resizable().frame(width: 16, height: 16) }
+                        }
+                        .tag(style)
+                    }
+                }
+                .onChange(of: iconStyle) { _, v in AppIconStyle.current = v }
+                Text("Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("Extraction") {
                 Picker("Default destination:", selection: $location) {
                     ForEach(DefaultExtractLocation.allCases) { Text($0.title).tag($0) }

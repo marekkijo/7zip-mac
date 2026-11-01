@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 import SevenZipKit
 
 /// Where the Extract dialog proposes to extract by default.
@@ -161,5 +162,40 @@ enum AppSettings {
             break
         }
         return name.isEmpty ? url.lastPathComponent : name
+    }
+}
+
+/// Dock icon style chosen in Settings. Only the running app's Dock icon changes:
+/// the bundle on disk (and so Finder) keeps the default Graphite icon, because
+/// rewriting the signed bundle's icon would break its code signature.
+@MainActor
+enum AppIconStyle: String, CaseIterable, Identifiable {
+    case dark, graphite, light
+
+    static let key = "AppIconStyle"
+    static let defaultStyle: AppIconStyle = .graphite
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .dark: return "Dark"
+        case .graphite: return "Graphite"
+        case .light: return "Light"
+        }
+    }
+
+    static var current: AppIconStyle {
+        get { AppIconStyle(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? defaultStyle }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: key)
+            newValue.apply()
+        }
+    }
+
+    var image: NSImage? { NSImage(named: "AppIcon-\(rawValue)") }
+
+    /// Sets the Dock icon; the default style restores the bundle icon.
+    func apply() {
+        NSApp.applicationIconImage = self == Self.defaultStyle ? nil : image
     }
 }
