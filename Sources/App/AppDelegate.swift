@@ -155,6 +155,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func showWelcomeWindow(_ sender: Any?) { showWelcome() }
 
+    /// File › CRC SHA without an archive window: checksums of files chosen on disk.
+    @objc func calculateChecksum(_ sender: Any?) {
+        guard ensureEngine(), let engine = try? SevenZipEngine.located() else { return }
+        let method = (sender as? NSMenuItem)?.representedObject as? String ?? "CRC32"
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        panel.prompt = String(localized: "Calculate")
+        panel.message = String(localized: "Choose files to calculate checksums for")
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        Task { await QuickActions.showChecksums(panel.urls, method: method, engine: engine) }
+    }
+
     /// Returns false (and shows the install hint) when 7zz is missing.
     private func ensureEngine() -> Bool {
         if SevenZipLocator.locate() != nil { return true }
@@ -224,6 +238,8 @@ enum MainMenu {
         file.addItem(withTitle: "Open…", action: #selector(AppDelegate.openDocument(_:)), keyEquivalent: "o")
         // No "Open Recent" item here: NSDocumentController inserts its own
         // (populated, with "Clear Menu") right after the openDocument: item.
+        file.addItem(.separator())
+        file.addItem(ChecksumMethod.menuItem())
         file.addItem(.separator())
         file.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         file.addItem(.separator())

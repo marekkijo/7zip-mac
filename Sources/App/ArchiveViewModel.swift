@@ -80,6 +80,20 @@ final class ArchiveViewModel: ObservableObject {
         archiveURL.standardizedFileURL.path.hasPrefix(AppSettings.tempRoot.standardizedFileURL.path)
     }
 
+    /// Name of the archive a nested copy was extracted from (path of the temp copy -> parent name).
+    private static var nestedParents: [String: String] = [:]
+    var nestedParentName: String? { Self.nestedParents[archiveURL.standardizedFileURL.path] }
+
+    /// Files opened from this archive can't be written back (nested copy, read-only
+    /// format, multi-volume, no write access), so they are handed out read-only.
+    private var opensFilesReadOnly: Bool { !canModify }
+
+    /// Makes a temp copy read-only (r--r--r--) so editors refuse to save instead
+    /// of silently saving into a copy that is thrown away.
+    private static func makeReadOnly(_ url: URL) {
+        try? FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: url.path)
+    }
+
     var isMultiVolume: Bool {
         archiveURL.pathExtension == "001" || (listing?.property("Volumes").map { $0 != "1" } ?? false)
     }
@@ -210,7 +224,16 @@ final class ArchiveViewModel: ObservableObject {
     }
 
     private func title(for folder: ArchiveNode) -> String {
-        folder.isRoot ? archiveName : "\(archiveName) — \(folder.path)"
+        windowTitle(displayName: archiveName, folder: folder)
+    }
+
+    /// "name.7z — folder/sub — Read-only copy".
+    func windowTitle(displayName: String, folder: ArchiveNode? = nil) -> String {
+        var parts = [displayName]
+        let path = (folder ?? currentFolder)?.path ?? ""
+        if !path.isEmpty { parts.append(path) }
+        if isNestedCopy { parts.append(String(localized: "Read-only copy")) }
+        return parts.joined(separator: " — ")
     }
 
     func goUp() {
@@ -282,6 +305,10 @@ final class ArchiveViewModel: ObservableObject {
         guard !node.isDirectory else { setFolder(node); return }
         Task {
             guard let (_, urls) = await extractToTemp([node]), let url = urls.first else { return }
+            // The nested archive is a temp copy: read-only, and changes are never chained
+            // back into this archive.
+            Self.makeReadOnly(url)
+            Self.nestedParents[url.standardizedFileURL.path] = nestedParentName.map { "\($0) › \(archiveName)" } ?? archiveName
             NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
                 if let error { Prompts.showError(error, title: "Cannot open \(node.name) as an archive", window: self.window) }
             }
@@ -294,7 +321,9 @@ final class ArchiveViewModel: ObservableObject {
         Task {
             guard let (root, urls) = await extractToTemp([node]), let url = urls.first else { return }
             let mod = (try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date
-            if canModify {
+            if opensFilesReadOnly {
+                Self.makeReadOnly(url)
+            } else {
                 watched.append(WatchedFile(archivePath: node.path, root: root, fileURL: url, modified: mod))
                 startWatchTimer()
             }
@@ -555,6 +584,22 @@ final class ArchiveViewModel: ObservableObject {
         try await withPassword(title: "Copying \(node.name)…") { pw, c in
             try await self.engine.extractRelative(archive: self.archiveURL, items: self.itemArgs([node]), baseFolder: base, to: folder,
                                                   overwrite: .renameExtracted, password: pw, job: c.job)
+        }
+    }
+
+    // MARK: Checksums
+
+    /// Extracts the selection (or the current folder's items) to a temp folder and
+    /// shows its checksums, named as in the archive's current folder.
+    func calculateChecksum(method: String) {
+        let nodes = selectedNodes.isEmpty ? items : selectedNodes
+        guard !nodes.isEmpty else { return }
+        let folder = currentPath
+        Task {
+            guard let (root, _) = await extractToTemp(nodes, title: String(localized: "Preparing files…")) else { return }
+            let base = folder.isEmpty ? root : root.appendingPathComponent(folder, isDirectory: true)
+            let files = nodes.map { base.appendingPathComponent($0.name) }
+            await QuickActions.showChecksums(files, method: method, engine: engine, parent: window, sourceName: archiveName)
         }
     }
 

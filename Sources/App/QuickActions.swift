@@ -45,7 +45,7 @@ enum QuickActions {
             let email = action == .email7z || action == .emailZip
             Task { await quickAdd(files, format: format, email: email, engine: engine) }
         case .checksumCRC32, .checksumCRC64, .checksumSHA1, .checksumSHA256, .checksumAll:
-            Task { await checksum(files, method: action.hashMethod ?? "CRC32", engine: engine) }
+            Task { await showChecksums(files, method: action.hashMethod ?? "CRC32", engine: engine) }
         }
     }
 
@@ -184,14 +184,21 @@ enum QuickActions {
 
     private static var checksumWindows: Set<NSWindow> = []
 
-    private static func checksum(_ files: [URL], method: String, engine: SevenZipEngine) async {
+    /// Calculates checksums of files on disk with `7zz h` and shows them in a
+    /// window (Name | Hash | Size). `method`: CRC32, CRC64, SHA1, SHA256 or "*".
+    static func showChecksums(_ files: [URL], method: String, engine: SevenZipEngine,
+                              parent: NSWindow? = nil, sourceName: String? = nil) async {
         do {
-            let report = try await OperationController.run(title: "Calculating \(method == "*" ? "checksums" : method)…", parent: nil) { c in
+            let report = try await OperationController.run(
+                title: method == "*" ? String(localized: "Calculating checksums…")
+                                     : String(localized: "Calculating \(ChecksumMethod.displayName(method))…"),
+                parent: parent) { c in
                 try await engine.hash(files: files, method: method, job: c.job)
             }
             let view = ChecksumView(report: report)
             let w = NSWindow(contentViewController: NSHostingController(rootView: view))
-            w.title = "Checksum: \(method == "*" ? "all" : method)"
+            let what = method == "*" ? String(localized: "Checksums") : ChecksumMethod.displayName(method)
+            w.title = sourceName.map { "\(what) — \($0)" } ?? what
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             w.isReleasedWhenClosed = false
             let rows = report.lines.reduce(0) { $0 + max(1, $1.hashes.count) }
@@ -294,7 +301,7 @@ struct ChecksumView: View {
         } else {
             Table(rows, selection: $selection) {
                 nameColumn
-                hashColumn(rows.first?.method ?? "Hash")
+                hashColumn("Hash")
                 sizeColumn
             }
         }

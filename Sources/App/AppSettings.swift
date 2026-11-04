@@ -194,8 +194,10 @@ enum AppIconStyle: String, CaseIterable, Identifiable {
 
     var image: NSImage? { NSImage(named: "AppIcon-\(rawValue)") }
 
-    /// Sets the Dock icon; the default style restores the bundle icon.
+    /// Sets the Dock icon. Always set explicitly (also for the default style):
+    /// resetting to nil makes the Dock fall back to its cached bundle icon, which
+    /// can be a stale or system-restyled (white) image.
     func apply() {
-        NSApp.applicationIconImage = self == Self.defaultStyle ? nil : image
+        if let image { NSApp.applicationIconImage = image }
     }
 }

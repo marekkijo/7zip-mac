@@ -9,6 +9,10 @@ struct ArchiveBrowserView: View {
         VStack(spacing: 0) {
             PathBar(model: model)
             Divider()
+            if model.isNestedCopy {
+                ReadOnlyCopyBanner(parentName: model.nestedParentName)
+                Divider()
+            }
             ZStack {
                 ArchiveTableView(model: model)
                 if model.listing == nil {
@@ -85,6 +89,34 @@ struct PathBar: View {
         }
         .buttonStyle(.borderless)
         .foregroundStyle(path == model.currentPath ? .primary : .secondary)
+    }
+}
+
+/// Shown above the list of an archive opened from inside another archive.
+struct ReadOnlyCopyBanner: View {
+    let parentName: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "lock.fill").foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Read-only copy").fontWeight(.semibold)
+                Group {
+                    if let parentName {
+                        Text("This archive was opened from inside “\(parentName)”. Changes are not saved back to that archive, and files you open from here are read-only.")
+                    } else {
+                        Text("This archive was opened from inside another archive. Changes are not saved back to that archive, and files you open from here are read-only.")
+                    }
+                }
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.orange.opacity(0.12))
     }
 }
 

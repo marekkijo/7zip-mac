@@ -317,6 +317,7 @@ struct ArchiveTableView: NSViewRepresentable {
             menu.addItem(.separator())
             add("Extract…", #selector(ArchiveWindowController.extract(_:)))
             add("Test", #selector(ArchiveWindowController.test(_:)))
+            menu.addItem(ChecksumMethod.menuItem())
             menu.addItem(.separator())
             add("Rename…", #selector(ArchiveWindowController.rename(_:)), enabled: model.canModify && sel.count == 1)
             add("Delete…", #selector(ArchiveWindowController.delete(_:)), enabled: model.canModify && !sel.isEmpty)

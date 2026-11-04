@@ -213,7 +213,15 @@ struct OperationProgressView: View {
                 .truncationMode(.middle)
             HStack {
                 Spacer()
-                Button(model.isPaused ? "Continue" : "Pause", action: onPause)
+                // Fixed width (the longer title) so the button and its focus ring
+                // don't change size when it toggles between Pause and Continue.
+                Button(action: onPause) {
+                    ZStack {
+                        Text("Pause").hidden()
+                        Text("Continue").hidden()
+                        Text(model.isPaused ? "Continue" : "Pause")
+                    }
+                }
                 Button("Cancel", role: .cancel, action: onCancel)
                     .keyboardShortcut(.cancelAction)
             }

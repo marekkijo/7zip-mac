@@ -15,7 +15,7 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.setContentSize(NSSize(width: 900, height: 560))
         window.minSize = NSSize(width: 560, height: 300)
-        window.title = model.archiveName
+        window.title = model.windowTitle(displayName: model.archiveName)
         window.toolbarStyle = .unified
         window.setFrameAutosaveName("ArchiveWindow")
         window.tabbingMode = .automatic
@@ -33,7 +33,7 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
     required init?(coder: NSCoder) { fatalError() }
 
     override func windowTitle(forDocumentDisplayName displayName: String) -> String {
-        model.currentPath.isEmpty ? displayName : "\(displayName) — \(model.currentPath)"
+        model.windowTitle(displayName: displayName)
     }
 
     // MARK: Toolbar
@@ -107,6 +107,7 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         case #selector(openInside(_:)): return loaded && sel.count == 1
         case #selector(openOutside(_:)), #selector(quickLook(_:)): return loaded && sel.contains { !$0.isDirectory }
         case #selector(refresh(_:)): return !model.isBusy
+        case #selector(calculateChecksum(_:)): return loaded && !model.items.isEmpty
         default: return true
         }
     }
@@ -126,6 +127,12 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
     @objc func openInside(_ sender: Any?) { model.selectedNodes.first.map(model.openInside) }
     @objc func openOutside(_ sender: Any?) { model.selectedNodes.filter { !$0.isDirectory }.forEach(model.openOutside) }
     @objc func refresh(_ sender: Any?) { model.reload() }
+
+    /// CRC SHA of the selected items (or the whole current folder when nothing is selected).
+    @objc func calculateChecksum(_ sender: Any?) {
+        let method = (sender as? NSMenuItem)?.representedObject as? String ?? "CRC32"
+        model.calculateChecksum(method: method)
+    }
 
     @objc func quickLook(_ sender: Any?) {
         if let table = findTable(in: window?.contentView) {
