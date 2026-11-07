@@ -36,7 +36,7 @@ targets:
         embed: true
     settings:
       base:
-        PRODUCT_NAME: "7-Zip Manager"
+        PRODUCT_NAME: "7-Zip"
         PRODUCT_MODULE_NAME: SevenZipManager
         PRODUCT_BUNDLE_IDENTIFIER: com.marekkijo.SevenZipManager
         INFOPLIST_FILE: Sources/App/Info.plist

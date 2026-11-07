@@ -1,4 +1,6 @@
-# 7-Zip Manager for macOS
+# 7-Zip for macOS
+
+*Unofficial macOS front-end using the 7-Zip engine by Igor Pavlov.*
 
 A native macOS (Swift, SwiftUI + AppKit) front end for 7-Zip, modelled on the Windows
 **7-Zip File Manager** and its **Add to Archive** / **Extract** dialogs.
@@ -27,9 +29,9 @@ xcodegen generate
 xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Release build
 ```
 
-The app ends up at `~/Library/Developer/Xcode/DerivedData/SevenZipManager-*/Build/Products/Release/7-Zip Manager.app`.
+The app ends up at `~/Library/Developer/Xcode/DerivedData/SevenZipManager-*/Build/Products/Release/7-Zip.app`.
 To put it somewhere predictable, add `-derivedDataPath build`; then it is at
-`build/Build/Products/Release/7-Zip Manager.app` (or use `-derivedDataPath build/rel` like the current local build).
+`build/Build/Products/Release/7-Zip.app` (or use `-derivedDataPath build/rel` like the current local build).
 
 Tests (XCTest against the real `7zz`, using temp files):
 
@@ -41,7 +43,7 @@ Debug builds also have a headless smoke test that opens an archive through the r
 document and view-model code:
 
 ```bash
-SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip Manager"
+SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
 ```
 
 ## Project layout
@@ -78,7 +80,7 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip M
   - nested archives → *Open Inside* (extracted to temp, opened in a new window)
   - other files → *Open Outside* (extracted to temp, opened with the default app)
 - **Editing files from an archive:** while a file you opened from the archive is open in
-  another app, 7-Zip Manager watches it. When it changes, the app asks whether to update the
+  another app, 7-Zip watches it. When it changes, the app asks whether to update the
   archive.
 - **Space** (or ⌘Y) → **Quick Look** of the selected files.
 - **Drag out to Finder** using `NSFilePromiseProvider`. Items are extracted relative to the
@@ -165,7 +167,7 @@ How it works:
 
 **Enabling the extension:** open System Settings › General › Login Items & Extensions, then
 under *Extensions* choose *File Providers / Finder* (on older macOS: *Added Extensions*) and
-tick **7-Zip Manager Finder Menu**. The *Manage…* button in Settings opens this pane.
+tick **7-Zip Finder Menu**. The *Manage…* button in Settings opens this pane.
 From the command line:
 
 ```bash
@@ -185,7 +187,7 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
   - default archive format
   - temp folder
   - custom `7zz` path and the detected version
-- Temp files go to `<temp>/7-Zip Manager/` and are removed when the app quits.
+- Temp files go to `<temp>/7-Zip/` and are removed when the app quits.
 
 ## How the engine works
 

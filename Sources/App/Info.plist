@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>7-Zip Manager</string>
+	<string>7-Zip</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -417,7 +417,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>7-Zip engine © Igor Pavlov (LGPL). GUI © Marek Kijo.</string>
+	<string>Unofficial macOS front-end using the 7-Zip engine by Igor Pavlov. 7-Zip © Igor Pavlov (GNU LGPL). Front-end © Marek Kijo.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSSupportsAutomaticTermination</key>

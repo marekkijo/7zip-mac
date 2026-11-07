@@ -62,7 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onOpen: { [weak self] in self?.openDocument(nil) },
             onNew: { [weak self] in self?.newArchive(nil) })
         let w = NSWindow(contentViewController: NSHostingController(rootView: view))
-        w.title = "7-Zip Manager"
+        w.title = "7-Zip"
         w.styleMask = [.titled, .closable, .miniaturizable]
         w.isReleasedWhenClosed = false
         w.center()
@@ -155,6 +155,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func showWelcomeWindow(_ sender: Any?) { showWelcome() }
 
+    @objc func showAbout(_ sender: Any?) {
+        let credits = NSAttributedString(
+            string: String(localized: "Unofficial macOS front-end using the 7-Zip engine by Igor Pavlov."),
+            attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+                         .foregroundColor: NSColor.secondaryLabelColor])
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits, .applicationName: "7-Zip"])
+    }
+
     /// File › CRC SHA without an archive window: checksums of files chosen on disk.
     @objc func calculateChecksum(_ sender: Any?) {
         guard ensureEngine(), let engine = try? SevenZipEngine.located() else { return }
@@ -211,11 +219,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 enum MainMenu {
     static func build() -> NSMenu {
         let main = NSMenu()
-        let appName = "7-Zip Manager"
+        let appName = "7-Zip"
 
         // App menu
         let app = NSMenu()
-        app.addItem(withTitle: "About \(appName)", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(withTitle: "About \(appName)", action: #selector(AppDelegate.showAbout(_:)), keyEquivalent: "")
         app.addItem(.separator())
         app.addItem(withTitle: "Settings…", action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
         app.addItem(.separator())

@@ -18,7 +18,7 @@ enum QuickActions {
     static func handle(_ url: URL) {
         guard let (action, tok, paths) = FinderMenuSettings.parse(url) else { return }
         guard tok == token else {
-            NSLog("7-Zip Manager: ignoring %@ with an invalid token", url.scheme ?? "")
+            NSLog("7-Zip: ignoring %@ with an invalid token", url.scheme ?? "")
             return
         }
         let files = paths.filter { FileManager.default.fileExists(atPath: $0.path) }

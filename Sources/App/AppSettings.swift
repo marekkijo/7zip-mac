@@ -61,7 +61,7 @@ enum AppSettings {
 
     static var tempRoot: URL {
         let base = customTempFolder ?? FileManager.default.temporaryDirectory
-        let url = base.appendingPathComponent("7-Zip Manager", isDirectory: true)
+        let url = base.appendingPathComponent("7-Zip", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
@@ -74,7 +74,7 @@ enum AppSettings {
 
     static func cleanTempRoot() {
         let fm = FileManager.default
-        let base = (customTempFolder ?? fm.temporaryDirectory).appendingPathComponent("7-Zip Manager", isDirectory: true)
+        let base = (customTempFolder ?? fm.temporaryDirectory).appendingPathComponent("7-Zip", isDirectory: true)
         try? fm.removeItem(at: base)
     }
 

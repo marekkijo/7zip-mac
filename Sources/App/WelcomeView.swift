@@ -15,7 +15,7 @@ struct WelcomeView: View {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
                 .frame(width: 96, height: 96)
-            Text("7-Zip Manager").font(.largeTitle)
+            Text("7-Zip").font(.largeTitle)
             if engineFound {
                 Text("Open an archive to browse its contents, or create a new one.")
                     .foregroundStyle(.secondary)
@@ -31,7 +31,7 @@ struct WelcomeView: View {
                 VStack(spacing: 10) {
                     Label("The 7-Zip engine (7zz) is not installed", systemImage: "exclamationmark.triangle")
                         .font(.headline).foregroundStyle(.orange)
-                    Text("7-Zip Manager uses the official 7-Zip command line tool. Install it with Homebrew:")
+                    Text("This app uses the official 7-Zip command line tool (7zz). Install it with Homebrew:")
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)
                     HStack {

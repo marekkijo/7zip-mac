@@ -66,7 +66,7 @@ struct SettingsView: View {
                     }
                 }
                 if !extensionEnabled {
-                    Text("Enable “7-Zip Manager Finder Menu” in System Settings › General › Login Items & Extensions › File Providers / Finder.")
+                    Text("Enable “7-Zip Finder Menu” in System Settings › General › Login Items & Extensions › File Providers / Finder.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Toggle("Cascaded menu (items in a “7-Zip” submenu)", isOn: $cascaded)

@@ -1,4 +1,4 @@
-// Renders the 7-Zip Manager app icon as vector drawing (CoreGraphics/AppKit).
+// Renders the 7-Zip app icon as vector drawing (CoreGraphics/AppKit).
 // Usage: swift Tools/make_icon.swift <variant: dark|light|graphite> <out.png> [size]
 import AppKit
 
