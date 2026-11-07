@@ -87,11 +87,7 @@ enum FinderMenuSettings {
 
     static let defaultHidden: Set<FinderAction> = [.checksumCRC64, .checksumAll]
 
-    static var archiveExtensions: Set<String> = [
-        "7z", "zip", "tar", "gz", "tgz", "bz2", "tbz", "tbz2", "xz", "txz", "wim", "swm", "esd", "iso", "cab", "arj",
-        "lzh", "lha", "cpio", "rpm", "deb", "z", "taz", "lzma", "zst", "tzst", "dmg", "jar", "xar", "squashfs",
-        "vhd", "vhdx", "vmdk", "vdi", "qcow2", "apk", "001",
-    ]
+    static var archiveExtensions: Set<String> { ArchiveFormats.extensions }
 
     static func isArchive(_ url: URL) -> Bool {
         archiveExtensions.contains(url.pathExtension.lowercased())

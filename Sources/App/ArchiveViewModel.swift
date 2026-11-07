@@ -278,11 +278,7 @@ final class ArchiveViewModel: ObservableObject {
 
     // MARK: Opening items
 
-    static let archiveExtensions: Set<String> = [
-        "7z", "zip", "tar", "gz", "tgz", "bz2", "tbz", "tbz2", "xz", "txz", "wim", "swm", "esd", "iso", "cab", "arj",
-        "lzh", "lha", "cpio", "rpm", "deb", "z", "taz", "lzma", "zst", "tzst", "dmg", "jar", "xar", "squashfs",
-        "vhd", "vhdx", "vmdk", "vdi", "qcow2", "apk", "001", "rar", "msi", "chm", "udf", "img", "fat", "ntfs", "hfs",
-    ]
+    static var archiveExtensions: Set<String> { ArchiveFormats.extensions }
 
     /// Double-click / Return: enter folders, open nested archives inside, open files with their app.
     func open(_ node: ArchiveNode) {

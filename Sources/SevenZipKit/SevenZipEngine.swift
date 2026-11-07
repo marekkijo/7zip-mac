@@ -218,6 +218,8 @@ public final class SevenZipEngine: @unchecked Sendable {
 public enum SevenZipLocator {
     public static var candidatePaths: [String] {
         var paths = ["/opt/homebrew/bin/7zz", "/usr/local/bin/7zz"]
+        // Full variant: the official 7zz (with RAR) inside the app bundle.
+        if let bundled = bundledPath { paths.insert(bundled, at: 0) }
         if let override = UserDefaults.standard.string(forKey: "SevenZipExecutablePath"), !override.isEmpty {
             paths.insert(override, at: 0)
         }
@@ -226,6 +228,11 @@ public enum SevenZipLocator {
             paths.append(String(dir) + "/7zz")
         }
         return paths
+    }
+
+    /// Contents/MacOS/7zz of the running app, if present.
+    public static var bundledPath: String? {
+        Bundle.main.url(forAuxiliaryExecutable: "7zz")?.path
     }
 
     public static func locate() -> URL? {

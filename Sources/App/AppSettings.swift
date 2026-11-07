@@ -161,6 +161,11 @@ enum AppSettings {
             }
             break
         }
+        // "name.part1" (multi-volume RAR) -> "name"
+        let partExt = (name as NSString).pathExtension.lowercased()
+        if partExt.hasPrefix("part"), Int(partExt.dropFirst(4)) != nil {
+            name = (name as NSString).deletingPathExtension
+        }
         return name.isEmpty ? url.lastPathComponent : name
     }
 }

@@ -4,7 +4,20 @@ options:
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true
+# Two variants of the app, as build configurations (same bundle id, install one):
+#   Full (Debug/Release):           bundles the official 7zz with RAR (Vendor/7zz, Tools/fetch_7zz.sh)
+#   Lite (Debug-Lite/Release-Lite): uses Homebrew's 7zz, declares no RAR types
+configs:
+  Debug: debug
+  Release: release
+  Debug-Lite: debug
+  Release-Lite: release
 settings:
+  configs:
+    Debug-Lite:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG LITE"
+    Release-Lite:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "LITE"
   base:
     SWIFT_VERSION: "5.0"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
@@ -34,12 +47,29 @@ targets:
       - target: SevenZipKit
       - target: FinderExtension
         embed: true
+    postCompileScripts:
+      - name: Document icons
+        path: Tools/build_doc_icons.sh
+        basedOnDependencyAnalysis: false
+      - name: Bundle 7zz (Full)
+        path: Tools/bundle_7zz.sh
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(EXECUTABLE_FOLDER_PATH)/7zz
     settings:
+      configs:
+        Debug:
+          INFOPLIST_FILE: Sources/App/Info-Full.plist
+        Release:
+          INFOPLIST_FILE: Sources/App/Info-Full.plist
+        Debug-Lite:
+          INFOPLIST_FILE: Sources/App/Info-Lite.plist
+        Release-Lite:
+          INFOPLIST_FILE: Sources/App/Info-Lite.plist
       base:
         PRODUCT_NAME: "7-Zip"
         PRODUCT_MODULE_NAME: SevenZipManager
         PRODUCT_BUNDLE_IDENTIFIER: com.marekkijo.SevenZipManager
-        INFOPLIST_FILE: Sources/App/Info.plist
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         ENABLE_HARDENED_RUNTIME: YES
@@ -80,6 +110,28 @@ schemes:
       targets:
         SevenZipManager: all
         SevenZipKitTests: [test]
+    run:
+      config: Debug
     test:
+      config: Debug
       targets:
         - SevenZipKitTests
+    archive:
+      config: Release
+  SevenZipManager-Lite:
+    build:
+      targets:
+        SevenZipManager: all
+        SevenZipKitTests: [test]
+    run:
+      config: Debug-Lite
+    test:
+      config: Debug-Lite
+      targets:
+        - SevenZipKitTests
+    profile:
+      config: Release-Lite
+    analyze:
+      config: Debug-Lite
+    archive:
+      config: Release-Lite
