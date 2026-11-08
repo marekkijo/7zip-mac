@@ -59,7 +59,7 @@ final class FinderSync: FIFinderSync {
             let sub = NSMenu(title: "7-Zip")
             main.forEach(sub.addItem)
             let top = NSMenuItem(title: "7-Zip", action: nil, keyEquivalent: "")
-            top.image = NSImage(named: "MenuIcon") ?? NSImage(systemSymbolName: "archivebox", accessibilityDescription: nil)
+            top.image = Self.menuIcon
             top.submenu = sub
             menu.addItem(top)
         } else {
@@ -82,6 +82,14 @@ final class FinderSync: FIFinderSync {
         guard let url = FinderMenuSettings.makeURL(action: action, paths: urls, token: token) else { return }
         NSWorkspace.shared.open(url)
     }
+
+    /// Monochrome "7z" template icon from the extension's own asset catalog.
+    static let menuIcon: NSImage? = {
+        let image = Bundle(for: FinderSync.self).image(forResource: "MenuIcon") ?? NSImage(named: "MenuIcon")
+        image?.isTemplate = true
+        image?.size = NSSize(width: 16, height: 16)
+        return image
+    }()
 
     static func baseName(_ url: URL) -> String {
         var name = url.lastPathComponent
