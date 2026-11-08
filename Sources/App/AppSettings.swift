@@ -18,6 +18,18 @@ enum DefaultExtractLocation: String, CaseIterable, Identifiable {
     }
 }
 
+/// How source files are removed after "Delete files after compression".
+enum DeleteMode: String, CaseIterable, Identifiable {
+    case trash, permanent
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .trash: return String(localized: "Move to Trash")
+        case .permanent: return String(localized: "Delete permanently")
+        }
+    }
+}
+
 /// UserDefaults-backed app settings.
 enum AppSettings {
     private static let d = UserDefaults.standard
@@ -33,6 +45,42 @@ enum AppSettings {
         static let lastExtractPathMode = "LastExtractPathMode"
         static let lastExtractEliminateRoot = "LastExtractEliminateRoot"
         static let openFolderAfterExtract = "OpenFolderAfterExtract"
+        static let extractToFolderUnique = "ExtractToFolderUnique"
+        static let deleteAfterCompressionMode = "DeleteAfterCompressionMode"
+        static let warnBeforePermanentDelete = "WarnBeforePermanentDelete"
+    }
+
+    /// Extract to "name/": when the folder exists, extract into "name 2" (like
+    /// Archive Utility / Keka) instead of merging into it (7-Zip's behaviour).
+    static var extractToFolderUnique: Bool {
+        get { d.bool(forKey: Key.extractToFolderUnique) }
+        set { d.set(newValue, forKey: Key.extractToFolderUnique) }
+    }
+
+    /// What "Delete files after compression" does with the source files.
+    static var deleteAfterCompressionMode: DeleteMode {
+        get { DeleteMode(rawValue: d.string(forKey: Key.deleteAfterCompressionMode) ?? "") ?? .trash }
+        set { d.set(newValue.rawValue, forKey: Key.deleteAfterCompressionMode) }
+    }
+
+    /// Ask before deleting permanently (only used with `.permanent`).
+    static var warnBeforePermanentDelete: Bool {
+        get { d.object(forKey: Key.warnBeforePermanentDelete) as? Bool ?? true }
+        set { d.set(newValue, forKey: Key.warnBeforePermanentDelete) }
+    }
+
+    /// `url`, or "name 2", "name 3", … next to it if `url` already exists.
+    static func uniqueURL(_ url: URL) -> URL {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: url.path) else { return url }
+        let parent = url.deletingLastPathComponent()
+        let name = url.lastPathComponent
+        var n = 2
+        while true {
+            let candidate = parent.appendingPathComponent("\(name) \(n)", isDirectory: true)
+            if !fm.fileExists(atPath: candidate.path) { return candidate }
+            n += 1
+        }
     }
 
     static var extractLocation: DefaultExtractLocation {

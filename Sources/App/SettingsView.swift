@@ -15,6 +15,9 @@ struct SettingsView: View {
     @State private var hidden = FinderMenuSettings.hidden(.standard)
     @State private var extensionEnabled = FIFinderSyncController.isExtensionEnabled
     @State private var iconStyle = AppIconStyle.current
+    @State private var uniqueFolder = AppSettings.extractToFolderUnique
+    @State private var deleteMode = AppSettings.deleteAfterCompressionMode
+    @State private var warnDelete = AppSettings.warnBeforePermanentDelete
 
     var body: some View {
         Form {
@@ -41,6 +44,10 @@ struct SettingsView: View {
                 if location == .customFolder {
                     folderRow("Folder:", text: $customFolder) { AppSettings.customExtractFolder = $0 }
                 }
+                Toggle("Extract to “name/”: use a new folder (“name 2”) if it already exists", isOn: $uniqueFolder)
+                    .onChange(of: uniqueFolder) { _, v in AppSettings.extractToFolderUnique = v }
+                Text("Off: like 7-Zip, files are extracted into the existing folder and you are asked before replacing files. On: like Archive Utility, a new folder is created. “Extract Here” is not affected.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section("Compression") {
                 Picker("Default archive format:", selection: $format) {
@@ -82,6 +89,20 @@ struct SettingsView: View {
                     }
                 }
             }
+            Section("Advanced") {
+                Picker("Delete files after compression:", selection: $deleteMode) {
+                    ForEach(DeleteMode.allCases) { Text($0.title).tag($0) }
+                }
+                .onChange(of: deleteMode) { _, v in AppSettings.deleteAfterCompressionMode = v }
+                if deleteMode == .permanent {
+                    Toggle("Warn before deleting", isOn: $warnDelete)
+                        .onChange(of: warnDelete) { _, v in AppSettings.warnBeforePermanentDelete = v }
+                }
+                Text(deleteMode == .trash
+                     ? "When “Delete files after compression” is checked in Add to Archive, the original files are moved to the Trash."
+                     : "When “Delete files after compression” is checked in Add to Archive, the original files are deleted permanently.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("7-Zip engine") {
                 LabeledContent("Detected:") {
                     Text(detected ?? "Not found — brew install sevenzip").textSelection(.enabled)
@@ -96,6 +117,7 @@ struct SettingsView: View {
         .frame(width: 560)
         .fixedSize(horizontal: false, vertical: true)
         .task { await loadVersion() }
+        .onAppear { warnDelete = AppSettings.warnBeforePermanentDelete }
     }
 
     private func applyExe() {

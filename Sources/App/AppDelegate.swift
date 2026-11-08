@@ -124,18 +124,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func compress(files: [URL], to archive: URL, options: AddOptions, engine: SevenZipEngine) async {
+        // The app removes the sources itself (Trash or permanent, per Settings),
+        // so 7zz's -sdel (always permanent) is not used.
+        var engineOptions = options
+        engineOptions.deleteAfterCompression = false
         do {
             let result = try await OperationController.run(title: "Compressing \(archive.lastPathComponent)…", parent: nil) { c in
-                try await engine.add(files: files, to: archive, options: options, job: c.job)
+                try await engine.add(files: files, to: archive, options: engineOptions, job: c.job)
             }
             if result.hasWarnings {
                 Prompts.showError(SevenZipError.failed(code: 1, message: ArchiveViewModel.summary(result)),
                                   title: "Compression finished with warnings", window: nil)
             }
+            if options.deleteAfterCompression {
+                if result.hasWarnings {
+                    Prompts.showError(SevenZipError.failed(code: 1, message: String(localized: "The original files were kept because compression finished with warnings.")),
+                                      title: String(localized: "Files not deleted"), window: nil)
+                } else {
+                    Self.removeSources(files)
+                }
+            }
             let produced = options.volumeSize != nil ? URL(fileURLWithPath: archive.path + ".001") : archive
             NSWorkspace.shared.activateFileViewerSelecting([produced])
         } catch {
             Prompts.showError(error, title: "Cannot create \(archive.lastPathComponent)", window: nil)
+        }
+    }
+
+    /// Moves the files to the Trash or deletes them, per Settings › Advanced.
+    static func removeSources(_ files: [URL]) {
+        let fm = FileManager.default
+        var failed: [String] = []
+        for f in files {
+            do {
+                switch AppSettings.deleteAfterCompressionMode {
+                case .trash: try fm.trashItem(at: f, resultingItemURL: nil)
+                case .permanent: try fm.removeItem(at: f)
+                }
+            } catch {
+                failed.append(f.lastPathComponent)
+            }
+        }
+        if !failed.isEmpty {
+            Prompts.showError(SevenZipError.failed(code: 0, message: failed.joined(separator: "\n")),
+                              title: String(localized: "Some files could not be deleted"), window: nil)
         }
     }
 

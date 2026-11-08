@@ -56,19 +56,42 @@ enum QuickActions {
             var password: String?
             do {
                 try await OperationController.run(title: "Extracting \(archive.lastPathComponent)…", parent: nil) { c in
-                    var dest = archive.deletingLastPathComponent()
+                    let parent = archive.deletingLastPathComponent()
+                    var dest = parent
+                    var eliminateRoot = false
                     if toSubfolder {
                         let base = AppSettings.archiveBaseName(archive)
-                        dest = dest.appendingPathComponent(base, isDirectory: true)
+                        dest = parent.appendingPathComponent(base, isDirectory: true)
                         // Eliminate duplication of root folder ("foo.zip" containing only "foo/").
                         if AppSettings.eliminateDuplicateRoot {
                             let listing = try await retryingPassword(c, &password) { pw in
                                 try await engine.list(archive: archive, password: pw, job: c.job)
                             }
-                            if listing.singleRootFolderName == base { dest = dest.deletingLastPathComponent() }
+                            eliminateRoot = listing.singleRootFolderName == base
                         }
                     }
-                    let target = dest
+                    let folder = dest
+                    if toSubfolder && AppSettings.extractToFolderUnique {
+                        // Archive Utility style: never merge into an existing folder, use "name 2".
+                        let unique = AppSettings.uniqueURL(folder)
+                        if eliminateRoot {
+                            // Extract next to it, then rename the archive's own root folder.
+                            let staging = parent.appendingPathComponent(".7zm-staging-\(UUID().uuidString)", isDirectory: true)
+                            defer { try? FileManager.default.removeItem(at: staging) }
+                            _ = try await retryingPassword(c, &password) { pw in
+                                try await engine.extract(archive: archive, to: staging, pathMode: .fullPaths,
+                                                         overwrite: .overwrite, password: pw, job: c.job)
+                            }
+                            try FileManager.default.moveItem(at: staging.appendingPathComponent(folder.lastPathComponent), to: unique)
+                        } else {
+                            _ = try await retryingPassword(c, &password) { pw in
+                                try await engine.extract(archive: archive, to: unique, pathMode: .fullPaths,
+                                                         overwrite: .ask, password: pw, job: c.job)
+                            }
+                        }
+                        return
+                    }
+                    let target = eliminateRoot ? parent : dest
                     _ = try await retryingPassword(c, &password) { pw in
                         try await engine.extract(archive: archive, to: target, pathMode: .fullPaths,
                                                  overwrite: .ask, password: pw, job: c.job)

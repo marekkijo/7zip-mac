@@ -27,7 +27,6 @@ struct AddDialog: View {
     @State private var encryptNames = false
     @State private var deleteAfter = false
     @State private var storeSymlinks = false
-    @State private var confirmDelete = false
     @State private var suppressReset = false
 
     static let levels: [(Int, String)] = [(0, "Store"), (1, "Fastest"), (3, "Fast"), (5, "Normal"), (7, "Maximum"), (9, "Ultra")]
@@ -108,12 +107,7 @@ struct AddDialog: View {
         }
         .onChange(of: level) { _, _ in resetTuning() }
         .onChange(of: method) { _, _ in resetTuning() }
-        .alert("Delete files after compression?", isPresented: $confirmDelete) {
-            Button("Delete After Compression", role: .destructive) { finish() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("The original files will be deleted after they have been added to the archive.")
-        }
+
     }
 
     // MARK: Columns
@@ -194,6 +188,9 @@ struct AddDialog: View {
                         .help("Self-extracting archives are Windows executables; not supported on macOS.")
                     Toggle("Store symbolic links as links", isOn: $storeSymlinks)
                     Toggle("Delete files after compression", isOn: $deleteAfter)
+                        .help(AppSettings.deleteAfterCompressionMode == .trash
+                              ? String(localized: "The files are moved to the Trash after compression (Settings › Advanced).")
+                              : String(localized: "The files are deleted permanently after compression (Settings › Advanced)."))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(4)
@@ -300,7 +297,31 @@ struct AddDialog: View {
     }
 
     private func submit() {
-        if deleteAfter { confirmDelete = true } else { finish() }
+        // Moving to the Trash needs no confirmation; permanent deletion asks unless
+        // turned off in Settings › Advanced.
+        if deleteAfter && AppSettings.deleteAfterCompressionMode == .permanent && AppSettings.warnBeforePermanentDelete {
+            if confirmPermanentDelete() { finish() }
+        } else {
+            finish()
+        }
+    }
+
+    /// Warning before compression starts; "Don't ask again" turns off
+    /// Settings › Advanced › Warn before deleting.
+    private func confirmPermanentDelete() -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: "Delete files permanently after compression?")
+        alert.informativeText = String(localized: "The original files will be deleted permanently (not moved to the Trash) after they have been added to the archive. This cannot be undone.")
+        let ok = alert.addButton(withTitle: String(localized: "Delete Permanently"))
+        ok.hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = String(localized: "Don't ask again")
+        let response = alert.runModal()
+        guard response == .alertFirstButtonReturn else { return false }
+        if alert.suppressionButton?.state == .on { AppSettings.warnBeforePermanentDelete = false }
+        return true
     }
 
     private func finish() {
