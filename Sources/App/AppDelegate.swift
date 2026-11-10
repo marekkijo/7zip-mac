@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var welcomeWindow: NSWindow?
     private var settingsWindow: NSWindow?
+    private var onboardingWindow: NSWindow?
     private var addWindows: Set<NSWindow> = []
     /// Launched by a Finder menu command: don't show the welcome window.
     private var launchedForCommand = false
@@ -29,6 +30,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SelfTest.runIfRequested()
         if ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] != nil { return }
         #endif
+        // First run: offer the macOS settings the app needs.
+        if !UserDefaults.standard.bool(forKey: "OnboardingShown") && !launchedForCommand {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.showOnboarding(nil) }
+        }
         // Show the welcome window if launched without documents.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             if NSDocumentController.shared.documents.isEmpty && self.addWindows.isEmpty && !self.launchedForCommand
@@ -171,6 +176,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc func showOnboarding(_ sender: Any?) {
+        UserDefaults.standard.set(true, forKey: "OnboardingShown")
+        if let w = onboardingWindow {
+            w.makeKeyAndOrderFront(nil)
+            return
+        }
+        let view = OnboardingView(onDone: { [weak self] in self?.onboardingWindow?.close() })
+        let w = NSWindow(contentViewController: NSHostingController(rootView: view))
+        w.title = String(localized: "Set Up 7-Zip")
+        w.styleMask = [.titled, .closable]
+        w.isReleasedWhenClosed = false
+        w.center()
+        w.makeKeyAndOrderFront(nil)
+        onboardingWindow = w
+    }
+
     @objc func showSettings(_ sender: Any?) {
         if let w = settingsWindow {
             w.makeKeyAndOrderFront(nil)
@@ -258,6 +279,7 @@ enum MainMenu {
         app.addItem(withTitle: "About \(appName)", action: #selector(AppDelegate.showAbout(_:)), keyEquivalent: "")
         app.addItem(.separator())
         app.addItem(withTitle: "Settings…", action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
+        app.addItem(withTitle: "Permissions & Setup…", action: #selector(AppDelegate.showOnboarding(_:)), keyEquivalent: "")
         app.addItem(.separator())
         let services = NSMenu()
         let servicesItem = app.addItem(withTitle: "Services", action: nil, keyEquivalent: "")
