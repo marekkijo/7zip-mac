@@ -34,7 +34,7 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
 
     /// Last password the user typed in a prompt (so callers can remember it).
     private(set) var enteredPassword: String?
-    var passwordPromptMessage = "Enter password"
+    var passwordPromptMessage = String(localized: "Enter password")
 
     init(title: String, parent: NSWindow?) {
         self.model = ProgressModel(title: title)
@@ -242,16 +242,16 @@ enum Prompts {
     static func password(message: String, window: NSWindow?) async -> String? {
         let alert = NSAlert()
         alert.messageText = message
-        alert.informativeText = "The archive is encrypted."
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.informativeText = String(localized: "The archive is encrypted.")
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
         let secure = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
         let plain = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
         plain.isHidden = true
-        let show = NSButton(checkboxWithTitle: "Show password", target: nil, action: nil)
+        let show = NSButton(checkboxWithTitle: String(localized: "Show password"), target: nil, action: nil)
         let toggler = PasswordToggle(secure: secure, plain: plain)
         show.target = toggler
         show.action = #selector(PasswordToggle.toggle(_:))
@@ -271,7 +271,7 @@ enum Prompts {
 
     static func overwrite(_ r: OverwriteRequest, window: NSWindow?) async -> OverwriteAnswer {
         let alert = NSAlert()
-        alert.messageText = "Confirm File Replace"
+        alert.messageText = String(localized: "Confirm File Replace")
         func describe(_ path: String, bytes: UInt64?, rawSize: String?, date: Date?, rawDate: String?) -> String {
             var lines = [path]
             if let bytes {
@@ -280,22 +280,21 @@ enum Prompts {
                 lines.append(rawSize)
             }
             if let date {
-                lines.append("Modified: " + Self.dateFormatter.string(from: date))
+                lines.append(String(localized: "Modified: \(Self.dateFormatter.string(from: date))"))
             } else if let rawDate {
-                lines.append("Modified: " + rawDate)
+                lines.append(String(localized: "Modified: \(rawDate)"))
             }
             return lines.joined(separator: "\n")
         }
-        let info = "The destination folder already contains a file with this name.\n\n"
-            + "Would you like to replace the existing file\n"
-            + describe(r.existingPath, bytes: r.existingBytes, rawSize: r.existingSize,
-                       date: r.existingDate, rawDate: r.existingModified)
-            + "\n\nwith this one?\n"
-            + describe(r.newPath, bytes: r.newBytes, rawSize: r.newSize, date: r.newDate, rawDate: r.newModified)
+        let existing = describe(r.existingPath, bytes: r.existingBytes, rawSize: r.existingSize,
+                                date: r.existingDate, rawDate: r.existingModified)
+        let new = describe(r.newPath, bytes: r.newBytes, rawSize: r.newSize, date: r.newDate, rawDate: r.newModified)
+        let info = String(localized: "The destination folder already contains a file with this name.\n\nWould you like to replace the existing file\n\(existing)\n\nwith this one?\n\(new)")
         alert.informativeText = info
         let answers: [(String, OverwriteAnswer)] = [
-            ("Yes", .yes), ("Yes to All", .yesToAll), ("No", .no), ("No to All", .skipAll),
-            ("Auto Rename", .autoRenameAll), ("Cancel", .cancel),
+            (String(localized: "Yes"), .yes), (String(localized: "Yes to All"), .yesToAll), (String(localized: "No"), .no),
+            (String(localized: "No to All"), .skipAll), (String(localized: "Auto Rename"), .autoRenameAll),
+            (String(localized: "Cancel"), .cancel),
         ]
         for (title, _) in answers { alert.addButton(withTitle: title) }
         let response = await present(alert, window: window)
@@ -316,9 +315,9 @@ enum Prompts {
     /// "1.2 MB (1,234,567 bytes)", or "512 bytes".
     static func sizeDescription(_ bytes: UInt64) -> String {
         let n = NumberFormatter.localizedString(from: NSNumber(value: bytes), number: .decimal)
-        if bytes < 1024 { return bytes == 1 ? "1 byte" : "\(n) bytes" }
+        if bytes < 1024 { return bytes == 1 ? String(localized: "1 byte") : String(localized: "\(n) bytes") }
         let human = ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .file)
-        return "\(human) (\(n) bytes)"
+        return String(localized: "\(human) (\(n) bytes)")
     }
 
     static func present(_ alert: NSAlert, window: NSWindow?) async -> NSApplication.ModalResponse {
@@ -330,7 +329,7 @@ enum Prompts {
         return alert.runModal()
     }
 
-    static func showError(_ error: Error, title: String = "Error", window: NSWindow?) {
+    static func showError(_ error: Error, title: String = String(localized: "Error"), window: NSWindow?) {
         if let e = error as? SevenZipError, e == .cancelled { return }
         let alert = NSAlert()
         alert.alertStyle = .warning
@@ -343,22 +342,22 @@ enum Prompts {
         }
     }
 
-    static func confirm(_ message: String, info: String = "", ok: String = "OK", destructive: Bool = false,
+    static func confirm(_ message: String, info: String = "", ok: String = String(localized: "OK"), destructive: Bool = false,
                         window: NSWindow?) async -> Bool {
         let alert = NSAlert()
         alert.messageText = message
         alert.informativeText = info
         let b = alert.addButton(withTitle: ok)
         if destructive { b.hasDestructiveAction = true }
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Cancel"))
         return await present(alert, window: window) == .alertFirstButtonReturn
     }
 
-    static func text(_ message: String, initial: String, ok: String = "OK", window: NSWindow?) async -> String? {
+    static func text(_ message: String, initial: String, ok: String = String(localized: "OK"), window: NSWindow?) async -> String? {
         let alert = NSAlert()
         alert.messageText = message
         alert.addButton(withTitle: ok)
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Cancel"))
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
         field.stringValue = initial
         alert.accessoryView = field

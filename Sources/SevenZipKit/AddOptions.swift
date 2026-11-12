@@ -158,10 +158,10 @@ public enum UpdateMode: String, CaseIterable, Codable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .addAndReplace: return "Add and replace files"
-        case .updateAndAdd: return "Update and add files"
-        case .freshen: return "Freshen existing files"
-        case .synchronize: return "Synchronize files"
+        case .addAndReplace: return String(localized: "Add and replace files")
+        case .updateAndAdd: return String(localized: "Update and add files")
+        case .freshen: return String(localized: "Freshen existing files")
+        case .synchronize: return String(localized: "Synchronize files")
         }
     }
 
@@ -184,8 +184,8 @@ public enum AddPathMode: String, CaseIterable, Codable, Identifiable, Sendable {
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .relative: return "Relative pathnames"
-        case .absolute: return "Absolute pathnames"
+        case .relative: return String(localized: "Relative pathnames")
+        case .absolute: return String(localized: "Absolute pathnames")
         }
     }
 }

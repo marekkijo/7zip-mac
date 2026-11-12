@@ -4,6 +4,7 @@ options:
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true
+  developmentLanguage: en
 # Two variants of the app, as build configurations (same bundle id, install one):
 #   Full (Debug/Release):           bundles the official 7zz with RAR (Vendor/7zz, Tools/fetch_7zz.sh)
 #   Lite (Debug-Lite/Release-Lite): uses Homebrew's 7zz, declares no RAR types
@@ -26,6 +27,8 @@ settings:
     DEVELOPMENT_TEAM: ""
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     DEAD_CODE_STRIPPING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 targets:
   SevenZipKit:
     type: framework.static

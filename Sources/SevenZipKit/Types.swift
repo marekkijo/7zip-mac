@@ -15,23 +15,23 @@ public enum SevenZipError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .executableNotFound:
-            return "The 7-Zip command line tool (7zz) was not found. Install it with: brew install sevenzip"
+            return String(localized: "The 7-Zip command line tool (7zz) was not found. Install it with: brew install sevenzip")
         case .wrongPassword(let msg):
-            return msg.isEmpty ? "Wrong password." : "Wrong password.\n\(msg)"
+            return msg.isEmpty ? String(localized: "Wrong password.") : String(localized: "Wrong password.\n\(msg)")
         case .passwordRequired:
-            return "This archive is encrypted. A password is required."
+            return String(localized: "This archive is encrypted. A password is required.")
         case .cancelled:
-            return "The operation was cancelled."
+            return String(localized: "The operation was cancelled.")
         case .cannotOpenArchive(let msg):
-            return "Cannot open the file as an archive.\n\(msg)"
+            return String(localized: "Cannot open the file as an archive.\n\(msg)")
         case .unsupportedOperation(let msg):
-            return "This operation is not supported for this archive type.\n\(msg)"
+            return String(localized: "This operation is not supported for this archive type.\n\(msg)")
         case .commandLine(let msg):
-            return "7-Zip rejected the command line.\n\(msg)"
+            return String(localized: "7-Zip rejected the command line.\n\(msg)")
         case .outOfMemory:
-            return "7-Zip ran out of memory."
+            return String(localized: "7-Zip ran out of memory.")
         case .failed(let code, let message):
-            return message.isEmpty ? "7-Zip failed (exit code \(code))." : message
+            return message.isEmpty ? String(localized: "7-Zip failed (exit code \(code)).") : message
         }
     }
 }
@@ -48,11 +48,11 @@ public enum OverwriteMode: String, CaseIterable, Codable, Identifiable, Sendable
 
     public var title: String {
         switch self {
-        case .ask: return "Ask before overwrite"
-        case .overwrite: return "Overwrite without prompt"
-        case .skip: return "Skip existing files"
-        case .renameExtracted: return "Auto rename"
-        case .renameExisting: return "Auto rename existing files"
+        case .ask: return String(localized: "Ask before overwrite")
+        case .overwrite: return String(localized: "Overwrite without prompt")
+        case .skip: return String(localized: "Skip existing files")
+        case .renameExtracted: return String(localized: "Auto rename")
+        case .renameExisting: return String(localized: "Auto rename existing files")
         }
     }
 
@@ -75,8 +75,8 @@ public enum PathMode: String, CaseIterable, Codable, Identifiable, Sendable {
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .fullPaths: return "Full pathnames"
-        case .noPaths: return "No pathnames"
+        case .fullPaths: return String(localized: "Full pathnames")
+        case .noPaths: return String(localized: "No pathnames")
         }
     }
 }

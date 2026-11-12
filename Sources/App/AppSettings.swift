@@ -11,9 +11,9 @@ enum DefaultExtractLocation: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .besideArchiveInSubfolder: return "Next to the archive, in a folder named after it"
-        case .besideArchive: return "Next to the archive"
-        case .customFolder: return "In a specific folder"
+        case .besideArchiveInSubfolder: return String(localized: "Next to the archive, in a folder named after it")
+        case .besideArchive: return String(localized: "Next to the archive")
+        case .customFolder: return String(localized: "In a specific folder")
         }
     }
 }
@@ -231,9 +231,9 @@ enum AppIconStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .dark: return "Dark"
-        case .graphite: return "Graphite"
-        case .light: return "Light"
+        case .dark: return String(localized: "Dark")
+        case .graphite: return String(localized: "Graphite")
+        case .light: return String(localized: "Light")
         }
     }
 

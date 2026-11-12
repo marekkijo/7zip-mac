@@ -70,14 +70,14 @@ struct ArchiveTableView: NSViewRepresentable {
         }
 
         static let columns: [Column] = [
-            Column(id: "name", title: "Name", width: 280),
-            Column(id: "size", title: "Size", width: 90, alignRight: true),
-            Column(id: "packedSize", title: "Packed Size", width: 90, alignRight: true),
-            Column(id: "modified", title: "Modified", width: 150),
-            Column(id: "crc", title: "CRC", width: 80),
-            Column(id: "encrypted", title: "Encrypted", width: 70),
-            Column(id: "method", title: "Method", width: 120),
-            Column(id: "attributes", title: "Attributes", width: 110),
+            Column(id: "name", title: String(localized: "Name"), width: 280),
+            Column(id: "size", title: String(localized: "Size"), width: 90, alignRight: true),
+            Column(id: "packedSize", title: String(localized: "Packed Size"), width: 90, alignRight: true),
+            Column(id: "modified", title: String(localized: "Modified"), width: 150),
+            Column(id: "crc", title: String(localized: "CRC"), width: 80),
+            Column(id: "encrypted", title: String(localized: "Encrypted"), width: 70),
+            Column(id: "method", title: String(localized: "Method"), width: 120),
+            Column(id: "attributes", title: String(localized: "Attributes"), width: 110),
         ]
 
         var model: ArchiveViewModel
@@ -253,7 +253,7 @@ struct ArchiveTableView: NSViewRepresentable {
             let path = provider.userInfo as? String ?? ""
             Task { @MainActor in
                 guard let node = self.model.listing?.node(at: path) else {
-                    completionHandler(SevenZipError.failed(code: 0, message: "Item not found"))
+                    completionHandler(SevenZipError.failed(code: 0, message: String(localized: "Item not found")))
                     return
                 }
                 do {
@@ -261,7 +261,7 @@ struct ArchiveTableView: NSViewRepresentable {
                     completionHandler(nil)
                 } catch {
                     completionHandler(error)
-                    Prompts.showError(error, title: "Cannot copy \(node.name)", window: self.model.window)
+                    Prompts.showError(error, title: String(localized: "Cannot copy \(node.name)"), window: self.model.window)
                 }
             }
         }
@@ -310,20 +310,20 @@ struct ArchiveTableView: NSViewRepresentable {
                 item.isEnabled = enabled
                 menu.addItem(item)
             }
-            add("Open", #selector(ArchiveWindowController.openSelected(_:)), enabled: !sel.isEmpty)
-            add("Open Inside", #selector(ArchiveWindowController.openInside(_:)), enabled: sel.count == 1)
-            add("Open Outside", #selector(ArchiveWindowController.openOutside(_:)), enabled: sel.contains { !$0.isDirectory })
-            add("Quick Look", #selector(ArchiveWindowController.quickLook(_:)), enabled: sel.contains { !$0.isDirectory })
+            add(String(localized: "Open"), #selector(ArchiveWindowController.openSelected(_:)), enabled: !sel.isEmpty)
+            add(String(localized: "Open Inside"), #selector(ArchiveWindowController.openInside(_:)), enabled: sel.count == 1)
+            add(String(localized: "Open Outside"), #selector(ArchiveWindowController.openOutside(_:)), enabled: sel.contains { !$0.isDirectory })
+            add(String(localized: "Quick Look"), #selector(ArchiveWindowController.quickLook(_:)), enabled: sel.contains { !$0.isDirectory })
             menu.addItem(.separator())
-            add("Extract…", #selector(ArchiveWindowController.extract(_:)))
-            add("Test", #selector(ArchiveWindowController.test(_:)))
+            add(String(localized: "Extract…"), #selector(ArchiveWindowController.extract(_:)))
+            add(String(localized: "Test"), #selector(ArchiveWindowController.test(_:)))
             menu.addItem(ChecksumMethod.menuItem())
             menu.addItem(.separator())
-            add("Rename…", #selector(ArchiveWindowController.rename(_:)), enabled: model.canModify && sel.count == 1)
-            add("Delete…", #selector(ArchiveWindowController.delete(_:)), enabled: model.canModify && !sel.isEmpty)
-            add("New Folder…", #selector(ArchiveWindowController.newFolder(_:)), enabled: model.canAddFiles)
+            add(String(localized: "Rename…"), #selector(ArchiveWindowController.rename(_:)), enabled: model.canModify && sel.count == 1)
+            add(String(localized: "Delete…"), #selector(ArchiveWindowController.delete(_:)), enabled: model.canModify && !sel.isEmpty)
+            add(String(localized: "New Folder…"), #selector(ArchiveWindowController.newFolder(_:)), enabled: model.canAddFiles)
             menu.addItem(.separator())
-            add("Properties", #selector(ArchiveWindowController.info(_:)))
+            add(String(localized: "Properties"), #selector(ArchiveWindowController.info(_:)))
         }
 
         func makeHeaderMenu(for table: NSTableView) -> NSMenu {

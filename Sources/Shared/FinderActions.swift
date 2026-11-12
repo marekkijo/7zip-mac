@@ -31,16 +31,18 @@ enum FinderAction: String, CaseIterable, Identifiable {
     /// Menu title; `name` is the archive/file base name used in "Extract to" / "Add to".
     func title(name: String?, multiple: Bool) -> String {
         switch self {
-        case .open: return "Open archive"
-        case .extractFiles: return "Extract files…"
-        case .extractHere: return "Extract Here"
-        case .extractToFolder: return multiple ? "Extract each archive to separate folder" : "Extract to \"\(name ?? "…")/\""
-        case .test: return "Test archive"
-        case .addToArchive: return "Add to archive…"
-        case .addTo7z: return "Add to \"\(name ?? "Archive").7z\""
-        case .addToZip: return "Add to \"\(name ?? "Archive").zip\""
-        case .email7z: return "Compress to \"\(name ?? "Archive").7z\" and email"
-        case .emailZip: return "Compress to \"\(name ?? "Archive").zip\" and email"
+        case .open: return String(localized: "Open archive")
+        case .extractFiles: return String(localized: "Extract files…")
+        case .extractHere: return String(localized: "Extract Here")
+        case .extractToFolder:
+            return multiple ? String(localized: "Extract each archive to separate folder")
+                            : String(localized: "Extract to \"\(name ?? "…")/\"")
+        case .test: return String(localized: "Test archive")
+        case .addToArchive: return String(localized: "Add to archive…")
+        case .addTo7z: return String(localized: "Add to \"\(name ?? "Archive").7z\"")
+        case .addToZip: return String(localized: "Add to \"\(name ?? "Archive").zip\"")
+        case .email7z: return String(localized: "Compress to \"\(name ?? "Archive").7z\" and email")
+        case .emailZip: return String(localized: "Compress to \"\(name ?? "Archive").zip\" and email")
         case .checksumCRC32: return "CRC-32"
         case .checksumCRC64: return "CRC-64"
         case .checksumSHA1: return "SHA-1"
@@ -52,13 +54,13 @@ enum FinderAction: String, CaseIterable, Identifiable {
     /// Label used in Settings.
     var settingsTitle: String {
         switch self {
-        case .extractToFolder: return "Extract to \"name/\""
-        case .addTo7z: return "Add to \"name.7z\""
-        case .addToZip: return "Add to \"name.zip\""
-        case .email7z: return "Compress to \"name.7z\" and email"
-        case .emailZip: return "Compress to \"name.zip\" and email"
+        case .extractToFolder: return String(localized: "Extract to \"name/\"")
+        case .addTo7z: return String(localized: "Add to \"name.7z\"")
+        case .addToZip: return String(localized: "Add to \"name.zip\"")
+        case .email7z: return String(localized: "Compress to \"name.7z\" and email")
+        case .emailZip: return String(localized: "Compress to \"name.zip\" and email")
         case .checksumCRC32, .checksumCRC64, .checksumSHA1, .checksumSHA256: return "CRC SHA › \(title(name: nil, multiple: false))"
-        case .checksumAll: return "CRC SHA › * (all)"
+        case .checksumAll: return String(localized: "CRC SHA › * (all)")
         default: return title(name: nil, multiple: false)
         }
     }

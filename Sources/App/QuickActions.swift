@@ -55,7 +55,7 @@ enum QuickActions {
         for archive in archives {
             var password: String?
             do {
-                try await OperationController.run(title: "Extracting \(archive.lastPathComponent)…", parent: nil) { c in
+                try await OperationController.run(title: String(localized: "Extracting \(archive.lastPathComponent)…"), parent: nil) { c in
                     let parent = archive.deletingLastPathComponent()
                     var dest = parent
                     var eliminateRoot = false
@@ -98,7 +98,7 @@ enum QuickActions {
                     }
                 }
             } catch {
-                Prompts.showError(error, title: "Cannot extract \(archive.lastPathComponent)", window: nil)
+                Prompts.showError(error, title: String(localized: "Cannot extract \(archive.lastPathComponent)"), window: nil)
             }
         }
     }
@@ -112,7 +112,7 @@ enum QuickActions {
                 if password == nil { password = c.enteredPassword }
                 return r
             } catch SevenZipError.wrongPassword {
-                c.passwordPromptMessage = "Wrong password. Enter password"
+                c.passwordPromptMessage = String(localized: "Wrong password. Enter password")
                 guard let pw = await c.askPassword() else { throw SevenZipError.cancelled }
                 password = pw
             }
@@ -127,7 +127,7 @@ enum QuickActions {
         for archive in archives {
             var password: String?
             do {
-                let r = try await OperationController.run(title: "Testing \(archive.lastPathComponent)…", parent: nil) { c in
+                let r = try await OperationController.run(title: String(localized: "Testing \(archive.lastPathComponent)…"), parent: nil) { c in
                     try await retryingPassword(c, &password) { pw in
                         try await engine.test(archive: archive, password: pw, job: c.job)
                     }
@@ -144,7 +144,7 @@ enum QuickActions {
         }
         let alert = NSAlert()
         alert.alertStyle = failed ? .warning : .informational
-        alert.messageText = failed ? "Errors were found" : "There are no errors"
+        alert.messageText = failed ? String(localized: "Errors were found") : String(localized: "There are no errors")
         alert.informativeText = report.joined(separator: "\n")
         alert.runModal()
     }
@@ -182,24 +182,24 @@ enum QuickActions {
             archive = quickArchiveURL(for: files, format: format)
         }
         do {
-            let result = try await OperationController.run(title: "Compressing \(archive.lastPathComponent)…", parent: nil) { c in
+            let result = try await OperationController.run(title: String(localized: "Compressing \(archive.lastPathComponent)…"), parent: nil) { c in
                 try await engine.add(files: files, to: archive, options: options, job: c.job)
             }
             if result.hasWarnings {
                 Prompts.showError(SevenZipError.failed(code: 1, message: ArchiveViewModel.summary(result)),
-                                  title: "Compression finished with warnings", window: nil)
+                                  title: String(localized: "Compression finished with warnings"), window: nil)
             }
             if email {
                 if let service = NSSharingService(named: .composeEmail), service.canPerform(withItems: [archive]) {
                     service.perform(withItems: [archive])
                 } else {
-                    Prompts.showError(SevenZipError.failed(code: 0, message: "No email app is configured."),
-                                      title: "Cannot compose email", window: nil)
+                    Prompts.showError(SevenZipError.failed(code: 0, message: String(localized: "No email app is configured.")),
+                                      title: String(localized: "Cannot compose email"), window: nil)
                     NSWorkspace.shared.activateFileViewerSelecting([archive])
                 }
             }
         } catch {
-            Prompts.showError(error, title: "Cannot create \(archive.lastPathComponent)", window: nil)
+            Prompts.showError(error, title: String(localized: "Cannot create \(archive.lastPathComponent)"), window: nil)
         }
     }
 
@@ -233,7 +233,7 @@ enum QuickActions {
                 Task { @MainActor in checksumWindows.remove(w) }
             }
         } catch {
-            Prompts.showError(error, title: "Cannot calculate checksum", window: nil)
+            Prompts.showError(error, title: String(localized: "Cannot calculate checksum"), window: nil)
         }
     }
 }
@@ -318,13 +318,13 @@ struct ChecksumView: View {
                 nameColumn
                 TableColumn("Method") { (r: ChecksumRow) in Text(r.method).lineLimit(1) }
                     .width(min: 60, ideal: 80)
-                hashColumn("Hash")
+                hashColumn(String(localized: "Hash"))
                 sizeColumn
             }
         } else {
             Table(rows, selection: $selection) {
                 nameColumn
-                hashColumn("Hash")
+                hashColumn(String(localized: "Hash"))
                 sizeColumn
             }
         }

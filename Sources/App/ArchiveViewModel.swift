@@ -125,10 +125,11 @@ final class ArchiveViewModel: ObservableObject {
     var statusText: String {
         let sel = selectedNodes
         if sel.isEmpty {
-            return items.count == 1 ? "1 object" : "\(items.count) objects"
+            return items.count == 1 ? String(localized: "1 object") : String(localized: "\(items.count) objects")
         }
         let size = sel.reduce(UInt64(0)) { $0 &+ $1.size }
-        return (sel.count == 1 ? "1 object" : "\(sel.count) objects") + " selected — \(SizeFormat.human(size))"
+        return sel.count == 1 ? String(localized: "1 object selected — \(SizeFormat.human(size))")
+                              : String(localized: "\(sel.count) objects selected — \(SizeFormat.human(size))")
     }
 
     // MARK: Loading
@@ -153,7 +154,7 @@ final class ArchiveViewModel: ObservableObject {
         defer { isLoading = false }
         let previousPath = currentPath
         do {
-            let listing = try await withPassword(title: "Opening \(archiveName)…", showsWrongPasswordError: true) { pw, c in
+            let listing = try await withPassword(title: String(localized: "Opening \(archiveName)…"), showsWrongPasswordError: true) { pw, c in
                 try await self.engine.list(archive: self.archiveURL, password: pw, job: c.job)
             } passwordEntered: { _ in
                 self.headersEncrypted = true
@@ -174,7 +175,7 @@ final class ArchiveViewModel: ObservableObject {
             }
         } catch SevenZipError.cancelled {
             if !hasLoadedOnce {
-                loadError = "The archive could not be opened because no password was entered."
+                loadError = String(localized: "The archive could not be opened because no password was entered.")
             }
         } catch {
             loadError = error.localizedDescription
@@ -202,7 +203,7 @@ final class ArchiveViewModel: ObservableObject {
                     }
                     return result
                 } catch SevenZipError.wrongPassword {
-                    c.passwordPromptMessage = "Wrong password. Enter password"
+                    c.passwordPromptMessage = String(localized: "Wrong password. Enter password")
                     guard let newPw = await c.askPassword() else { throw SevenZipError.cancelled }
                     pw = newPw
                 }
@@ -306,7 +307,7 @@ final class ArchiveViewModel: ObservableObject {
             Self.makeReadOnly(url)
             Self.nestedParents[url.standardizedFileURL.path] = nestedParentName.map { "\($0) › \(archiveName)" } ?? archiveName
             NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
-                if let error { Prompts.showError(error, title: "Cannot open \(node.name) as an archive", window: self.window) }
+                if let error { Prompts.showError(error, title: String(localized: "Cannot open \(node.name) as an archive"), window: self.window) }
             }
         }
     }
@@ -332,13 +333,13 @@ final class ArchiveViewModel: ObservableObject {
         let root = AppSettings.makeTempDirectory()
         tempDirectories.append(root)
         do {
-            try await withPassword(title: title ?? "Extracting \(nodes.first?.name ?? "")…") { pw, c in
+            try await withPassword(title: title ?? String(localized: "Extracting \(nodes.first?.name ?? "")…")) { pw, c in
                 try await self.engine.extract(archive: self.archiveURL, items: self.itemArgs(nodes), to: root,
                                               pathMode: .fullPaths, overwrite: .overwrite, password: pw, job: c.job)
             }
             return (root, nodes.map { root.appendingPathComponent($0.path) })
         } catch {
-            Prompts.showError(error, title: "Cannot extract", window: window)
+            Prompts.showError(error, title: String(localized: "Cannot extract"), window: window)
             return nil
         }
     }
@@ -362,19 +363,19 @@ final class ArchiveViewModel: ObservableObject {
             askingAboutWatched = true
             Task {
                 defer { self.askingAboutWatched = false }
-                let ok = await Prompts.confirm("File “\(w.fileURL.lastPathComponent)” was modified.",
-                                               info: "Do you want to update it in the archive “\(archiveName)”?",
-                                               ok: "Update", window: window)
+                let ok = await Prompts.confirm(String(localized: "File “\(w.fileURL.lastPathComponent)” was modified."),
+                                               info: String(localized: "Do you want to update it in the archive “\(archiveName)”?"),
+                                               ok: String(localized: "Update"), window: window)
                 guard ok else { return }
                 do {
-                    try await withPassword(title: "Updating \(archiveName)…") { pw, c in
+                    try await withPassword(title: String(localized: "Updating \(archiveName)…")) { pw, c in
                         try await self.engine.update(archive: self.archiveURL, root: w.root, relativePaths: [w.archivePath],
                                                      context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted),
                                                      job: c.job)
                     }
                     await load()
                 } catch {
-                    Prompts.showError(error, title: "Cannot update the archive", window: window)
+                    Prompts.showError(error, title: String(localized: "Cannot update the archive"), window: window)
                 }
             }
             return
@@ -412,7 +413,7 @@ final class ArchiveViewModel: ObservableObject {
             }
             let target = dest
             do {
-                let result = try await withPassword(title: "Extracting \(archiveName)…") { pw, c in
+                let result = try await withPassword(title: String(localized: "Extracting \(archiveName)…")) { pw, c in
                     if all {
                         return try await self.engine.extract(archive: self.archiveURL, to: target, pathMode: settings.pathMode,
                                                              overwrite: settings.overwrite, password: pw, job: c.job)
@@ -427,14 +428,14 @@ final class ArchiveViewModel: ObservableObject {
                     }
                 }
                 if result.hasWarnings {
-                    Prompts.showError(SevenZipError.failed(code: 1, message: "Completed with warnings:\n" +
-                        Self.summary(result)), title: "Warnings", window: window)
+                    Prompts.showError(SevenZipError.failed(code: 1, message: String(localized: "Completed with warnings:\n") +
+                        Self.summary(result)), title: String(localized: "Warnings"), window: window)
                 }
                 if settings.openFolderWhenDone {
                     NSWorkspace.shared.activateFileViewerSelecting([settings.destination])
                 }
             } catch {
-                Prompts.showError(error, title: "Extraction failed", window: window)
+                Prompts.showError(error, title: String(localized: "Extraction failed"), window: window)
             }
         }
     }
@@ -450,17 +451,17 @@ final class ArchiveViewModel: ObservableObject {
         let sel = selectedNodes
         Task {
             do {
-                let result = try await withPassword(title: "Testing \(archiveName)…") { pw, c in
+                let result = try await withPassword(title: String(localized: "Testing \(archiveName)…")) { pw, c in
                     try await self.engine.test(archive: self.archiveURL, items: self.itemArgs(sel), password: pw, job: c.job)
                 }
                 let alert = NSAlert()
-                alert.messageText = result.hasWarnings ? "Testing finished with warnings" : "There are no errors"
+                alert.messageText = result.hasWarnings ? String(localized: "Testing finished with warnings") : String(localized: "There are no errors")
                 let interesting = result.output.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
                     .filter { l in ["Folders:", "Files:", "Size:", "Compressed:", "Everything is Ok", "WARNING", "Warnings"].contains { l.hasPrefix($0) } }
                 alert.informativeText = ([archiveName] + interesting).joined(separator: "\n")
                 if let w = window { alert.beginSheetModal(for: w, completionHandler: nil) } else { alert.runModal() }
             } catch {
-                Prompts.showError(error, title: "Test failed", window: window)
+                Prompts.showError(error, title: String(localized: "Test failed"), window: window)
             }
         }
     }
@@ -470,21 +471,22 @@ final class ArchiveViewModel: ObservableObject {
         guard canModify, !sel.isEmpty else { return }
         Task {
             let single = sel.count == 1
-            let what = single ? "“\(sel[0].name)”" : "these \(sel.count) items"
+            let question = single ? String(localized: "Are you sure you want to delete “\(sel[0].name)”?")
+                                  : String(localized: "Are you sure you want to delete these \(sel.count) items?")
             let info = single
-                ? "It will be removed from the archive. This cannot be undone."
-                : "They will be removed from the archive. This cannot be undone."
-            guard await Prompts.confirm("Are you sure you want to delete \(what)?",
+                ? String(localized: "It will be removed from the archive. This cannot be undone.")
+                : String(localized: "They will be removed from the archive. This cannot be undone.")
+            guard await Prompts.confirm(question,
                                         info: info,
-                                        ok: "Delete", destructive: true, window: window) else { return }
+                                        ok: String(localized: "Delete"), destructive: true, window: window) else { return }
             do {
-                try await withPassword(title: "Deleting…") { pw, c in
+                try await withPassword(title: String(localized: "Deleting…")) { pw, c in
                     try await self.engine.delete(items: sel.map(\.path), from: self.archiveURL,
                                                  context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
                 }
                 await load()
             } catch {
-                Prompts.showError(error, title: "Cannot delete", window: window)
+                Prompts.showError(error, title: String(localized: "Cannot delete"), window: window)
             }
         }
     }
@@ -492,23 +494,23 @@ final class ArchiveViewModel: ObservableObject {
     func renameSelection() {
         guard canModify, let node = selectedNodes.first, selectedNodes.count == 1 else { return }
         Task {
-            guard let newName = await Prompts.text("Rename “\(node.name)” to:", initial: node.name, ok: "Rename", window: window),
+            guard let newName = await Prompts.text(String(localized: "Rename “\(node.name)” to:"), initial: node.name, ok: String(localized: "Rename"), window: window),
                   newName != node.name else { return }
             guard !newName.contains("/") else {
-                Prompts.showError(SevenZipError.failed(code: 0, message: "The name cannot contain “/”."), window: window)
+                Prompts.showError(SevenZipError.failed(code: 0, message: String(localized: "The name cannot contain “/”.")), window: window)
                 return
             }
             let parent = node.parent?.path ?? ""
             let newPath = parent.isEmpty ? newName : parent + "/" + newName
             do {
-                try await withPassword(title: "Renaming…") { pw, c in
+                try await withPassword(title: String(localized: "Renaming…")) { pw, c in
                     try await self.engine.rename(item: node.path, to: newPath, in: self.archiveURL,
                                                  context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
                 }
                 await load()
                 selection = [newPath]
             } catch {
-                Prompts.showError(error, title: "Cannot rename", window: window)
+                Prompts.showError(error, title: String(localized: "Cannot rename"), window: window)
             }
         }
     }
@@ -516,17 +518,17 @@ final class ArchiveViewModel: ObservableObject {
     func createFolder() {
         guard canAddFiles else { return }
         Task {
-            guard let name = await Prompts.text("New folder name:", initial: "New Folder", ok: "Create", window: window) else { return }
+            guard let name = await Prompts.text(String(localized: "New folder name:"), initial: String(localized: "New Folder"), ok: String(localized: "Create"), window: window) else { return }
             let path = currentPath.isEmpty ? name : currentPath + "/" + name
             do {
-                try await withPassword(title: "Creating folder…") { pw, c in
+                try await withPassword(title: String(localized: "Creating folder…")) { pw, c in
                     try await self.engine.createFolder(named: path, in: self.archiveURL,
                                                        context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
                 }
                 await load()
                 selection = [path]
             } catch {
-                Prompts.showError(error, title: "Cannot create folder", window: window)
+                Prompts.showError(error, title: String(localized: "Cannot create folder"), window: window)
             }
         }
     }
@@ -537,8 +539,8 @@ final class ArchiveViewModel: ObservableObject {
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        panel.prompt = "Add"
-        panel.message = "Choose files to add to “\(currentPath.isEmpty ? archiveName : currentPath)”"
+        panel.prompt = String(localized: "Add")
+        panel.message = String(localized: "Choose files to add to “\(currentPath.isEmpty ? archiveName : currentPath)”")
         panel.beginSheetModal(for: window) { resp in
             guard resp == .OK else { return }
             self.addFiles(panel.urls, confirm: false)
@@ -551,14 +553,15 @@ final class ArchiveViewModel: ObservableObject {
         Task {
             if confirm {
                 let target = currentPath.isEmpty ? archiveName : currentPath
-                let what = urls.count == 1 ? "“\(urls[0].lastPathComponent)”" : "\(urls.count) items"
-                guard await Prompts.confirm("Add \(what) to “\(target)”?", ok: "Add", window: window) else { return }
+                let question = urls.count == 1 ? String(localized: "Add “\(urls[0].lastPathComponent)” to “\(target)”?")
+                                               : String(localized: "Add \(urls.count) items to “\(target)”?")
+                guard await Prompts.confirm(question, ok: String(localized: "Add"), window: window) else { return }
             }
             var options = AddOptions(format: ArchiveFormat(rawValue: (listing?.type ?? "7z").lowercased()) ?? .sevenZip)
             options.level = 5
             let folder = currentPath
             do {
-                try await withPassword(title: "Adding to \(archiveName)…") { pw, c in
+                try await withPassword(title: String(localized: "Adding to \(archiveName)…")) { pw, c in
                     var o = options
                     if let pw {
                         o.password = pw
@@ -569,7 +572,7 @@ final class ArchiveViewModel: ObservableObject {
                 await load()
                 selection = Set(urls.map { folder.isEmpty ? $0.lastPathComponent : folder + "/" + $0.lastPathComponent })
             } catch {
-                Prompts.showError(error, title: "Cannot add files", window: window)
+                Prompts.showError(error, title: String(localized: "Cannot add files"), window: window)
             }
         }
     }
@@ -577,7 +580,7 @@ final class ArchiveViewModel: ObservableObject {
     /// Used by drag-out file promises: extracts `node` into `folder`.
     func extractForDrag(_ node: ArchiveNode, into folder: URL) async throws {
         let base = node.parent?.path ?? ""
-        try await withPassword(title: "Copying \(node.name)…") { pw, c in
+        try await withPassword(title: String(localized: "Copying \(node.name)…")) { pw, c in
             try await self.engine.extractRelative(archive: self.archiveURL, items: self.itemArgs([node]), baseFolder: base, to: folder,
                                                   overwrite: .renameExtracted, password: pw, job: c.job)
         }
@@ -606,7 +609,7 @@ final class ArchiveViewModel: ObservableObject {
     func prepareQuickLook() async -> [URL] {
         let files = selectedNodes.filter { !$0.isDirectory }
         guard !files.isEmpty else { return [] }
-        guard let (_, urls) = await extractToTemp(files, title: "Preparing preview…") else { return [] }
+        guard let (_, urls) = await extractToTemp(files, title: String(localized: "Preparing preview…")) else { return [] }
         quickLookURLs = urls
         return urls
     }
@@ -632,19 +635,19 @@ final class ArchiveViewModel: ObservableObject {
         if let listing {
             var props = listing.archiveProperties.filter { !$0.value.isEmpty }
             let root = listing.root
-            props.append(KeyValue("Folders", "\(root.folderCount)"))
-            props.append(KeyValue("Files", "\(root.fileCount)"))
-            props.append(KeyValue("Total size", "\(SizeFormat.human(root.size)) (\(root.size) bytes)"))
-            props.append(KeyValue("Packed size", "\(SizeFormat.human(root.packedSize)) (\(root.packedSize) bytes)"))
-            if headersEncrypted { props.append(KeyValue("Encrypted names", "+")) }
-            sections.append(("Archive", props))
+            props.append(KeyValue(String(localized: "Folders"), "\(root.folderCount)"))
+            props.append(KeyValue(String(localized: "Files"), "\(root.fileCount)"))
+            props.append(KeyValue(String(localized: "Total size"), "\(SizeFormat.human(root.size)) (\(root.size) bytes)"))
+            props.append(KeyValue(String(localized: "Packed size"), "\(SizeFormat.human(root.packedSize)) (\(root.packedSize) bytes)"))
+            if headersEncrypted { props.append(KeyValue(String(localized: "Encrypted names"), "+")) }
+            sections.append((String(localized: "Archive"), props))
         }
         for node in selectedNodes.prefix(10) {
-            var props = node.entry?.properties.filter { !$0.value.isEmpty } ?? [KeyValue("Path", node.path)]
+            var props = node.entry?.properties.filter { !$0.value.isEmpty } ?? [KeyValue(String(localized: "Path"), node.path)]
             if node.isDirectory {
-                props.append(KeyValue("Folders", "\(node.folderCount)"))
-                props.append(KeyValue("Files", "\(node.fileCount)"))
-                props.append(KeyValue("Total size", "\(SizeFormat.human(node.size)) (\(node.size) bytes)"))
+                props.append(KeyValue(String(localized: "Folders"), "\(node.folderCount)"))
+                props.append(KeyValue(String(localized: "Files"), "\(node.fileCount)"))
+                props.append(KeyValue(String(localized: "Total size"), "\(SizeFormat.human(node.size)) (\(node.size) bytes)"))
             }
             sections.append((node.name, props))
         }

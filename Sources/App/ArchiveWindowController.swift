@@ -63,22 +63,22 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         let item = NSToolbarItem(itemIdentifier: id)
         item.target = self
         item.isBordered = true
-        func setup(_ label: String, _ symbol: String, _ action: Selector, _ tip: String) {
+        func setup(_ label: String, _ symbol: String, _ action: Selector, _ tip: String.LocalizationValue) {
             item.label = label
             item.paletteLabel = label
-            item.toolTip = tip
+            item.toolTip = String(localized: tip)
             item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
             item.action = action
         }
         switch id {
-        case Item.up: setup("Up", "arrow.up", #selector(goUp(_:)), "Go to the parent folder (⌘↑)")
-        case Item.add: setup("Add", "plus", #selector(addFiles(_:)), "Add files to this folder of the archive")
-        case Item.extract: setup("Extract", "arrow.down.doc", #selector(extract(_:)), "Extract files (⌘E)")
-        case Item.test: setup("Test", "checkmark.seal", #selector(test(_:)), "Test archive integrity (⌘T)")
-        case Item.delete: setup("Delete", "trash", #selector(delete(_:)), "Delete selected items (⌘⌫)")
-        case Item.info: setup("Info", "info.circle", #selector(info(_:)), "Archive and item properties (⌘I)")
-        case Item.newFolder: setup("New Folder", "folder.badge.plus", #selector(newFolder(_:)), "Create a folder in the archive")
-        case Item.quickLook: setup("Quick Look", "eye", #selector(quickLook(_:)), "Preview selected files (Space)")
+        case Item.up: setup(String(localized: "Up"), "arrow.up", #selector(goUp(_:)), "Go to the parent folder (⌘↑)")
+        case Item.add: setup(String(localized: "Add"), "plus", #selector(addFiles(_:)), "Add files to this folder of the archive")
+        case Item.extract: setup(String(localized: "Extract"), "arrow.down.doc", #selector(extract(_:)), "Extract files (⌘E)")
+        case Item.test: setup(String(localized: "Test"), "checkmark.seal", #selector(test(_:)), "Test archive integrity (⌘T)")
+        case Item.delete: setup(String(localized: "Delete"), "trash", #selector(delete(_:)), "Delete selected items (⌘⌫)")
+        case Item.info: setup(String(localized: "Info"), "info.circle", #selector(info(_:)), "Archive and item properties (⌘I)")
+        case Item.newFolder: setup(String(localized: "New Folder"), "folder.badge.plus", #selector(newFolder(_:)), "Create a folder in the archive")
+        case Item.quickLook: setup(String(localized: "Quick Look"), "eye", #selector(quickLook(_:)), "Preview selected files (Space)")
         default: return nil
         }
         return item
