@@ -5,7 +5,8 @@ import SevenZipKit
 
 /// Window for one archive: SwiftUI content + AppKit toolbar and menu actions.
 @MainActor
-final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMenuItemValidation, NSToolbarItemValidation {
+final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMenuItemValidation, NSToolbarItemValidation,
+                                     NSWindowDelegate {
     let model: ArchiveViewModel
 
     init(model: ArchiveViewModel) {
@@ -28,6 +29,17 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         toolbar.allowsUserCustomization = true
         toolbar.autosavesConfiguration = true
         window.toolbar = toolbar
+        window.delegate = self
+    }
+
+    /// Closing while inside a modified nested archive: ask (per level) whether to
+    /// write the changes back into the outer archives first.
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        guard model.hasPendingNestedChanges else { return true }
+        Task {
+            if await model.leaveNested(toDepth: 0, allowCancel: true) { sender.close() }
+        }
+        return false
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -98,7 +110,7 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         let loaded = model.listing != nil && !model.isBusy
         let sel = model.selectedNodes
         switch action {
-        case #selector(goUp(_:)): return model.currentFolder?.parent != nil
+        case #selector(goUp(_:)): return model.currentFolder?.parent != nil || model.isNested
         case #selector(addFiles(_:)), #selector(newFolder(_:)): return loaded && model.canAddFiles
         case #selector(delete(_:)): return loaded && model.canModify && !sel.isEmpty
         case #selector(rename(_:)): return loaded && model.canModify && sel.count == 1

@@ -9,10 +9,6 @@ struct ArchiveBrowserView: View {
         VStack(spacing: 0) {
             PathBar(model: model)
             Divider()
-            if model.isNestedCopy {
-                ReadOnlyCopyBanner(parentName: model.nestedParentName)
-                Divider()
-            }
             ZStack {
                 ArchiveTableView(model: model)
                 if model.listing == nil {
@@ -52,23 +48,25 @@ struct PathBar: View {
         HStack(spacing: 6) {
             Button { model.goUp() } label: { Image(systemName: "chevron.up") }
                 .buttonStyle(.borderless)
-                .disabled(model.currentFolder?.parent == nil)
+                .disabled(model.currentFolder?.parent == nil && !model.isNested)
                 .help("Up one level")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 2) {
-                    crumb(title: model.archiveName, icon: "archivebox", path: "")
-                    ForEach(model.currentFolder?.pathComponents ?? [], id: \.path) { node in
-                        Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
-                        crumb(title: node.name, icon: "folder", path: node.path)
+                    let crumbs = model.crumbs
+                    ForEach(Array(crumbs.enumerated()), id: \.offset) { i, c in
+                        if i > 0 {
+                            Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
+                        }
+                        crumb(c, isLast: i == crumbs.count - 1)
                     }
                 }
             }
             Spacer(minLength: 8)
-            if model.isNestedCopy {
-                Label("Read-only copy", systemImage: "lock")
+            if model.hasUnsavedNestedChanges {
+                Label("Modified", systemImage: "pencil.circle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .help("This archive was opened from inside another archive. Changes are not written back.")
+                    .help("This archive is inside another archive. You will be asked to update the outer archive when you leave it.")
             } else if model.listing != nil && !model.canModify {
                 Label("Read-only", systemImage: "lock")
                     .font(.caption)
@@ -83,40 +81,12 @@ struct PathBar: View {
         .padding(.vertical, 6)
     }
 
-    private func crumb(title: String, icon: String, path: String) -> some View {
-        Button { model.navigate(toPath: path) } label: {
-            Label(title, systemImage: icon).lineLimit(1)
+    private func crumb(_ c: ArchiveViewModel.Crumb, isLast: Bool) -> some View {
+        Button { model.open(crumb: c) } label: {
+            Label(c.title, systemImage: c.isArchive ? "archivebox" : "folder").lineLimit(1)
         }
         .buttonStyle(.borderless)
-        .foregroundStyle(path == model.currentPath ? .primary : .secondary)
-    }
-}
-
-/// Shown above the list of an archive opened from inside another archive.
-struct ReadOnlyCopyBanner: View {
-    let parentName: String?
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "lock.fill").foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Read-only copy").fontWeight(.semibold)
-                Group {
-                    if let parentName {
-                        Text("This archive was opened from inside “\(parentName)”. Changes are not saved back to that archive, and files you open from here are read-only.")
-                    } else {
-                        Text("This archive was opened from inside another archive. Changes are not saved back to that archive, and files you open from here are read-only.")
-                    }
-                }
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color.orange.opacity(0.12))
+        .foregroundStyle(isLast ? .primary : .secondary)
     }
 }
 

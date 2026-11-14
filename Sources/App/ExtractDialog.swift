@@ -25,7 +25,7 @@ struct ExtractDialog: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Extract").font(.title2)
-            Text(model.archiveURL.path).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            Text(model.extractBaseURL.path).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Extract to:")
@@ -95,7 +95,7 @@ struct ExtractDialog: View {
         .padding(20)
         .frame(width: 620)
         .onAppear {
-            destination = AppSettings.defaultExtractDestination(for: model.archiveURL).path
+            destination = AppSettings.defaultExtractDestination(for: model.extractBaseURL).path
         }
     }
 

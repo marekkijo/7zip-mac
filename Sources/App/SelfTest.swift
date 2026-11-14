@@ -43,6 +43,24 @@ enum SelfTest {
             model.sortAscending = false
             out("sorted by size desc: \(model.items.map(\.name))")
             out("info sections=\(model.infoRows().count)")
+            // Nested archive: enter in the same window, modify, leave with write-back.
+            if let nestedNode = model.items.first(where: { ArchiveViewModel.archiveExtensions.contains(($0.name as NSString).pathExtension.lowercased()) }) {
+                ArchiveViewModel.debugAutoWriteBack = true
+                await model.enterNested(nestedNode)
+                out("nested: crumbs=\(model.crumbs.map(\.title)) title=\(model.window?.title ?? "-") items=\(model.items.map(\.name)) canModify=\(model.canModify)")
+                let extra = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-added-\(UUID().uuidString.prefix(4)).txt")
+                try? "added".write(to: extra, atomically: true, encoding: .utf8)
+                model.addFiles([extra], confirm: false)
+                for _ in 0..<100 where !model.hasUnsavedNestedChanges { try? await Task.sleep(nanoseconds: 50_000_000) }
+                for _ in 0..<100 where model.isBusy { try? await Task.sleep(nanoseconds: 50_000_000) }
+                out("nested modified=\(model.hasUnsavedNestedChanges) items=\(model.items.map(\.name))")
+                model.goUp()
+                for _ in 0..<100 where model.isNested || model.isBusy { try? await Task.sleep(nanoseconds: 50_000_000) }
+                out("left nested: isNested=\(model.isNested) title=\(model.window?.title ?? "-") selection=\(model.selection)")
+                await model.enterNested(nestedNode)
+                out("re-entered: items=\(model.items.map(\.name))")
+                await model.leaveNested()
+            }
             out("OK")
             NSApp.terminate(nil)
         }

@@ -54,6 +54,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppSettings.cleanTempRoot()
     }
 
+    /// Quitting while a window is inside a modified nested archive: offer to write
+    /// the changes back first (like closing the window).
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let models = NSDocumentController.shared.documents.compactMap { ($0 as? ArchiveDocument)?.model }
+            .filter(\.hasPendingNestedChanges)
+        guard !models.isEmpty else { return .terminateNow }
+        Task { @MainActor in
+            for m in models {
+                guard await m.leaveNested(toDepth: 0, allowCancel: true) else {
+                    sender.reply(toApplicationShouldTerminate: false)
+                    return
+                }
+            }
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     // MARK: Welcome

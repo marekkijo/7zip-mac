@@ -19050,6 +19050,16 @@
         }
       }
     },
+    "Don't Update": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie aktualizuj"
+          }
+        }
+      }
+    },
     "Don't ask again": {
       "localizations": {
         "pl": {
@@ -45446,16 +45456,6 @@
         }
       }
     },
-    "Read-only copy": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopia tylko do odczytu"
-          }
-        }
-      }
-    },
     "Recent destinations": {
       "localizations": {
         "pl": {
@@ -53954,6 +53954,16 @@
         }
       }
     },
+    "The archive “%@” was modified. Do you want to write the changes back into “%@”?": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiwum „%@” zostało zmodyfikowane. Czy zapisać zmiany z powrotem w „%@”?"
+          }
+        }
+      }
+    },
     "The destination folder already contains a file with this name.\n\nWould you like to replace the existing file\n%@\n\nwith this one?\n%@": {
       "localizations": {
         "pl": {
@@ -54608,32 +54618,12 @@
         }
       }
     },
-    "This archive was opened from inside another archive. Changes are not saved back to that archive, and files you open from here are read-only.": {
+    "This archive is inside another archive. You will be asked to update the outer archive when you leave it.": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To archiwum otwarto z wnętrza innego archiwum. Zmiany nie są zapisywane z powrotem w tamtym archiwum, a pliki otwierane stąd są tylko do odczytu."
-          }
-        }
-      }
-    },
-    "This archive was opened from inside another archive. Changes are not written back.": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To archiwum otwarto z wnętrza innego archiwum. Zmiany nie są zapisywane z powrotem."
-          }
-        }
-      }
-    },
-    "This archive was opened from inside “%@”. Changes are not saved back to that archive, and files you open from here are read-only.": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To archiwum otwarto z wnętrza „%@”. Zmiany nie są zapisywane z powrotem w tamtym archiwum, a pliki otwierane stąd są tylko do odczytu."
+            "value": "To archiwum znajduje się wewnątrz innego archiwum. Przy wychodzeniu z niego pojawi się pytanie o aktualizację archiwum nadrzędnego."
           }
         }
       }
@@ -56880,6 +56870,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "更新模式(U):"
+          }
+        }
+      }
+    },
+    "Update “%@” in “%@”?": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaktualizować „%@” w „%@”?"
           }
         }
       }

@@ -59,10 +59,12 @@ final class ArchiveDocument: NSDocument {
     }
 
     private func scheduleExternalReload() {
-        guard let model, !model.isBusy else { return }
+        // While a nested archive is shown, the document's file is not displayed.
+        guard let model, !model.isBusy, !model.isNested else { return }
         reloadWorkItem?.cancel()
         let item = DispatchWorkItem { [weak model] in
-            guard let model, !model.isBusy else { return }
+            // While a nested archive is shown, the document's file is not displayed.
+        guard let model, !model.isBusy, !model.isNested else { return }
             if FileManager.default.fileExists(atPath: model.archiveURL.path) {
                 model.reloadIfChangedOnDisk()
             }

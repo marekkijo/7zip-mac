@@ -183,6 +183,22 @@ public final class SevenZipEngine: @unchecked Sendable {
         return try await run(args, cwd: root, job: job)
     }
 
+    /// Replaces (or adds) the item at `pathInArchive` with the contents of `file`.
+    /// Used to write a modified nested archive back into its parent archive: the
+    /// caller repeats this level by level for deeper nesting.
+    @discardableResult
+    public func replaceItem(at pathInArchive: String, in archive: URL, with file: URL,
+                            context: UpdateContext = UpdateContext(), job: JobController? = nil) async throws -> CommandResult {
+        let fm = FileManager.default
+        let clean = pathInArchive.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let stage = fm.temporaryDirectory.appendingPathComponent("7zm-replace-\(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: stage) }
+        let target = stage.appendingPathComponent(clean)
+        try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try fm.copyItem(at: file, to: target)
+        return try await update(archive: archive, root: stage, relativePaths: [clean], context: context, job: job)
+    }
+
     // MARK: Delete / Rename
 
     @discardableResult
