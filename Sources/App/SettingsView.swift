@@ -18,6 +18,8 @@ struct SettingsView: View {
     @State private var uniqueFolder = AppSettings.extractToFolderUnique
     @State private var deleteMode = AppSettings.deleteAfterCompressionMode
     @State private var warnDelete = AppSettings.warnBeforePermanentDelete
+    @State private var autoEasy = AppSettings.autoUpdateEasy
+    @State private var autoRepack = AppSettings.autoUpdateFullRepack
 
     @State private var language: String = AppLanguage.override ?? ""
     @State private var askRestart = false
@@ -32,7 +34,11 @@ struct SettingsView: View {
         }
         .frame(width: 600)
         .task { await loadVersion() }
-        .onAppear { warnDelete = AppSettings.warnBeforePermanentDelete }
+        .onAppear {
+            warnDelete = AppSettings.warnBeforePermanentDelete
+            autoEasy = AppSettings.autoUpdateEasy
+            autoRepack = AppSettings.autoUpdateFullRepack
+        }
     }
 
     private func page<C: View>(@ViewBuilder _ content: () -> C) -> some View {
@@ -159,6 +165,14 @@ struct SettingsView: View {
 
     private var advanced: some View {
         page {
+            Section("Editing files in archives") {
+                Toggle("Auto-update easy-to-update archives (zip, non-solid 7z, tar, wim)", isOn: $autoEasy)
+                    .onChange(of: autoEasy) { _, v in AppSettings.autoUpdateEasy = v }
+                Toggle("Auto-update archives that need a full repack (solid 7z, tar.gz/xz/bz2/zst, gz, xz…)", isOn: $autoRepack)
+                    .onChange(of: autoRepack) { _, v in AppSettings.autoUpdateFullRepack = v }
+                Text("When a file you opened from an archive is saved, it is written back to the archive (for an archive inside an archive: all the way up) without asking. Off: you are asked each time.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("Delete files after compression") {
                 Picker("Original files:", selection: $deleteMode) {
                     ForEach(DeleteMode.allCases) { Text($0.title).tag($0) }

@@ -16,6 +16,37 @@ struct WatchedFile {
     let root: URL
     let fileURL: URL
     var modified: Date?
+    /// Changed in the editor but not written to the archive (the user said no).
+    var notWrittenBack = false
+}
+
+/// How expensive it is to update an archive in place.
+enum UpdateCost: Int, Comparable {
+    /// zip, tar, wim, non-solid 7z: 7-Zip rewrites just the changed items.
+    case easy
+    /// Solid 7z, compressed tar (gz/xz/bz2/zst) and other single-stream formats:
+    /// the whole archive is recompressed.
+    case fullRepack
+
+    static func < (a: UpdateCost, b: UpdateCost) -> Bool { a.rawValue < b.rawValue }
+
+    static func of(_ listing: ArchiveListing?) -> UpdateCost {
+        guard let listing, let type = listing.type?.lowercased() else { return .fullRepack }
+        if listing.isSingleStream { return .fullRepack }
+        switch type {
+        case "zip", "tar", "wim": return .easy
+        case "7z": return listing.property("Solid") == "+" ? .fullRepack : .easy
+        default: return .fullRepack
+        }
+    }
+
+    /// Settings › Advanced: update without asking.
+    @MainActor var autoUpdate: Bool {
+        get { self == .easy ? AppSettings.autoUpdateEasy : AppSettings.autoUpdateFullRepack }
+        nonmutating set {
+            if self == .easy { AppSettings.autoUpdateEasy = newValue } else { AppSettings.autoUpdateFullRepack = newValue }
+        }
+    }
 }
 
 /// An archive level the user entered a nested archive from (Windows 7-Zip
@@ -123,9 +154,69 @@ final class ArchiveViewModel: ObservableObject {
         isNested && modifiedNested.contains(archiveURL.standardizedFileURL.path)
     }
 
-    /// Records a change to the shown archive (asks to write it back when leaving a nested level).
-    private func markModified() {
-        if isNested { modifiedNested.insert(archiveURL.standardizedFileURL.path) }
+    /// After a change to the shown archive: if it is nested, write it into its
+    /// parent and so on up to the document's archive, right away.
+    private func markModified() async {
+        guard isNested else { return }
+        modifiedNested.insert(archiveURL.standardizedFileURL.path)
+        await writeChain(from: parents.count)
+    }
+
+    /// One level of the chain root (0) … shown archive (parents.count).
+    private struct LevelRef {
+        let url: URL
+        let listing: ArchiveListing?
+        let password: String?
+        let headersEncrypted: Bool
+        /// Path of this archive inside the level above (nil for the document's archive).
+        let pathInParent: String?
+    }
+
+    private var levels: [LevelRef] {
+        var r: [LevelRef] = []
+        for (k, p) in parents.enumerated() {
+            r.append(LevelRef(url: p.archiveURL, listing: p.listing, password: p.password,
+                              headersEncrypted: p.headersEncrypted,
+                              pathInParent: k == 0 ? nil : parents[k - 1].nestedItemPath))
+        }
+        r.append(LevelRef(url: archiveURL, listing: listing, password: password, headersEncrypted: headersEncrypted,
+                          pathInParent: parents.last?.nestedItemPath))
+        return r
+    }
+
+    /// Parent levels whose cached listing is out of date (reloaded when shown again).
+    private var staleLevels: Set<URL> = []
+
+    /// Writes level `k`'s archive into its parent, that one into its parent, … up
+    /// to the document's archive. On failure the remaining levels are left marked
+    /// as modified, so leaving them asks again.
+    @discardableResult
+    private func writeChain(from k: Int) async -> Bool {
+        let chain = levels
+        guard k > 0, k < chain.count else { return true }
+        for j in stride(from: k, to: 0, by: -1) {
+            let child = chain[j], parent = chain[j - 1]
+            guard let path = child.pathInParent else { break }
+            do {
+                try await withPassword(title: String(localized: "Updating \(parent.url.lastPathComponent)…")) { _, c in
+                    try await self.engine.replaceItem(at: path, in: parent.url, with: child.url,
+                                                      context: UpdateContext(password: parent.password,
+                                                                             encryptHeaders: parent.headersEncrypted),
+                                                      job: c.job)
+                }
+                modifiedNested.remove(child.url.standardizedFileURL.path)
+                staleLevels.insert(parent.url)
+            } catch {
+                Prompts.showError(error, title: String(localized: "Cannot update the archive"), window: window)
+                return false
+            }
+        }
+        return true
+    }
+
+    /// The costliest update in the chain from level `k` up to the document's archive.
+    private func updateCost(fromLevel k: Int) -> UpdateCost {
+        levels.prefix(k + 1).map { UpdateCost.of($0.listing) }.max() ?? .fullRepack
     }
 
     var isMultiVolume: Bool {
@@ -441,9 +532,9 @@ final class ArchiveViewModel: ObservableObject {
         headersEncrypted = parent.headersEncrypted
         archiveIsWritable = parent.archiveIsWritable
         lastDiskModification = parent.lastDiskModification
-        if wroteBack {
-            // The parent changed: if it is nested itself, it now needs writing back too.
-            markModified()
+        if wroteBack || staleLevels.contains(parent.archiveURL) {
+            staleLevels.remove(parent.archiveURL)
+            if wroteBack { await markModified() }
             listing = parent.listing
             if let l = parent.listing, let f = l.node(at: parent.folderPath) { setFolder(f) }
             await load()
@@ -559,38 +650,91 @@ final class ArchiveViewModel: ObservableObject {
             Task {
                 await offerUpdate(w)
                 self.askingAboutWatched = false
+                self.checkWatchedFiles()
             }
             return
         }
     }
 
-    /// "File was modified. Update it in the archive?" — writes the edited file
-    /// into the archive it came from (for a nested archive: its temp copy, which
-    /// is then written into its parent when the user leaves it).
-    private func offerUpdate(_ w: WatchedFile) async {
-        let target = w.archiveURL.lastPathComponent
-        let ok = await Prompts.confirm(String(localized: "File “\(w.fileURL.lastPathComponent)” was modified."),
-                                       info: String(localized: "Do you want to update it in the archive “\(target)”?"),
-                                       ok: String(localized: "Update"), window: window)
-        guard ok else { return }
-        // Password of the level the file belongs to.
-        let level = parents.first { $0.archiveURL == w.archiveURL }
-        let pw = level?.password ?? (w.archiveURL == archiveURL ? password : nil)
-        let he = level?.headersEncrypted ?? (w.archiveURL == archiveURL ? headersEncrypted : false)
+    /// Right after the editor saves: "File was modified. Update it in the archive?"
+    /// (or silently, per Settings › Advanced). For a file from a nested archive one
+    /// answer updates the whole chain: file → nested archive → … → document's archive.
+    private func offerUpdate(_ w: WatchedFile, ask: Bool = true) async {
+        guard let k = levels.firstIndex(where: { $0.url == w.archiveURL }) else { return }
+        let cost = updateCost(fromLevel: k)
+        if ask && !cost.autoUpdate {
+            let alert = NSAlert()
+            alert.messageText = String(localized: "File “\(w.fileURL.lastPathComponent)” was modified.")
+            let target = k == 0 ? w.archiveURL.lastPathComponent : rootArchiveURL.lastPathComponent
+            alert.informativeText = cost == .fullRepack
+                ? String(localized: "Do you want to update it in the archive “\(target)”? The whole archive has to be recompressed, which can take a while.")
+                : String(localized: "Do you want to update it in the archive “\(target)”?")
+            alert.addButton(withTitle: String(localized: "Update"))
+            alert.addButton(withTitle: String(localized: "Don't Update"))
+            alert.showsSuppressionButton = true
+            alert.suppressionButton?.title = String(localized: "Update automatically without asking")
+            let answer = await Prompts.present(alert, window: window)
+            if alert.suppressionButton?.state == .on, answer == .alertFirstButtonReturn { cost.autoUpdate = true }
+            guard answer == .alertFirstButtonReturn else {
+                setNotWrittenBack(w, true)
+                return
+            }
+        }
+        let level = levels[k]
         do {
-            try await withPassword(title: String(localized: "Updating \(target)…")) { _, c in
+            try await withPassword(title: String(localized: "Updating \(w.archiveURL.lastPathComponent)…")) { _, c in
                 try await self.engine.update(archive: w.archiveURL, root: w.root, relativePaths: [w.archivePath],
-                                             context: UpdateContext(password: pw, encryptHeaders: he), job: c.job)
+                                             context: UpdateContext(password: level.password,
+                                                                    encryptHeaders: level.headersEncrypted), job: c.job)
             }
-            if w.archiveURL == archiveURL {
-                markModified()
-                await load()
-            } else if w.archiveURL.standardizedFileURL.path.hasPrefix(AppSettings.tempRoot.standardizedFileURL.path) {
-                modifiedNested.insert(w.archiveURL.standardizedFileURL.path)
-            }
+            setNotWrittenBack(w, false)
+            if k > 0 { modifiedNested.insert(w.archiveURL.standardizedFileURL.path) }
+            await writeChain(from: k)
+            if k == parents.count { await load() } else { staleLevels.insert(w.archiveURL) }
         } catch {
+            setNotWrittenBack(w, true)
             Prompts.showError(error, title: String(localized: "Cannot update the archive"), window: window)
         }
+    }
+
+    private func setNotWrittenBack(_ w: WatchedFile, _ value: Bool) {
+        if let i = watched.firstIndex(where: { $0.fileURL == w.fileURL }) { watched[i].notWrittenBack = value }
+    }
+
+    /// Edited temp files whose changes are not in the archive (declined, or saved
+    /// since the last check).
+    var unsavedEditedFiles: [WatchedFile] {
+        watched.filter { w in
+            let mod = (try? FileManager.default.attributesOfItem(atPath: w.fileURL.path)[.modificationDate]) as? Date
+            return w.notWrittenBack || (mod != nil && mod != w.modified)
+        }
+    }
+
+    /// Before closing the window or quitting: warn about edited files that were not
+    /// written back. Returns false to cancel closing.
+    func confirmCloseWithEditedFiles() async -> Bool {
+        let files = unsavedEditedFiles
+        guard !files.isEmpty else { return true }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: "Some edited files were not saved to “\(rootArchiveURL.lastPathComponent)”.")
+        alert.informativeText = files.map(\.fileURL.lastPathComponent).joined(separator: "\n")
+        alert.addButton(withTitle: String(localized: "Update Archive"))
+        alert.addButton(withTitle: String(localized: "Discard Changes"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        let r = await Prompts.present(alert, window: window)
+        if r == .alertThirdButtonReturn { return false }
+        if r == .alertFirstButtonReturn {
+            for w in files {
+                if let i = watched.firstIndex(where: { $0.fileURL == w.fileURL }) {
+                    watched[i].modified = (try? FileManager.default.attributesOfItem(atPath: w.fileURL.path)[.modificationDate]) as? Date
+                }
+                await offerUpdate(w, ask: false)
+            }
+            if !unsavedEditedFiles.filter(\.notWrittenBack).isEmpty { return false }
+        }
+        watched.removeAll()
+        return true
     }
 
     // MARK: Commands
@@ -695,7 +839,7 @@ final class ArchiveViewModel: ObservableObject {
                     try await self.engine.delete(items: sel.map(\.path), from: self.archiveURL,
                                                  context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
                 }
-                markModified()
+                await markModified()
                 await load()
             } catch {
                 Prompts.showError(error, title: String(localized: "Cannot delete"), window: window)
@@ -719,7 +863,7 @@ final class ArchiveViewModel: ObservableObject {
                     try await self.engine.rename(item: node.path, to: newPath, in: self.archiveURL,
                                                  context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
                 }
-                markModified()
+                await markModified()
                 await load()
                 selection = [newPath]
             } catch {
@@ -738,7 +882,7 @@ final class ArchiveViewModel: ObservableObject {
                     try await self.engine.createFolder(named: path, in: self.archiveURL,
                                                        context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
                 }
-                markModified()
+                await markModified()
                 await load()
                 selection = [path]
             } catch {
@@ -783,7 +927,7 @@ final class ArchiveViewModel: ObservableObject {
                     }
                     return try await self.engine.add(files: urls, to: self.archiveURL, options: o, intoFolder: folder, job: c.job)
                 }
-                markModified()
+                await markModified()
                 await load()
                 selection = Set(urls.map { folder.isEmpty ? $0.lastPathComponent : folder + "/" + $0.lastPathComponent })
             } catch {

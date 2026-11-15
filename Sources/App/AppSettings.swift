@@ -48,6 +48,21 @@ enum AppSettings {
         static let extractToFolderUnique = "ExtractToFolderUnique"
         static let deleteAfterCompressionMode = "DeleteAfterCompressionMode"
         static let warnBeforePermanentDelete = "WarnBeforePermanentDelete"
+        static let autoUpdateEasy = "AutoUpdateEasyArchives"
+        static let autoUpdateFullRepack = "AutoUpdateFullRepackArchives"
+    }
+
+    /// Write edited files back without asking: zip, tar, wim, non-solid 7z.
+    static var autoUpdateEasy: Bool {
+        get { d.bool(forKey: Key.autoUpdateEasy) }
+        set { d.set(newValue, forKey: Key.autoUpdateEasy) }
+    }
+
+    /// Write edited files back without asking: archives that need a full repack
+    /// (solid 7z, compressed tar, single-stream formats).
+    static var autoUpdateFullRepack: Bool {
+        get { d.bool(forKey: Key.autoUpdateFullRepack) }
+        set { d.set(newValue, forKey: Key.autoUpdateFullRepack) }
     }
 
     /// Extract to "name/": when the folder exists, extract into "name 2" (like

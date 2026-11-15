@@ -35,8 +35,9 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
     /// Closing while inside a modified nested archive: ask (per level) whether to
     /// write the changes back into the outer archives first.
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        guard model.hasPendingNestedChanges else { return true }
+        guard model.hasPendingNestedChanges || !model.unsavedEditedFiles.isEmpty else { return true }
         Task {
+            guard await model.confirmCloseWithEditedFiles() else { return }
             if await model.leaveNested(toDepth: 0, allowCancel: true) { sender.close() }
         }
         return false

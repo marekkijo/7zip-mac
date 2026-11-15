@@ -8,16 +8,38 @@ A native macOS (Swift, SwiftUI + AppKit) front end for 7-Zip, modelled on the Wi
 Double-click an archive in Finder and you get a browser window showing what's inside, so you
 can look before you extract. Archive Utility and Keka just extract straight away.
 
-The engine is the official 7-Zip command line tool `7zz` (Homebrew formula `sevenzip`). It runs
-in the background through `Process`, and no terminal window is ever shown.
+The engine is the official 7-Zip command line tool `7zz`. It runs in the background through
+`Process`, and no terminal window is ever shown.
+
+## Variants
+
+Both variants are the same app (`7-Zip.app`, same bundle id); install one of them.
+
+| | **Full** | **Lite** |
+| --- | --- | --- |
+| Build configurations | `Debug`, `Release` (scheme `SevenZipManager`) | `Debug-Lite`, `Release-Lite` (scheme `SevenZipManager-Lite`) |
+| Engine | official `7zz` from 7-zip.org, bundled in `Contents/MacOS/7zz` | Homebrew `7zz` (`brew install sevenzip`) |
+| RAR | yes: `.rar`, `.partN.rar`, `.r00`–`.r99` declared and opened | no (Homebrew's build has no RAR codec); no RAR types declared |
+| Info.plist | `Sources/App/Info-Full.plist` | `Sources/App/Info-Lite.plist` |
+
+The Full build takes the binary from `Vendor/7zz` (not in git). Get it once with:
+
+```bash
+Tools/fetch_7zz.sh          # or: Tools/fetch_7zz.sh 2501 for a given version
+```
+
+It downloads `7zXXXX-mac.tar.xz` from 7-zip.org, prints its SHA-256 (compare it with the site)
+and copies `7zz` and `License.txt` into `Vendor/`. Without `Vendor/7zz` a Full build prints a
+warning and works like Lite at runtime (Homebrew `7zz`, no RAR).
 
 ## Requirements
 
 - macOS 14 or later
 - Xcode 15+ (developed with Xcode 27) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-- 7-Zip: `brew install sevenzip`
+- Lite (and Full without `Vendor/7zz`): `brew install sevenzip`
 
-The app looks for `7zz` at `/opt/homebrew/bin/7zz`, `/usr/local/bin/7zz`, then in `PATH`.
+The app looks for `7zz` in this order: the custom path from Settings, the bundled one (Full),
+`/opt/homebrew/bin/7zz`, `/usr/local/bin/7zz`, then `PATH`.
 You can set a custom path in Settings. If `7zz` is missing, the app shows a screen explaining
 how to install it.
 
@@ -26,12 +48,22 @@ how to install it.
 ```bash
 brew install xcodegen sevenzip
 xcodegen generate
-xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Release build
+Tools/fetch_7zz.sh   # Full only
+xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Release -derivedDataPath build/rel build
+# Lite:
+xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager-Lite -configuration Release-Lite -derivedDataPath build/rel build
 ```
 
-The app ends up at `~/Library/Developer/Xcode/DerivedData/SevenZipManager-*/Build/Products/Release/7-Zip.app`.
-To put it somewhere predictable, add `-derivedDataPath build`; then it is at
-`build/Build/Products/Release/7-Zip.app` (or use `-derivedDataPath build/rel` like the current local build).
+The app ends up at `build/rel/Build/Products/Release/7-Zip.app` (Lite:
+`build/rel/Build/Products/Release-Lite/7-Zip.app`).
+
+Old build folders leave registrations of their copy of the app and the Finder extension behind
+(Open With duplicates, an old Finder menu icon). Keep only one copy registered with:
+
+```bash
+Tools/clean_registrations.sh build/rel/Build/Products/Release/7-Zip.app
+killall Finder
+```
 
 Tests (XCTest against the real `7zz`, using temp files):
 
@@ -50,12 +82,17 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
 
 | Path | Contents |
 | --- | --- |
-| `project.yml` | XcodeGen spec (targets: `SevenZipKit`, `SevenZipManager`, `SevenZipKitTests`) |
+| `project.yml` | XcodeGen spec (targets: `SevenZipKit`, `SevenZipManager`, `FinderExtension`, `SevenZipKitTests`; Full/Lite configurations) |
 | `Sources/SevenZipKit` | Engine: process runner (progress, prompts, cancel, pause), `l -slt` parser and tree, add options, commands |
 | `Sources/App` | The app: NSDocument viewer, archive window, table, dialogs, settings, menus, Finder command handler |
 | `Sources/FinderExtension` | Finder Sync extension (sandboxed), Finder context menu |
 | `Sources/Shared` | Finder action definitions and URL format, shared by the app and the extension |
-| `Sources/App/Info.plist` | Document types and UTIs (viewer role) |
+| `Tools/gen_formats.py` | The list of formats: generates `Sources/App/Info-Full.plist`, `Info-Lite.plist` (document types, imported UTIs), `Sources/Shared/ArchiveFormats.swift` and `Tools/doc-icons.txt` |
+| `Tools/make_doc_icons.swift` | Renders the per-format document icons at build time |
+| `Tools/make_menu_icon.swift` | Renders the monochrome Finder menu icon |
+| `Tools/fetch_7zz.sh`, `Tools/bundle_7zz.sh` | Official 7zz for the Full variant (download; build phase) |
+| `Tools/clean_registrations.sh` | Removes stale LaunchServices / PlugInKit registrations |
+| `Tools/l10n/` | Builds `Sources/Shared/Localizable.xcstrings` from 7-Zip's `Lang/*.txt` and the Polish app strings |
 | `Tests/SevenZipKitTests` | Engine and parser tests |
 | `Sources/Shared/Assets.xcassets` | App icon, Graphite (app + Finder extension) and Finder menu icon |
 | `Sources/App/IconVariants.xcassets` | Dark / Graphite / Light Dock icons for Settings › Appearance (runtime only; the bundle icon is unchanged) |
@@ -65,10 +102,15 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
 
 ### Archive browser (double-click an archive)
 
-- Registered as a **viewer** (rank *Alternate*, so it doesn't take over as the default
-  handler) for 7z, zip, tar, gz/tgz, bz2/tbz2, xz/txz, wim/swm/esd, iso, cab, arj, lzh/lha, cpio,
-  rpm, deb, z, lzma, zst, dmg, jar, xar, squashfs, vhd/vmdk/vdi/qcow2, apk and `.001` split
-  volumes.
+- Declared for every format it opens (rank *Alternate*: it shows up in *Open With* and
+  Get Info › *Change All…* without taking over): 7z, zip, zipx, tar, gz/tgz, bz2/tbz, xz/txz,
+  lzma, lz/tlz, zst/tzst, z/taz, wim/swm/esd, iso, udf, dmg/img, vhd/vhdx/vmdk/vdi/qcow2, file
+  system images, squashfs, cab, msi, chm, arj, lzh/lha, cpio, rpm, deb, jar/war/ear, apk, xpi,
+  xar, split volumes `.001` (`.7z.001`, `.zip.001`) and `.z01`, and in Full also rar and
+  `.r00`–`.r99`. Formats 7-Zip can update have the *Editor* role, the rest *Viewer*.
+- Each format has its own document icon (graphite page with the 7-Zip mark and the format
+  label). Finder shows it when 7-Zip is the default app for that format (Settings ›
+  Permissions › *Set as Default…*).
 - A table with Name, Size, Packed Size, Modified, CRC, Encrypted, Method and Attributes. You can
   sort, resize and reorder columns, and right-click the header to show or hide them. Folders
   show their total size.
@@ -77,11 +119,18 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
   in.
 - **Double-click / Return / ⌘↓**:
   - folders → go into them
-  - nested archives → *Open Inside* (extracted to temp, opened in a new window)
+  - nested archives → *Open Inside*: entered in the same window, like a folder (see below)
   - other files → *Open Outside* (extracted to temp, opened with the default app)
 - **Editing files from an archive:** while a file you opened from the archive is open in
-  another app, 7-Zip watches it. When it changes, the app asks whether to update the
-  archive.
+  another app, 7-Zip watches it. Right after the editor saves it (⌘S), the app asks whether
+  to update the archive. The prompt has an *Update automatically without asking* checkbox.
+  Two settings (Settings › Advanced › Editing files in archives, both off = ask):
+  - *Auto-update easy-to-update archives*: zip, non-solid 7z, tar, wim;
+  - *Auto-update archives that need a full repack*: solid 7z, tar.gz/.xz/.bz2/.zst,
+    single-stream formats (gz, xz, …).
+  The archive's category comes from `7zz -slt` (format and `Solid = +`); ticking the
+  checkbox turns on the setting for that category. Closing the window or quitting while an
+  edited file is not written back warns (*Update Archive / Discard Changes / Cancel*).
 - **Space** (or ⌘Y) → **Quick Look** of the selected files.
 - **Drag out to Finder** using `NSFilePromiseProvider`. Items are extracted relative to the
   current folder, and only when you drop.
@@ -95,8 +144,18 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
   - archives with encrypted contents ask when extracting
   - a wrong password asks again
   - after a delete or rename, header encryption stays on
-- Archives opened from inside another archive are marked *Read-only copy*. Formats 7-Zip
-  cannot update (iso, cab, …) are marked *Read-only*.
+- **Archives inside archives** (as in Windows 7-Zip): double-click enters the nested archive in
+  the same window; the path bar shows its name as a path component. You can change it (add,
+  delete, rename, edit files). Changes are written back into the parent right away, all the
+  way up to the archive on disk: one ⌘S in the editor (one prompt) updates the file, the
+  nested archive and every parent. For an edited file, the category used for the prompt is
+  the costliest archive in the chain. If a write-back fails or is declined, leaving the nested
+  archive (Up at its root, a breadcrumb above it, closing the window, quitting) asks *Update
+  “inner” in “outer”?* again.
+- Formats 7-Zip cannot update (iso, cab, …) are marked *Read-only*.
+- **CRC SHA** (File menu and right-click menu): CRC-32, CRC-64, SHA-1, SHA-256 or all, for the
+  selected items (or the current folder); results in a Name | Hash | Size table with ⌘C and
+  *Copy All*. Without an archive window, File › CRC SHA asks for files on disk.
 - When the archive changes on disk, the window reloads.
 
 ### Add to Archive dialog (File › New Archive…, ⌘N)
@@ -179,15 +238,36 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 
 ### Other
 
-- File menu: New Archive…, Open…, Open Recent.
+- File menu: New Archive…, Open…, Open Recent, CRC SHA.
 - Archive menu: all of the commands above.
-- Settings (⌘,):
-  - default extract location (next to the archive in a subfolder, next to the archive, or a
-    fixed folder)
-  - default archive format
-  - temp folder
-  - custom `7zz` path and the detected version
+- Settings (⌘,), in tabs:
+  - **General:** language (*System default* or any of the app's languages; the app offers to
+    restart), Dock icon style, default archive format, custom `7zz` path and the detected version
+  - **Extraction:** default extract location; *Extract to “name/”* into a new folder
+    (“name 2”) when the folder exists, like Archive Utility (off by default: 7-Zip merges and
+    asks before replacing)
+  - **Finder Menu:** extension status, cascaded/flat menu, items
+  - **Permissions:** Finder extension, default app per format, Files & Folders; each with its
+    status, a button to the exact System Settings pane and instructions. Pane names follow the
+    macOS system language (EN/PL), not the app's language. Shown once on first run, and from
+    the app menu (*Permissions & Setup…*). Mail (*Compress and email*) uses the Share service
+    and needs no Automation permission; Full Disk Access and notifications are not used
+  - **Advanced:** *Delete files after compression* moves the files to the Trash (default, no
+    prompt) or deletes them permanently, with *Warn before deleting* (default on; the warning
+    has *Don't ask again*); temp folder
 - Temp files go to `<temp>/7-Zip/` and are removed when the app quits.
+
+### Languages
+
+English is the base language. The other languages are those of Windows 7-Zip: wherever the
+app uses the same wording as 7-Zip, the translation comes from 7-Zip's `Lang/*.txt` files
+(GNU LGPL, by the 7-Zip translators); the app's own strings are translated into Polish and
+fall back to English in other languages. To regenerate the catalog after changing strings:
+
+```bash
+xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Debug -derivedDataPath build/dbg build
+python3 Tools/l10n/build_catalog.py /path/to/7-Zip/Lang
+```
 
 ## How the engine works
 
@@ -213,7 +293,7 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 
 ## Differences from Windows 7-Zip (not in v1)
 
-- **No RAR support.** The Homebrew `sevenzip` build has no RAR codec.
+- **RAR only in the Full variant.** The Homebrew `sevenzip` build (Lite) has no RAR codec.
 - No Finder toolbar button or drag-and-drop onto the Finder menu; the integration is
   right-click only.
 - No self-extracting (SFX) archives. They are Windows executables, so the option is shown
@@ -221,16 +301,15 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 - The Windows File Manager's two-pane file system browser, Copy/Move between panes,
   bookmarks and history aren't here. The app only browses archives; Finder covers the file
   system.
-- Nested archives open as read-only temp copies. Changes inside them are not repacked into the
-  parent archive, which Windows 7-Zip does.
-- No Benchmark, no Split / Combine files commands, no archive comments editor. The CRC/SHA
-  calculator is only in the Finder menu.
+- No Benchmark, no Split / Combine files commands, no archive comments editor.
 - *Create SFX*, *Compress shared files* and NTFS options are not applicable on macOS.
 - The memory estimate is approximate (LZMA/LZMA2/PPMd formulas), not 7-Zip's exact numbers.
-- No localisation yet (English UI).
 - The app isn't signed or notarised; that is planned for distribution as a Homebrew cask.
 
 ## License note
 
 7-Zip is © Igor Pavlov and licensed under the GNU LGPL (with the unRAR restriction).
-This app does not bundle 7-Zip; it calls the separately installed `7zz`.
+The Lite variant does not bundle 7-Zip; it calls the separately installed `7zz`. The Full
+variant bundles the unmodified official `7zz` binary and its `License.txt` (as
+`7-Zip License.txt` in the app's Resources). Translations taken from 7-Zip's `Lang` files are
+under the same license.

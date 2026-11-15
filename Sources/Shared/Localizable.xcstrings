@@ -9743,6 +9743,26 @@
         }
       }
     },
+    "Auto-update archives that need a full repack (solid 7z, tar.gz/xz/bz2/zst, gz, xz…)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizuj automatycznie archiwa wymagające pełnego przepakowania (solid 7z, tar.gz/xz/bz2/zst, gz, xz…)"
+          }
+        }
+      }
+    },
+    "Auto-update easy-to-update archives (zip, non-solid 7z, tar, wim)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizuj automatycznie archiwa łatwe do aktualizacji (zip, 7z nie-solid, tar, wim)"
+          }
+        }
+      }
+    },
     "Automatic": {
       "localizations": {
         "pl": {
@@ -9773,7 +9793,16 @@
         }
       }
     },
-    "CRC": {},
+    "CRC": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CRC"
+          }
+        }
+      }
+    },
     "CRC SHA › * (all)": {
       "localizations": {
         "pl": {
@@ -19040,12 +19069,32 @@
         }
       }
     },
+    "Discard Changes": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzuć zmiany"
+          }
+        }
+      }
+    },
     "Do you want to update it in the archive “%@”?": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Czy chcesz zaktualizować go w archiwum „%@”?"
+          }
+        }
+      }
+    },
+    "Do you want to update it in the archive “%@”? The whole archive has to be recompressed, which can take a while.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czy zaktualizować go w archiwum „%@”? Całe archiwum trzeba skompresować od nowa, co może chwilę potrwać."
           }
         }
       }
@@ -19618,6 +19667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "編輯(E)"
+          }
+        }
+      }
+    },
+    "Editing files in archives": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edycja plików w archiwach"
           }
         }
       }
@@ -51656,6 +51715,16 @@
         }
       }
     },
+    "Some edited files were not saved to “%@”.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niektóre edytowane pliki nie zostały zapisane do „%@”."
+          }
+        }
+      }
+    },
     "Some files are encrypted.": {
       "localizations": {
         "pl": {
@@ -55786,6 +55855,16 @@
         }
       }
     },
+    "Update Archive": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizuj archiwum"
+          }
+        }
+      }
+    },
     "Update and add files": {
       "localizations": {
         "af": {
@@ -56326,6 +56405,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "更新並加入檔案"
+          }
+        }
+      }
+    },
+    "Update automatically without asking": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizuj automatycznie bez pytania"
           }
         }
       }
@@ -57778,6 +57867,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Witaj w 7-Zip"
+          }
+        }
+      }
+    },
+    "When a file you opened from an archive is saved, it is written back to the archive (for an archive inside an archive: all the way up) without asking. Off: you are asked each time.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy plik otwarty z archiwum zostanie zapisany, trafia z powrotem do archiwum (przy archiwum w archiwum: aż do najwyższego poziomu) bez pytania. Wyłączone: pytanie za każdym razem."
           }
         }
       }
