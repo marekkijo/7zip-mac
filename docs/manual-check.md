@@ -1,57 +1,76 @@
-# Ręczne sprawdzenie poprawek (commity 72992b5, a900467)
+# Ręczne sprawdzenie poprawek (punkty 1–11 i edycja plików w archiwach)
 
-Aplikacja: `build/rel/Build/Products/Release/7-Zip Manager.app`.
-Przed startem zamknij starą kopię aplikacji. Jeśli Dock pokazuje starą ikonę, uruchom `killall Dock`.
+Aplikacja: `build/rel/Build/Products/Release/7-Zip.app` (wariant Full),
+wariant Lite: `build/rel/Build/Products/Release-Lite/7-Zip.app`.
+Przed startem zamknij stare kopie („7-Zip Manager.app”) i uruchom:
 
-Do testów przygotuj w Terminalu:
+```bash
+Tools/clean_registrations.sh build/rel/Build/Products/Release/7-Zip.app
+```
+
+```bash
+killall Finder; killall Dock
+```
+
+Pliki do testów:
 
 ```bash
 mkdir -p ~/Desktop/7zm-test/src/folder && cd ~/Desktop/7zm-test
-echo "hello" > src/a.txt; echo "world" > src/folder/b.txt; cp /System/Library/Desktop\ Pictures/*.heic src/ 2>/dev/null | head -1
+echo "hello" > src/a.txt; echo "world" > src/folder/b.txt
+(cd src && 7zz a ../inner.zip a.txt) && cp inner.zip src/
 7zz a test.7z ./src/*
+7zz a -ms=on solid.7z ./src/*
 ```
 
-## 1. Jedno „Open Recent” w menu File
-1. Otwórz `test.7z` w aplikacji, potem zamknij okno.
-2. Kliknij menu **File**.
-3. ✅ Jest dokładnie jedna pozycja **Open Recent**, a w niej `test.7z` i **Clear Menu**.
+## 1. Ikona Graphite w Docku
+1. Settings › General › Appearance: **Graphite**.
+2. ✅ Ikona w Docku jest grafitowa (nie biała), także po ponownym uruchomieniu.
 
-## 2. Okno „Confirm File Replace”: data i rozmiar
-1. Otwórz `test.7z`, zaznacz `a.txt`, **Extract…** (⌘E) do `~/Desktop/7zm-test/out`.
-2. Powtórz to samo jeszcze raz.
-3. ✅ Pojawia się „Confirm File Replace”. Rozmiar wygląda np. „6 bytes”, a data jak w systemie, np. „3 Dec 2026 at 01:29”, w Twoim czasie lokalnym (bez „+0000”).
-4. Powtórz z wnętrza folderu: wejdź do `folder`, zaznacz `b.txt`, wypakuj dwa razy do tego samego miejsca. ✅ To samo formatowanie.
+## 2. Archiwum w archiwum (jak w Windows)
+1. Otwórz `test.7z`, kliknij dwukrotnie `inner.zip`.
+2. ✅ To samo okno; pasek ścieżki: `test.7z › inner.zip`; brak banera „tylko do odczytu”.
+3. Przeciągnij dowolny plik do okna (Add). ✅ Plik jest w `inner.zip`; po wyjściu (Up) `inner.zip` w `test.7z` też go zawiera (sprawdź `7zz l` po wypakowaniu).
+4. Kliknij dwukrotnie `a.txt` wewnątrz `inner.zip`, zmień tekst w edytorze, ⌘S.
+5. ✅ Od razu pytanie „File “a.txt” was modified… update it in the archive “test.7z”?” z polem **Update automatically without asking**. **Update** aktualizuje cały łańcuch naraz (a.txt → inner.zip → test.7z).
+6. Powtórz z `solid.7z` (wewnątrz `inner.zip`). ✅ Komunikat mówi, że całe archiwum trzeba skompresować od nowa.
+7. Zaznacz checkbox i **Update**. ✅ Settings › Advanced › *Editing files in archives*: włączył się przełącznik dla tej kategorii (zip/non-solid → „easy”, solid 7z → „full repack”). Kolejny ⌘S aktualizuje bez pytania.
+8. Wyłącz oba przełączniki. Edytuj plik, ⌘S, wybierz **Don't Update**, potem zamknij okno archiwum (lub ⌘Q).
+9. ✅ Ostrzeżenie „Some edited files were not saved…” z **Update Archive / Discard Changes / Cancel**; każda opcja robi to, co mówi.
 
-## 3. Okno sum kontrolnych (tabela)
-1. W Finderze kliknij prawym na `src/a.txt` i `src/folder/b.txt` → 7-Zip → **CRC SHA → SHA-256**.
-2. ✅ Okno z tabelą: kolumny **Name | SHA256 | Size**, hash w jednej linii, czcionka o stałej szerokości.
-3. Zaznacz wiersz, ⌘C, wklej w TextEdit. ✅ Wkleja się sam hash.
-4. Prawy klik na wierszu → **Copy Line**. ✅ Hash i nazwa pliku.
-5. Zrób to samo z **CRC SHA → \*** (wszystkie). ✅ Jest kolumna **Method**, jeden wiersz na każdą metodę.
-6. ✅ Okno da się rozciągnąć.
+## 3. CRC SHA
+1. Menu **File › CRC SHA › SHA-256** bez otwartego archiwum → wybierz pliki. Także prawy klik w oknie archiwum → **CRC SHA**.
+2. ✅ Tabela **Name | Hash | Size**; ⌘C kopiuje zaznaczone, **Copy All** wszystko.
 
-## 4. Quick Look
-1. Otwórz `test.7z`, zaznacz `a.txt` (albo obrazek), naciśnij **Spację**.
-2. ✅ Podgląd pokazuje plik (nie „No items selected”) i wyrasta z wiersza, nie pojawia się w rogu ekranu.
-3. Spacja jeszcze raz zamyka podgląd. Powtórz kilka razy i z menu **Archive → Quick Look** (⌘Y).
+## 4. Przycisk Pause/Continue
+1. Spakuj duży folder (np. `/Applications/Xcode.app` do `x.7z`), kliknij **Pause**, potem **Continue**.
+2. ✅ Przycisk nie zmienia szerokości.
 
-## 5. Packed Size dla folderów
-1. Otwórz `test.7z`.
-2. ✅ Wiersz `folder` ma pustą kolumnę **Packed Size** (nie „0”).
+## 5. Nazwa „7-Zip”
+1. ✅ W Docku, menu i Finderze aplikacja nazywa się **7-Zip**; plik to `7-Zip.app`.
+2. About 7-Zip. ✅ „Unofficial macOS front-end using the 7-Zip engine by Igor Pavlov”.
 
-## 6. Liczba pojedyncza/mnoga przy usuwaniu
-1. W `test.7z` zaznacz jeden plik → **Delete…** (⌘⌫).
-2. ✅ „It will be removed from the archive…”. Anuluj.
-3. Zaznacz dwa pliki → Delete. ✅ „They will be removed…”. Anuluj.
-4. ✅ Pasek stanu: „1 object selected” / „2 objects selected”.
+## 6. Typy dokumentów i ikony
+1. W Finderze zaznacz `test.7z`, `inner.zip`, plik `.tar`, `.7z.001`, `.z01`. **Get Info › Open with**.
+2. ✅ 7-Zip jest na liście; każdy format ma własną grafitową ikonę z etykietą (7Z, ZIP, 001, Z01…), gdy 7-Zip jest domyślną aplikacją.
 
-## 7. Brak zawieszeń
-1. Otwórz `test.7z`, otwórz okno sum kontrolnych (punkt 3) i zostaw obie rzeczy otwarte na ~5 minut.
-2. ✅ Aplikacja reaguje od razu (menu, przewijanie, przełączanie okien), kursor nie zmienia się w kolorowe kółko.
+## 7. RAR (Full / Lite)
+1. Najpierw `Tools/fetch_7zz.sh`, potem przebuduj Full (bez tego Full działa jak Lite i ostrzega).
+2. ✅ Full otwiera `.rar`, `.part1.rar`, `.r00`. ✅ Lite nie deklaruje RAR (brak go w Open with).
 
-## 8. Ikona
-1. ✅ Dock, Finder (Programy / folder build) i okno „About” pokazują grafitową ikonę.
-2. Finder: prawy klik na pliku → menu 7-Zip ma małą grafitową ikonę.
-3. **Settings** (⌘,) → **Appearance → App icon**: wybierz **Dark**, potem **Light**. ✅ Ikona w Docku zmienia się od razu.
-4. Zamknij i uruchom aplikację ponownie. ✅ Zostaje wybrana ikona.
-5. Wróć do **Graphite**. ✅ Finder cały czas pokazuje grafitową (tak ma być).
+## 8. Uprawnienia, pierwsze uruchomienie, język
+1. `defaults delete com.marekkijo.sevenzipmanager OnboardingShown`, uruchom aplikację.
+2. ✅ Okno powitalne: rozszerzenie Findera, „Set as Default…”, prywatność (bez Full Disk Access i powiadomień).
+3. ✅ Nazwy paneli (np. „Ustawienia systemowe › Ogólne › Rzeczy otwierane podczas logowania i rozszerzenia”) są w języku macOS, niezależnie od języka aplikacji. Sprawdź, czy polskie nazwy zgadzają się z Twoim systemem.
+4. Settings › General › Language: **Polski** → potwierdź restart. ✅ Interfejs po polsku. Wróć na **System default**.
+
+## 9. Extract to „nazwa/”
+1. Settings › Extraction: włącz nowy folder zamiast łączenia. Dwa razy Finder › 7-Zip › **Extract to "test/"**.
+2. ✅ Powstaje `test` i `test 2`. Wyłączone (domyślnie): zawartość trafia do `test`. **Extract Here** bez zmian.
+
+## 10. Usuwanie po kompresji
+1. Add to Archive z **Delete files after compression**. ✅ Domyślnie pliki idą do Kosza bez pytania.
+2. Settings › Advanced: **Delete permanently** + „Warn before deleting”. ✅ Ostrzeżenie przed startem kompresji; „Don't ask again” wyłącza ostrzeżenie.
+
+## 11. Menu Findera
+1. ✅ Jedna pozycja **7-Zip** w menu kontekstowym (bez duplikatów po starych kopiach).
+2. ✅ Ikona „7z” jest monochromatyczna i dopasowuje się do jasnego/ciemnego motywu.
