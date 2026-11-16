@@ -60,7 +60,7 @@ echo "hello" > src/a.txt; echo "world" > src/folder/b.txt
 ## 8. Uprawnienia, pierwsze uruchomienie, język
 1. `defaults delete com.marekkijo.sevenzipmanager OnboardingShown`, uruchom aplikację.
 2. ✅ Okno powitalne: rozszerzenie Findera, „Set as Default…”, prywatność (bez Full Disk Access i powiadomień).
-3. ✅ Nazwy paneli (np. „Ustawienia systemowe › Ogólne › Rzeczy otwierane podczas logowania i rozszerzenia”) są w języku macOS, niezależnie od języka aplikacji. Sprawdź, czy polskie nazwy zgadzają się z Twoim systemem.
+3. ✅ Nazwy paneli (np. „Ustawienia systemowe › Ogólne › Rzeczy i rozszerzenia otwierane podczas logowania”) są w języku macOS, niezależnie od języka aplikacji (polskie nazwy sprawdzone z tabelami lokalizacji macOS 27.2).
 4. Settings › General › Language: **Polski** → potwierdź restart. ✅ Interfejs po polsku. Wróć na **System default**.
 
 ## 9. Extract to „nazwa/”

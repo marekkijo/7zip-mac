@@ -22,7 +22,7 @@ enum SystemPaneNames {
                                privacyAndSecurity: "Privacy & Security", filesAndFolders: "Files & Folders",
                                automation: "Automation")
     static let polish = Names(systemSettings: "Ustawienia systemowe", general: "Ogólne",
-                              loginItemsAndExtensions: "Rzeczy otwierane podczas logowania i rozszerzenia",
+                              loginItemsAndExtensions: "Rzeczy i rozszerzenia otwierane podczas logowania",
                               extensions: "Rozszerzenia",
                               privacyAndSecurity: "Prywatność i ochrona", filesAndFolders: "Pliki i foldery",
                               automation: "Automatyzacja")
