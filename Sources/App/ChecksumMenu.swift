@@ -3,18 +3,9 @@ import AppKit
 /// The "CRC SHA" submenu (File menu, archive context menu), as in 7-Zip.
 @MainActor
 enum ChecksumMethod {
-    /// 7zz -scrc method names, in menu order; "*" = all methods.
-    static let methods = ["CRC32", "CRC64", "SHA1", "SHA256", "*"]
+    static var methods: [String] { HashMethods.all }
 
-    static func displayName(_ method: String) -> String {
-        switch method {
-        case "CRC32": return "CRC-32"
-        case "CRC64": return "CRC-64"
-        case "SHA1": return "SHA-1"
-        case "SHA256": return "SHA-256"
-        default: return method
-        }
-    }
+    static func displayName(_ method: String) -> String { HashMethods.displayName(method) }
 
     /// Menu item with a "CRC SHA" submenu whose items send `calculateChecksum(_:)`
     /// through the responder chain (archive window, else the app delegate).

@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.build()
+        AppSettings.applyEngineOptions()
         AppIconStyle.current.apply()
         _ = NSDocumentController.shared
         _ = QuickActions.token  // make sure the Finder extension has a token to read
@@ -126,7 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Shows the Add to Archive dialog for files on disk and runs the compression.
-    func showAddDialog(files: [URL]) {
+    func showAddDialog(files: [URL], email: Bool = false) {
         guard let engine = try? SevenZipEngine.located() else { _ = ensureEngine(); return }
         var window: NSWindow!
         let view = AddDialog(files: files, onCancel: { [weak self] in
@@ -135,7 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }, onOK: { [weak self] archive, options in
             window.close()
             self?.addWindows.remove(window)
-            Task { await self?.compress(files: files, to: archive, options: options, engine: engine) }
+            Task { await self?.compress(files: files, to: archive, options: options, engine: engine, email: email) }
         })
         window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.title = String(localized: "Add to Archive")
@@ -147,7 +148,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.makeKeyAndOrderFront(nil)
     }
 
-    private func compress(files: [URL], to archive: URL, options: AddOptions, engine: SevenZipEngine) async {
+    private func compress(files: [URL], to archive: URL, options: AddOptions, engine: SevenZipEngine, email: Bool) async {
         // The app removes the sources itself (Trash or permanent, per Settings),
         // so 7zz's -sdel (always permanent) is not used.
         var engineOptions = options
@@ -169,7 +170,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
             let produced = options.volumeSize != nil ? URL(fileURLWithPath: archive.path + ".001") : archive
-            NSWorkspace.shared.activateFileViewerSelecting([produced])
+            if email, let service = NSSharingService(named: .composeEmail), service.canPerform(withItems: [produced]) {
+                // "Compress and email…"
+                service.perform(withItems: [produced])
+            } else {
+                NSWorkspace.shared.activateFileViewerSelecting([produced])
+            }
         } catch {
             Prompts.showError(error, title: String(localized: "Cannot create \(archive.lastPathComponent)"), window: nil)
         }
@@ -270,7 +276,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Opens an archive window; optionally shows its Extract dialog once loaded.
-    func openArchive(_ url: URL, thenExtract: Bool = false) {
+    func openArchive(_ url: URL, thenExtract: Bool = false, type: String? = nil) {
+        // "Open archive ›" type: applies to listing/extraction of this file.
+        let typeChanged = SevenZipEngine.openType(for: url) != type
+        SevenZipEngine.setOpenType(type, for: url)
+        if typeChanged, let doc = NSDocumentController.shared.document(for: url) as? ArchiveDocument {
+            doc.model?.reload()
+        }
         NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { doc, _, error in
             if let error { NSApp.presentError(error) }
             guard let doc = doc as? ArchiveDocument else { return }
@@ -286,19 +298,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-/// Programmatic main menu.
+/// Programmatic main menu, laid out like Windows 7-Zip's File Manager (File =
+/// the list's context menu, Edit, View, Favorites, Tools, Help) with Mac shortcuts.
 @MainActor
 enum MainMenu {
+    static func key(_ c: Int) -> String { String(UnicodeScalar(UInt16(c)).map(Character.init) ?? " ") }
+
     static func build() -> NSMenu {
         let main = NSMenu()
         let appName = "7-Zip"
+        typealias W = ArchiveWindowController
+        typealias A = AppDelegate
 
         // App menu
         let app = NSMenu()
-        app.addItem(withTitle: String(localized: "About \(appName)"), action: #selector(AppDelegate.showAbout(_:)), keyEquivalent: "")
+        app.addItem(withTitle: String(localized: "About \(appName)"), action: #selector(A.showAbout(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: String(localized: "Settings…"), action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
-        app.addItem(withTitle: String(localized: "Permissions & Setup…"), action: #selector(AppDelegate.showOnboarding(_:)), keyEquivalent: "")
+        app.addItem(withTitle: String(localized: "Settings…"), action: #selector(A.showSettings(_:)), keyEquivalent: ",")
+        app.addItem(withTitle: String(localized: "Permissions & Setup…"), action: #selector(A.showOnboarding(_:)), keyEquivalent: "")
         app.addItem(.separator())
         let services = NSMenu()
         let servicesItem = app.addItem(withTitle: String(localized: "Services"), action: nil, keyEquivalent: "")
@@ -313,61 +330,126 @@ enum MainMenu {
         app.addItem(withTitle: String(localized: "Quit \(appName)"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         add(app, title: appName, to: main)
 
-        // File
+        // File (= the list's context menu, as in 7-Zip)
         let file = NSMenu(title: String(localized: "File"))
-        file.addItem(withTitle: String(localized: "New Archive…"), action: #selector(AppDelegate.newArchive(_:)), keyEquivalent: "n")
-        file.addItem(withTitle: String(localized: "Open…"), action: #selector(AppDelegate.openDocument(_:)), keyEquivalent: "o")
-        // No "Open Recent" item here: NSDocumentController inserts its own
-        // (populated, with "Clear Menu") right after the openDocument: item.
+        item(file, String(localized: "New Archive…"), #selector(A.newArchive(_:)), key: "n", mods: [.command])
+        item(file, String(localized: "Open…"), #selector(A.openDocument(_:)), key: "o", mods: [.command])
+        // NSDocumentController inserts "Open Recent" right after openDocument:.
         file.addItem(.separator())
+        item(file, String(localized: "Open"), #selector(W.openSelected(_:)), key: key(NSDownArrowFunctionKey), mods: [.command])
+        item(file, String(localized: "Open Inside"), #selector(W.openInside(_:)), key: key(NSDownArrowFunctionKey), mods: [.command, .option])
+        item(file, String(localized: "Open Inside *"), #selector(W.openInsideAny(_:)))
+        item(file, String(localized: "Open Inside #"), #selector(W.openInsideParser(_:)))
+        item(file, String(localized: "Open Outside"), #selector(W.openOutside(_:)), key: key(NSDownArrowFunctionKey), mods: [.command, .shift])
+        item(file, String(localized: "View"), #selector(W.view(_:)), key: "y", mods: [.command])
+        item(file, String(localized: "Edit"), #selector(W.edit(_:)), key: "e", mods: [.command, .option])
+        item(file, String(localized: "Diff"), #selector(W.diff(_:)))
+        file.addItem(.separator())
+        item(file, String(localized: "Rename"), #selector(W.rename(_:)), key: "r", mods: [.command])
+        item(file, String(localized: "Copy To…"), #selector(W.copyTo(_:)), key: "c", mods: [.command, .option])
+        item(file, String(localized: "Move To…"), #selector(W.moveTo(_:)), key: "v", mods: [.command, .option])
+        item(file, String(localized: "Delete"), #selector(W.delete(_:)), key: key(NSBackspaceCharacter), mods: [.command])
+        file.addItem(.separator())
+        item(file, String(localized: "Split file…"), #selector(A.splitFile(_:)))
+        item(file, String(localized: "Combine files…"), #selector(A.combineFiles(_:)))
+        file.addItem(.separator())
+        item(file, String(localized: "Properties"), #selector(W.info(_:)), key: "i", mods: [.command])
+        item(file, String(localized: "Comment…"), #selector(W.comment(_:)))
         file.addItem(ChecksumMethod.menuItem())
         file.addItem(.separator())
-        file.addItem(withTitle: String(localized: "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        item(file, String(localized: "Create Folder"), #selector(W.newFolder(_:)), key: "n", mods: [.command, .shift])
+        item(file, String(localized: "Create File"), #selector(W.createFile(_:)), key: "n", mods: [.command, .option])
         file.addItem(.separator())
-        file.addItem(withTitle: String(localized: "Welcome Window"), action: #selector(AppDelegate.showWelcomeWindow(_:)), keyEquivalent: "")
+        item(file, String(localized: "Close"), #selector(NSWindow.performClose(_:)), key: "w", mods: [.command])
+        item(file, String(localized: "Welcome Window"), #selector(A.showWelcomeWindow(_:)))
         add(file, title: String(localized: "File"), to: main)
 
         // Edit
         let edit = NSMenu(title: String(localized: "Edit"))
-        edit.addItem(withTitle: String(localized: "Undo"), action: Selector(("undo:")), keyEquivalent: "z")
-        let redo = edit.addItem(withTitle: String(localized: "Redo"), action: Selector(("redo:")), keyEquivalent: "z")
-        redo.keyEquivalentModifierMask = [.command, .shift]
+        item(edit, String(localized: "Undo"), Selector(("undo:")), key: "z", mods: [.command])
+        item(edit, String(localized: "Redo"), Selector(("redo:")), key: "z", mods: [.command, .shift])
         edit.addItem(.separator())
-        edit.addItem(withTitle: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        item(edit, String(localized: "Cut"), #selector(NSText.cut(_:)), key: "x", mods: [.command])
+        item(edit, String(localized: "Copy"), #selector(NSText.copy(_:)), key: "c", mods: [.command])
+        item(edit, String(localized: "Paste"), #selector(NSText.paste(_:)), key: "v", mods: [.command])
+        edit.addItem(.separator())
+        item(edit, String(localized: "Select All"), #selector(NSText.selectAll(_:)), key: "a", mods: [.command])
+        item(edit, String(localized: "Deselect All"), #selector(W.deselectAll(_:)), key: "a", mods: [.command, .option])
+        item(edit, String(localized: "Invert Selection"), #selector(W.invertSelection(_:)), key: "i", mods: [.command, .shift])
+        item(edit, String(localized: "Select…"), #selector(W.selectByMask(_:)), key: "=", mods: [.command])
+        item(edit, String(localized: "Deselect…"), #selector(W.deselectByMask(_:)), key: "-", mods: [.command])
+        edit.addItem(.separator())
+        item(edit, String(localized: "Select by Type"), #selector(W.selectByType(_:)))
+        item(edit, String(localized: "Deselect by Type"), #selector(W.deselectByType(_:)))
         add(edit, title: String(localized: "Edit"), to: main)
 
-        // Archive (commands of the active archive window)
+        // Archive (toolbar commands)
         let arc = NSMenu(title: String(localized: "Archive"))
-        typealias W = ArchiveWindowController
-        item(arc, String(localized: "Open"), #selector(W.openSelected(_:)), key: String(UnicodeScalar(NSDownArrowFunctionKey)!), mods: [.command])
-        item(arc, String(localized: "Open Inside"), #selector(W.openInside(_:)))
-        item(arc, String(localized: "Open Outside"), #selector(W.openOutside(_:)))
-        item(arc, String(localized: "Quick Look"), #selector(W.quickLook(_:)), key: "y", mods: [.command])
-        item(arc, String(localized: "Enclosing Folder"), #selector(W.goUp(_:)), key: String(UnicodeScalar(NSUpArrowFunctionKey)!), mods: [.command])
-        arc.addItem(.separator())
+        item(arc, String(localized: "Add Files…"), #selector(W.addFiles(_:)), key: "a", mods: [.command, .shift])
         item(arc, String(localized: "Extract…"), #selector(W.extract(_:)), key: "e", mods: [.command])
         item(arc, String(localized: "Extract All…"), #selector(W.extractAll(_:)), key: "e", mods: [.command, .shift])
         item(arc, String(localized: "Test"), #selector(W.test(_:)), key: "t", mods: [.command])
         arc.addItem(.separator())
-        item(arc, String(localized: "Add Files…"), #selector(W.addFiles(_:)), key: "a", mods: [.command, .shift])
-        item(arc, String(localized: "New Folder…"), #selector(W.newFolder(_:)), key: "n", mods: [.command, .shift])
-        item(arc, String(localized: "Rename…"), #selector(W.rename(_:)), key: "r", mods: [.command])
-        item(arc, String(localized: "Delete…"), #selector(W.delete(_:)), key: String(UnicodeScalar(NSBackspaceCharacter)!), mods: [.command])
-        arc.addItem(.separator())
-        item(arc, String(localized: "Properties"), #selector(W.info(_:)), key: "i", mods: [.command])
-        item(arc, String(localized: "Refresh"), #selector(W.refresh(_:)), key: "r", mods: [.command, .shift])
+        item(arc, String(localized: "Quick Look"), #selector(W.quickLook(_:)))
         add(arc, title: String(localized: "Archive"), to: main)
 
         // View
         let view = NSMenu(title: String(localized: "View"))
-        view.addItem(withTitle: String(localized: "Show Toolbar"), action: #selector(NSWindow.toggleToolbarShown(_:)), keyEquivalent: "")
-        view.addItem(withTitle: String(localized: "Customize Toolbar…"), action: #selector(NSWindow.runToolbarCustomizationPalette(_:)), keyEquivalent: "")
-        let fs = view.addItem(withTitle: String(localized: "Enter Full Screen"), action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
-        fs.keyEquivalentModifierMask = [.command, .control]
+        item(view, String(localized: "Small Icons"), #selector(A.setSmallIcons(_:)))
+        item(view, String(localized: "Large Icons"), #selector(A.setLargeIcons(_:)))
+        view.addItem(.separator())
+        let sorts: [(String, SortKey, String)] = [
+            (String(localized: "Name"), .name, "1"), (String(localized: "Type"), .type, "2"),
+            (String(localized: "Date"), .modified, "5"), (String(localized: "Size"), .size, "6"),
+            (String(localized: "Unsorted"), .unsorted, ""),
+        ]
+        for (title, k, digit) in sorts {
+            let i = view.addItem(withTitle: title, action: #selector(W.sortBy(_:)), keyEquivalent: digit)
+            i.keyEquivalentModifierMask = [.command, .option, .control]
+            i.representedObject = k.rawValue
+        }
+        view.addItem(.separator())
+        item(view, String(localized: "Flat View"), #selector(W.toggleFlatView(_:)))
+        let time = NSMenu(title: String(localized: "Time"))
+        for f in DateColumnFormat.allCases {
+            let i = time.addItem(withTitle: f.title, action: #selector(A.setDateFormat(_:)), keyEquivalent: "")
+            i.representedObject = f.rawValue
+        }
+        time.addItem(.separator())
+        time.addItem(withTitle: "UTC", action: #selector(A.toggleDateUTC(_:)), keyEquivalent: "")
+        let timeItem = view.addItem(withTitle: String(localized: "Time"), action: nil, keyEquivalent: "")
+        timeItem.submenu = time
+        let bars = NSMenu(title: String(localized: "Toolbars"))
+        bars.addItem(withTitle: String(localized: "Show Toolbar"), action: #selector(NSWindow.toggleToolbarShown(_:)), keyEquivalent: "")
+        bars.addItem(withTitle: String(localized: "Show Buttons Text"), action: #selector(A.toggleToolbarText(_:)), keyEquivalent: "")
+        bars.addItem(withTitle: String(localized: "Customize Toolbar…"), action: #selector(NSWindow.runToolbarCustomizationPalette(_:)), keyEquivalent: "")
+        let barsItem = view.addItem(withTitle: String(localized: "Toolbars"), action: nil, keyEquivalent: "")
+        barsItem.submenu = bars
+        view.addItem(.separator())
+        item(view, String(localized: "Open Root Folder"), #selector(W.openRootFolder(_:)), key: "\\", mods: [.command])
+        item(view, String(localized: "Up One Level"), #selector(W.goUp(_:)), key: key(NSUpArrowFunctionKey), mods: [.command])
+        let history = NSMenu(title: String(localized: "Folders History"))
+        history.delegate = MenuUpdater.shared
+        let historyItem = view.addItem(withTitle: String(localized: "Folders History"), action: nil, keyEquivalent: "")
+        historyItem.submenu = history
+        MenuUpdater.shared.historyMenu = history
+        item(view, String(localized: "Refresh"), #selector(W.refresh(_:)), key: "r", mods: [.command, .shift])
+        item(view, String(localized: "Auto Refresh"), #selector(A.toggleAutoRefresh(_:)))
         add(view, title: String(localized: "View"), to: main)
+
+        // Favorites
+        let fav = NSMenu(title: String(localized: "Favorites"))
+        fav.delegate = MenuUpdater.shared
+        MenuUpdater.shared.favoritesMenu = fav
+        MenuUpdater.shared.rebuildFavorites(fav)
+        add(fav, title: String(localized: "Favorites"), to: main)
+
+        // Tools
+        let tools = NSMenu(title: String(localized: "Tools"))
+        item(tools, String(localized: "Options…"), #selector(A.showSettings(_:)))
+        item(tools, String(localized: "Benchmark"), #selector(A.runBenchmark(_:)))
+        item(tools, String(localized: "Delete Temporary Files…"), #selector(A.deleteTemporaryFiles(_:)))
+        add(tools, title: String(localized: "Tools"), to: main)
 
         // Window
         let window = NSMenu(title: String(localized: "Window"))
@@ -380,7 +462,8 @@ enum MainMenu {
 
         // Help
         let help = NSMenu(title: String(localized: "Help"))
-        help.addItem(withTitle: String(localized: "7-Zip Documentation"), action: #selector(HelpLinks.openDocs(_:)), keyEquivalent: "").target = HelpLinks.shared
+        help.addItem(withTitle: String(localized: "Contents…"), action: #selector(HelpLinks.openDocs(_:)), keyEquivalent: "?").target = HelpLinks.shared
+        help.addItem(withTitle: String(localized: "About \(appName)"), action: #selector(A.showAbout(_:)), keyEquivalent: "")
         add(help, title: String(localized: "Help"), to: main)
         NSApp.helpMenu = help
 
@@ -397,6 +480,56 @@ enum MainMenu {
     private static func item(_ menu: NSMenu, _ title: String, _ action: Selector, key: String = "", mods: NSEvent.ModifierFlags = []) {
         let i = menu.addItem(withTitle: title, action: action, keyEquivalent: key)
         i.keyEquivalentModifierMask = mods
+    }
+}
+
+/// Rebuilds the dynamic menus (Folders History, Favorites) when they open.
+@MainActor
+final class MenuUpdater: NSObject, NSMenuDelegate {
+    static let shared = MenuUpdater()
+    weak var historyMenu: NSMenu?
+    weak var favoritesMenu: NSMenu?
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        if menu === historyMenu { rebuildHistory(menu) }
+        if menu === favoritesMenu { rebuildFavorites(menu) }
+    }
+
+    private var currentModel: ArchiveViewModel? {
+        (NSApp.mainWindow?.windowController as? ArchiveWindowController)?.model
+    }
+
+    func rebuildHistory(_ menu: NSMenu) {
+        menu.removeAllItems()
+        let entries = currentModel?.history ?? []
+        if entries.isEmpty {
+            menu.addItem(withTitle: String(localized: "Empty"), action: nil, keyEquivalent: "").isEnabled = false
+        }
+        for e in entries {
+            let i = menu.addItem(withTitle: e.title, action: #selector(ArchiveWindowController.openHistory(_:)), keyEquivalent: "")
+            i.representedObject = e
+        }
+    }
+
+    /// "Add folder to Favorites as › Bookmark 0–9" (⌥⇧⌘0–9) and the bookmarks (⌥⌘0–9).
+    func rebuildFavorites(_ menu: NSMenu) {
+        menu.removeAllItems()
+        let sub = NSMenu(title: String(localized: "Add folder to Favorites as"))
+        let bookmarks = FolderBookmark.load()
+        for n in 0...9 {
+            let title = String(localized: "Bookmark \(n)") + (bookmarks[n].map { " — \($0.title)" } ?? "")
+            let i = sub.addItem(withTitle: title, action: #selector(ArchiveWindowController.addBookmark(_:)), keyEquivalent: "\(n)")
+            i.keyEquivalentModifierMask = [.command, .option, .shift]
+            i.tag = n
+        }
+        let add = menu.addItem(withTitle: String(localized: "Add folder to Favorites as"), action: nil, keyEquivalent: "")
+        add.submenu = sub
+        menu.addItem(.separator())
+        for n in 0...9 {
+            let i = menu.addItem(withTitle: bookmarks[n]?.title ?? "-", action: #selector(AppDelegate.openBookmark(_:)), keyEquivalent: "\(n)")
+            i.keyEquivalentModifierMask = [.command, .option]
+            i.tag = n
+        }
     }
 }
 

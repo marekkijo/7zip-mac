@@ -16,7 +16,7 @@ enum QuickActions {
     }
 
     static func handle(_ url: URL) {
-        guard let (action, tok, paths) = FinderMenuSettings.parse(url) else { return }
+        guard let (action, tok, paths, type) = FinderMenuSettings.parse(url) else { return }
         guard tok == token else {
             NSLog("7-Zip: ignoring %@ with an invalid token", url.scheme ?? "")
             return
@@ -30,6 +30,8 @@ enum QuickActions {
         switch action {
         case .open:
             files.forEach { AppDelegate.shared?.openArchive($0) }
+        case .openAs:
+            files.forEach { AppDelegate.shared?.openArchive($0, type: type) }
         case .extractFiles:
             for f in files { AppDelegate.shared?.openArchive(f, thenExtract: true) }
         case .extractHere:
@@ -40,12 +42,20 @@ enum QuickActions {
             Task { await test(files, engine: engine) }
         case .addToArchive:
             AppDelegate.shared?.showAddDialog(files: files)
+        case .emailArchive:
+            AppDelegate.shared?.showAddDialog(files: files, email: true)
         case .addTo7z, .addToZip, .email7z, .emailZip:
             let format: ArchiveFormat = (action == .addTo7z || action == .email7z) ? .sevenZip : .zip
             let email = action == .email7z || action == .emailZip
             Task { await quickAdd(files, format: format, email: email, engine: engine) }
-        case .checksumCRC32, .checksumCRC64, .checksumSHA1, .checksumSHA256, .checksumAll:
-            Task { await showChecksums(files, method: action.hashMethod ?? "CRC32", engine: engine) }
+        case .checksumFile:
+            Task { await writeChecksumFile(files, engine: engine) }
+        case .testChecksum:
+            Task { await test(files.filter(FinderMenuSettings.isChecksumFile), engine: engine) }
+        default:
+            if let method = action.hashMethod {
+                Task { await showChecksums(files, method: method, engine: engine) }
+            }
         }
     }
 
@@ -83,19 +93,22 @@ enum QuickActions {
                                                          overwrite: .overwrite, password: pw, job: c.job)
                             }
                             try FileManager.default.moveItem(at: staging.appendingPathComponent(folder.lastPathComponent), to: unique)
+                            Quarantine.propagateRecursively(from: archive, to: unique)
                         } else {
-                            _ = try await retryingPassword(c, &password) { pw in
+                            let r = try await retryingPassword(c, &password) { pw in
                                 try await engine.extract(archive: archive, to: unique, pathMode: .fullPaths,
                                                          overwrite: .ask, password: pw, job: c.job)
                             }
+                            Quarantine.propagate(from: archive, result: r, destination: unique)
                         }
                         return
                     }
                     let target = eliminateRoot ? parent : dest
-                    _ = try await retryingPassword(c, &password) { pw in
+                    let r = try await retryingPassword(c, &password) { pw in
                         try await engine.extract(archive: archive, to: target, pathMode: .fullPaths,
                                                  overwrite: .ask, password: pw, job: c.job)
                     }
+                    Quarantine.propagate(from: archive, result: r, destination: target)
                 }
             } catch {
                 Prompts.showError(error, title: String(localized: "Cannot extract \(archive.lastPathComponent)"), window: nil)
@@ -121,7 +134,7 @@ enum QuickActions {
 
     // MARK: Test
 
-    private static func test(_ archives: [URL], engine: SevenZipEngine) async {
+    static func test(_ archives: [URL], engine: SevenZipEngine) async {
         var report: [String] = []
         var failed = false
         for archive in archives {
@@ -151,18 +164,12 @@ enum QuickActions {
 
     // MARK: Add
 
+    /// "name.7z" next to the files, or "name_2.7z", … when it exists (as in Windows 7-Zip).
     static func quickArchiveURL(for files: [URL], format: ArchiveFormat) -> URL {
         let parent = files[0].deletingLastPathComponent()
-        var base: String
-        if files.count == 1 {
-            var isDir: ObjCBool = false
-            FileManager.default.fileExists(atPath: files[0].path, isDirectory: &isDir)
-            base = isDir.boolValue ? files[0].lastPathComponent : files[0].deletingPathExtension().lastPathComponent
-        } else {
-            base = parent.lastPathComponent.isEmpty ? "Archive" : parent.lastPathComponent
-        }
-        if base.isEmpty { base = "Archive" }
-        return parent.appendingPathComponent(base + "." + format.fileExtension)
+        let base = FinderMenuSettings.addBaseName(files)
+        return parent.appendingPathComponent(
+            FinderMenuSettings.uniqueArchiveName(base: base, ext: format.fileExtension, in: parent))
     }
 
     private static func quickAdd(_ files: [URL], format: ArchiveFormat, email: Bool, engine: SevenZipEngine) async {
@@ -207,161 +214,162 @@ enum QuickActions {
 
     private static var checksumWindows: Set<NSWindow> = []
 
-    /// Calculates checksums of files on disk with `7zz h` and shows them in a
-    /// window (Name | Hash | Size). `method`: CRC32, CRC64, SHA1, SHA256 or "*".
+    /// Keeps `w` alive until it closes.
+    static func retain(_ w: NSWindow) {
+        checksumWindows.insert(w)
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { _ in
+            Task { @MainActor in checksumWindows.remove(w) }
+        }
+    }
+
+    /// Calculates checksums with `7zz h` and shows them like Windows 7-Zip's
+    /// "Checksum information" window. `method`: CRC32, SHA256, … or "*".
     static func showChecksums(_ files: [URL], method: String, engine: SevenZipEngine,
                               parent: NSWindow? = nil, sourceName: String? = nil) async {
         do {
             let report = try await OperationController.run(
-                title: method == "*" ? String(localized: "Calculating checksums…")
-                                     : String(localized: "Calculating \(ChecksumMethod.displayName(method))…"),
-                parent: parent) { c in
+                title: String(localized: "Checksum calculating…"), parent: parent) { c in
                 try await engine.hash(files: files, method: method, job: c.job)
             }
-            let view = ChecksumView(report: report)
-            let w = NSWindow(contentViewController: NSHostingController(rootView: view))
-            let what = method == "*" ? String(localized: "Checksums") : ChecksumMethod.displayName(method)
-            w.title = sourceName.map { "\(what) — \($0)" } ?? what
+            var w: NSWindow!
+            let view = ChecksumView(report: report, singleName: files.count == 1 ? files[0].lastPathComponent : nil) { w.close() }
+            w = NSWindow(contentViewController: NSHostingController(rootView: view))
+            w.title = String(localized: "Checksum information")
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             w.isReleasedWhenClosed = false
-            let rows = report.lines.reduce(0) { $0 + max(1, $1.hashes.count) }
-            w.setContentSize(NSSize(width: 900, height: min(620, 200 + CGFloat(rows) * 24)))
+            w.setContentSize(NSSize(width: 760, height: min(560, 150 + CGFloat(report.summaryRows.count + 3) * 24)))
             w.center()
             w.makeKeyAndOrderFront(nil)
-            checksumWindows.insert(w)
-            NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { _ in
-                Task { @MainActor in checksumWindows.remove(w) }
+            retain(w)
+        } catch {
+            Prompts.showError(error, title: String(localized: "Cannot calculate checksum"), window: nil)
+        }
+    }
+
+    /// "SHA-256 -> name.sha256": writes a checksum file next to the files.
+    static func writeChecksumFile(_ files: [URL], engine: SevenZipEngine) async {
+        let folder = files[0].deletingLastPathComponent()
+        let name = files.count == 1 ? files[0].lastPathComponent : FinderMenuSettings.addBaseName(files)
+        let out = folder.appendingPathComponent(name + ".sha256")
+        do {
+            try? FileManager.default.removeItem(at: out)
+            try await OperationController.run(title: String(localized: "Checksum calculating…"), parent: nil) { c in
+                try await engine.writeChecksumFile(files: files, to: out, job: c.job)
             }
+            NSWorkspace.shared.activateFileViewerSelecting([out])
         } catch {
             Prompts.showError(error, title: String(localized: "Cannot calculate checksum"), window: nil)
         }
     }
 }
 
-/// One row of the checksum table: a file and one of its hashes.
+/// "<n> bytes : 246 KiB", as in 7-Zip.
+enum ByteText {
+    static func describe(_ size: UInt64) -> String {
+        let units = ["KiB", "MiB", "GiB", "TiB"]
+        var value = size, unit = ""
+        for u in units {
+            guard value >= (unit.isEmpty ? 1024 : 10 * 1024) else { break }
+            value /= 1024
+            unit = u
+        }
+        return unit.isEmpty ? String(localized: "\(size) bytes") : String(localized: "\(size) bytes : \(value) \(unit)")
+    }
+}
+
+/// One row of "Checksum information": label and value.
 struct ChecksumRow: Identifiable, Hashable {
     let id: Int
     let name: String
-    let method: String
-    let hash: String
-    let size: UInt64?
+    let value: String
 }
 
+/// Windows 7-Zip's "Checksum information" window: a Name | Value list (Files,
+/// Size, then "<ALG> checksum for data" / "… for data and names").
 struct ChecksumView: View {
-    let report: HashReport
     let rows: [ChecksumRow]
-    let showsMethod: Bool
+    var onClose: () -> Void
     @State private var selection = Set<ChecksumRow.ID>()
 
-    init(report: HashReport) {
-        self.report = report
-        var rows: [ChecksumRow] = []
-        for line in report.lines {
-            for (i, hash) in line.hashes.enumerated() {
-                let method = i < report.hashNames.count ? report.hashNames[i] : report.method
-                rows.append(ChecksumRow(id: rows.count, name: line.path, method: method, hash: hash, size: line.size))
-            }
-        }
-        self.rows = rows
-        showsMethod = Set(rows.map(\.method)).count > 1
+    init(report: HashReport, singleName: String? = nil, onClose: @escaping () -> Void) {
+        var r: [(String, String)] = []
+        if let singleName { r.append((String(localized: "Name"), singleName)) }
+        r.append((String(localized: "Files"), "\(report.fileCount)"))
+        r.append((String(localized: "Size"), ByteText.describe(report.totalSize)))
+        r += report.summaryRows.map { ($0.label, $0.value) }
+        rows = r.enumerated().map { ChecksumRow(id: $0.offset, name: $0.element.0, value: $0.element.1) }
+        self.onClose = onClose
     }
 
-    private func line(_ r: ChecksumRow) -> String {
-        showsMethod ? "\(r.method)  \(r.hash)  \(r.name)" : "\(r.hash)  \(r.name)"
-    }
-
-    private func copy(_ ids: Set<ChecksumRow.ID>, hashOnly: Bool) {
+    private func text(_ ids: Set<ChecksumRow.ID>) -> String {
         let chosen = rows.filter { ids.contains($0.id) }
-        guard !chosen.isEmpty else { return }
-        let text = chosen.map { hashOnly ? $0.hash : line($0) }.joined(separator: "\n")
+        return chosen.count == 1 ? chosen[0].value : chosen.map { "\($0.name): \($0.value)" }.joined(separator: "\n")
+    }
+
+    private func copy(_ s: String) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-    }
-
-    private var allText: String {
-        var lines = rows.map(line)
-        if !report.summary.isEmpty { lines += [""] + report.summary }
-        return lines.joined(separator: "\n")
-    }
-
-    private var nameColumn: some TableColumnContent<ChecksumRow, Never> {
-        TableColumn("Name") { (r: ChecksumRow) in
-            Text(r.name).lineLimit(1).truncationMode(.middle).help(r.name)
-        }
-        .width(min: 120, ideal: 220)
-    }
-
-    private func hashColumn(_ title: String) -> some TableColumnContent<ChecksumRow, Never> {
-        TableColumn(title) { (r: ChecksumRow) in
-            Text(r.hash)
-                .font(.system(.body, design: .monospaced))
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .textSelection(.enabled)
-                .help(r.hash)
-        }
-        .width(min: 160, ideal: 520)
-    }
-
-    private var sizeColumn: some TableColumnContent<ChecksumRow, Never> {
-        TableColumn("Size") { (r: ChecksumRow) in
-            Text(r.size.map { NumberFormatter.localizedString(from: NSNumber(value: $0), number: .decimal) } ?? "")
-                .monospacedDigit()
-                .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-        .width(min: 50, ideal: 80)
-    }
-
-    @ViewBuilder private var table: some View {
-        if showsMethod {
-            Table(rows, selection: $selection) {
-                nameColumn
-                TableColumn("Method") { (r: ChecksumRow) in Text(r.method).lineLimit(1) }
-                    .width(min: 60, ideal: 80)
-                hashColumn(String(localized: "Hash"))
-                sizeColumn
-            }
-        } else {
-            Table(rows, selection: $selection) {
-                nameColumn
-                hashColumn(String(localized: "Hash"))
-                sizeColumn
-            }
-        }
+        NSPasteboard.general.setString(s, forType: .string)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            table
-            .contextMenu(forSelectionType: ChecksumRow.ID.self) { ids in
-                Button("Copy Hash") { copy(ids, hashOnly: true) }
-                Button("Copy Line") { copy(ids, hashOnly: false) }
-            }
-            .onCopyCommand {
-                let chosen = rows.filter { selection.contains($0.id) }
-                let text = chosen.map { rows.count == 1 || chosen.count == 1 ? $0.hash : line($0) }.joined(separator: "\n")
-                return [NSItemProvider(object: text as NSString)]
-            }
-            if !report.summary.isEmpty {
-                Text(report.summary.joined(separator: "\n"))
-                    .font(.system(.callout, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-                    .lineLimit(nil)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            HStack {
-                Text("Select rows and press ⌘C to copy the hash.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button("Copy All") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(allText, forType: .string)
+            Table(rows, selection: $selection) {
+                TableColumn("Name") { (r: ChecksumRow) in Text(r.name).lineLimit(1) }
+                    .width(min: 120, ideal: 230)
+                TableColumn("Value") { (r: ChecksumRow) in
+                    Text(r.value)
+                        .font(.system(.body, design: .monospaced))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(r.value)
                 }
+                .width(min: 160, ideal: 500)
+            }
+            .contextMenu(forSelectionType: ChecksumRow.ID.self) { ids in
+                Button("Copy") { copy(text(ids)) }
+            } primaryAction: { ids in
+                for r in rows where ids.contains(r.id) { ChecksumValueWindow.show(r) }
+            }
+            .onCopyCommand { [NSItemProvider(object: text(selection) as NSString)] }
+            HStack {
+                Button("Copy All") { copy(rows.map { "\($0.name): \($0.value)" }.joined(separator: "\n")) }
+                Spacer()
+                Button("Cancel") { onClose() }.keyboardShortcut(.cancelAction)
+                Button("OK") { onClose() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(16)
-        .frame(minWidth: 640, idealWidth: 900, minHeight: 240, idealHeight: 360)
+        .frame(minWidth: 480, idealWidth: 760, minHeight: 220, idealHeight: 360)
+    }
+}
+
+/// Double-click on a checksum row: the full value, word-wrapped and selectable.
+enum ChecksumValueWindow {
+    @MainActor static func show(_ row: ChecksumRow) {
+        var w: NSWindow!
+        let view = VStack(alignment: .leading, spacing: 12) {
+            Text(row.value)
+                .font(.system(.body, design: .monospaced))
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                Spacer()
+                Button("Copy") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(row.value, forType: .string)
+                }
+                Button("OK") { w.close() }.keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(16)
+        .frame(width: 420)
+        w = NSWindow(contentViewController: NSHostingController(rootView: view))
+        w.title = row.name
+        w.styleMask = [.titled, .closable]
+        w.isReleasedWhenClosed = false
+        w.center()
+        w.makeKeyAndOrderFront(nil)
+        QuickActions.retain(w)
     }
 }

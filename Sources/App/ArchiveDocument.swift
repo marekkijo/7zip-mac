@@ -60,7 +60,7 @@ final class ArchiveDocument: NSDocument {
 
     private func scheduleExternalReload() {
         // While a nested archive is shown, the document's file is not displayed.
-        guard let model, !model.isBusy, !model.isNested else { return }
+        guard AppSettings.autoRefresh, let model, !model.isBusy, !model.isNested else { return }
         reloadWorkItem?.cancel()
         let item = DispatchWorkItem { [weak model] in
             // While a nested archive is shown, the document's file is not displayed.

@@ -25,7 +25,7 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         shouldCascadeWindows = true
         let toolbar = NSToolbar(identifier: "ArchiveToolbar")
         toolbar.delegate = self
-        toolbar.displayMode = .iconAndLabel
+        toolbar.displayMode = AppSettings.toolbarShowsText ? .iconAndLabel : .iconOnly
         toolbar.allowsUserCustomization = true
         toolbar.autosavesConfiguration = true
         window.toolbar = toolbar
@@ -60,14 +60,16 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         static let info = NSToolbarItem.Identifier("info")
         static let newFolder = NSToolbarItem.Identifier("newFolder")
         static let quickLook = NSToolbarItem.Identifier("quickLook")
+        static let copy = NSToolbarItem.Identifier("copy")
+        static let move = NSToolbarItem.Identifier("move")
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [Item.up, .flexibleSpace, Item.add, Item.extract, Item.test, Item.delete, Item.info]
+        [Item.up, .flexibleSpace, Item.add, Item.extract, Item.test, Item.copy, Item.move, Item.delete, Item.info]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [Item.up, Item.add, Item.extract, Item.test, Item.delete, Item.info, Item.newFolder, Item.quickLook,
+        [Item.up, Item.add, Item.extract, Item.test, Item.copy, Item.move, Item.delete, Item.info, Item.newFolder, Item.quickLook,
          .flexibleSpace, .space]
     }
 
@@ -88,6 +90,8 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         case Item.add: setup(String(localized: "Add"), "plus", #selector(addFiles(_:)), "Add files to this folder of the archive")
         case Item.extract: setup(String(localized: "Extract"), "arrow.down.doc", #selector(extract(_:)), "Extract files (⌘E)")
         case Item.test: setup(String(localized: "Test"), "checkmark.seal", #selector(test(_:)), "Test archive integrity (⌘T)")
+        case Item.copy: setup(String(localized: "Copy"), "doc.on.doc", #selector(copyTo(_:)), "Copy To… (⌥⌘C, F5)")
+        case Item.move: setup(String(localized: "Move"), "arrow.right.doc.on.clipboard", #selector(moveTo(_:)), "Move To… (⌥⌘V, F6)")
         case Item.delete: setup(String(localized: "Delete"), "trash", #selector(delete(_:)), "Delete selected items (⌘⌫)")
         case Item.info: setup(String(localized: "Info"), "info.circle", #selector(info(_:)), "Archive and item properties (⌘I)")
         case Item.newFolder: setup(String(localized: "New Folder"), "folder.badge.plus", #selector(newFolder(_:)), "Create a folder in the archive")
@@ -104,6 +108,15 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         guard let action = menuItem.action else { return true }
+        switch action {
+        case #selector(toggleFlatView(_:)): menuItem.state = model.flatView ? .on : .off
+        case #selector(sortBy(_:)):
+            menuItem.state = (menuItem.representedObject as? String) == model.sortKey.rawValue ? .on : .off
+        case #selector(openHistory(_:)):
+            guard let e = menuItem.representedObject as? ArchiveViewModel.HistoryEntry else { return false }
+            return model.canOpen(e)
+        default: break
+        }
         return validate(action)
     }
 
@@ -121,6 +134,17 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         case #selector(openOutside(_:)), #selector(quickLook(_:)): return loaded && sel.contains { !$0.isDirectory }
         case #selector(refresh(_:)): return !model.isBusy
         case #selector(calculateChecksum(_:)): return loaded && !model.items.isEmpty
+        case #selector(copyTo(_:)): return loaded && !model.items.isEmpty
+        case #selector(moveTo(_:)): return loaded && model.canModify && !model.items.isEmpty
+        case #selector(view(_:)), #selector(edit(_:)): return loaded && sel.contains { !$0.isDirectory }
+        case #selector(diff(_:)): return loaded && sel.filter { !$0.isDirectory }.count == 2
+        case #selector(openInsideAny(_:)), #selector(openInsideParser(_:)): return loaded && sel.count == 1
+        case #selector(createFile(_:)): return loaded && model.canAddFiles
+        case #selector(selectByMask(_:)), #selector(deselectByMask(_:)), #selector(invertSelection(_:)),
+             #selector(deselectAll(_:)), #selector(selectByType(_:)), #selector(deselectByType(_:)),
+             #selector(comment(_:)), #selector(toggleFlatView(_:)), #selector(sortBy(_:)), #selector(addBookmark(_:)):
+            return loaded
+        case #selector(openRootFolder(_:)): return loaded && (model.isNested || model.currentFolder?.parent != nil)
         default: return true
         }
     }
@@ -137,9 +161,38 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
     @objc func newFolder(_ sender: Any?) { model.createFolder() }
     @objc func info(_ sender: Any?) { model.showInfo = true }
     @objc func openSelected(_ sender: Any?) { model.openSelection() }
-    @objc func openInside(_ sender: Any?) { model.selectedNodes.first.map(model.openInside) }
-    @objc func openOutside(_ sender: Any?) { model.selectedNodes.filter { !$0.isDirectory }.forEach(model.openOutside) }
+    @objc func openInside(_ sender: Any?) { model.selectedNodes.first.map { model.openInside($0) } }
+    @objc func openOutside(_ sender: Any?) { model.selectedNodes.filter { !$0.isDirectory }.forEach { model.openOutside($0) } }
     @objc func refresh(_ sender: Any?) { model.reload() }
+
+    // Windows 7-Zip commands (File, Edit, View, Favorites)
+    @objc func copyTo(_ sender: Any?) { model.copyTo(move: false) }
+    @objc func moveTo(_ sender: Any?) { model.copyTo(move: true) }
+    @objc func view(_ sender: Any?) {
+        if AppSettings.viewerProgram.isEmpty { quickLook(sender) } else { model.viewSelection() }
+    }
+    @objc func edit(_ sender: Any?) { model.editSelection() }
+    @objc func diff(_ sender: Any?) { model.diffSelection() }
+    @objc func openInsideAny(_ sender: Any?) { model.selectedNodes.first.map { model.openInside($0, type: "*") } }
+    @objc func openInsideParser(_ sender: Any?) { model.selectedNodes.first.map { model.openInside($0, type: "#") } }
+    @objc func createFile(_ sender: Any?) { model.createFile() }
+    @objc func comment(_ sender: Any?) { model.showComment() }
+    @objc func selectByMask(_ sender: Any?) { model.selectByMask(add: true) }
+    @objc func deselectByMask(_ sender: Any?) { model.selectByMask(add: false) }
+    @objc func selectByType(_ sender: Any?) { model.selectByType(add: true) }
+    @objc func deselectByType(_ sender: Any?) { model.selectByType(add: false) }
+    @objc func invertSelection(_ sender: Any?) { model.invertSelection() }
+    @objc func deselectAll(_ sender: Any?) { model.selection = [] }
+    @objc func toggleFlatView(_ sender: Any?) { model.flatView.toggle() }
+    @objc func openRootFolder(_ sender: Any?) { model.openRootFolder() }
+    @objc func sortBy(_ sender: NSMenuItem) {
+        guard let key = (sender.representedObject as? String).flatMap(SortKey.init(rawValue:)) else { return }
+        if model.sortKey == key { model.sortAscending.toggle() } else { model.sortKey = key; model.sortAscending = true }
+    }
+    @objc func openHistory(_ sender: NSMenuItem) {
+        (sender.representedObject as? ArchiveViewModel.HistoryEntry).map(model.open(history:))
+    }
+    @objc func addBookmark(_ sender: NSMenuItem) { model.bookmark(slot: sender.tag) }
 
     /// CRC SHA of the selected items (or the whole current folder when nothing is selected).
     @objc func calculateChecksum(_ sender: Any?) {

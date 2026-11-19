@@ -21,6 +21,22 @@ struct SettingsView: View {
     @State private var autoEasy = AppSettings.autoUpdateEasy
     @State private var autoRepack = AppSettings.autoUpdateFullRepack
 
+    @State private var icons = FinderMenuSettings.icons(.standard)
+    @State private var eliminateRoot = AppSettings.eliminateDuplicateRoot
+    @State private var quarantine = AppSettings.quarantineMode
+    @State private var workMode = AppSettings.workingFolderMode
+    @State private var workFolder = AppSettings.workingFolder?.path ?? ""
+    @State private var workRemovable = AppSettings.workingFolderRemovableOnly
+    @State private var viewer = AppSettings.viewerProgram
+    @State private var editor = AppSettings.editorProgram
+    @State private var diffTool = AppSettings.diffProgram
+    @State private var showParent = AppSettings.showParentItem
+    @State private var realIcons = AppSettings.showRealIcons
+    @State private var gridLines = AppSettings.showGridLines
+    @State private var singleClick = AppSettings.singleClickOpen
+    @State private var memoryLimit = AppSettings.extractMemoryGB > 0
+    @State private var memoryGB = max(1, AppSettings.extractMemoryGB)
+
     @State private var language: String = AppLanguage.override ?? ""
     @State private var askRestart = false
 
@@ -30,9 +46,12 @@ struct SettingsView: View {
             extraction.tabItem { Label("Extraction", systemImage: "arrow.down.doc") }
             finderMenu.tabItem { Label("Finder Menu", systemImage: "contextualmenu.and.cursorarrow") }
             permissions.tabItem { Label("Permissions", systemImage: "lock.shield") }
+            folders.tabItem { Label("Folders", systemImage: "folder") }
+            editorTab.tabItem { Label("Editor", systemImage: "pencil") }
+            listTab.tabItem { Label("List", systemImage: "list.bullet") }
             advanced.tabItem { Label("Advanced", systemImage: "slider.horizontal.3") }
         }
-        .frame(width: 600)
+        .frame(width: 680)
         .task { await loadVersion() }
         .onAppear {
             warnDelete = AppSettings.warnBeforePermanentDelete
@@ -121,6 +140,22 @@ struct SettingsView: View {
                 Text("Off: like 7-Zip, files are extracted into the existing folder and you are asked before replacing files. On: like Archive Utility, a new folder is created. “Extract Here” is not affected.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            Section {
+                Toggle("Eliminate duplication of root folder", isOn: $eliminateRoot)
+                    .onChange(of: eliminateRoot) { _, v in AppSettings.eliminateDuplicateRoot = v }
+                Picker("Propagate quarantine (Zone.Id):", selection: $quarantine) {
+                    ForEach(QuarantineMode.allCases) { Text($0.title).tag($0) }
+                }
+                .onChange(of: quarantine) { _, v in AppSettings.quarantineMode = v }
+                Text("Files extracted from a downloaded archive get its quarantine attribute (com.apple.quarantine), so macOS checks them before they open, like Archive Utility. 7-Zip on Windows does the same with the Zone.Identifier stream.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Toggle("Limit memory usage for extraction", isOn: $memoryLimit)
+                    .onChange(of: memoryLimit) { _, v in AppSettings.extractMemoryGB = v ? memoryGB : 0 }
+                if memoryLimit {
+                    Stepper(value: $memoryGB, in: 1...256) { Text("Max RAM: \(memoryGB) GB") }
+                        .onChange(of: memoryGB) { _, v in AppSettings.extractMemoryGB = v }
+                }
+            } header: { Text("Extraction options") }
         }
     }
 
@@ -135,16 +170,18 @@ struct SettingsView: View {
                         Button("Manage…") { FIFinderSyncController.showExtensionManagementInterface() }
                     }
                 }
-                Toggle("Cascaded menu (items in a “7-Zip” submenu)", isOn: $cascaded)
+                Toggle("Cascaded context menu", isOn: $cascaded)
                     .onChange(of: cascaded) { _, v in UserDefaults.standard.set(v, forKey: FinderMenuSettings.cascadedKey) }
+                Toggle("Icons in context menu", isOn: $icons)
+                    .onChange(of: icons) { _, v in UserDefaults.standard.set(v, forKey: FinderMenuSettings.iconsKey) }
             }
-            Section("Menu items") {
+            Section("Context menu items:") {
                 ForEach(FinderAction.allCases) { action in
                     Toggle(action.settingsTitle, isOn: Binding(
                         get: { !hidden.contains(action) },
                         set: { on in
                             if on { hidden.remove(action) } else { hidden.insert(action) }
-                            UserDefaults.standard.set(hidden.map(\.rawValue), forKey: FinderMenuSettings.hiddenKey)
+                            FinderMenuSettings.setHidden(hidden, .standard)
                         }))
                 }
             }
@@ -187,10 +224,77 @@ struct SettingsView: View {
                      : "When “Delete files after compression” is checked in Add to Archive, the original files are deleted permanently.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+        }
+    }
+
+    private var folders: some View {
+        page {
+            Section("Working folder") {
+                Picker("Working folder", selection: $workMode) {
+                    ForEach(WorkingFolderMode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.radioGroup)
+                .onChange(of: workMode) { _, v in AppSettings.workingFolderMode = v }
+                if workMode == .specified {
+                    folderRow("Folder:", text: $workFolder) { AppSettings.workingFolder = $0 }
+                }
+                Toggle("Use for removable drives only", isOn: $workRemovable)
+                    .onChange(of: workRemovable) { _, v in AppSettings.workingFolderRemovableOnly = v }
+                Text("Specify a location for temporary archive files. “Current” is the archive’s own folder.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("Temporary files") {
                 folderRow("Temp folder:", text: $tempFolder, placeholder: "System default") { AppSettings.customTempFolder = $0 }
-                Text("Used when opening files from an archive, for Quick Look and for nested archives. Cleaned when the app quits.")
+                Text("Used when opening files from an archive, for Quick Look and for nested archives. Cleaned when the app quits (and with Tools › Delete Temporary Files).")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var editorTab: some View {
+        page {
+            Section("Editor") {
+                programRow("View:", text: $viewer, placeholder: "Quick Look") { AppSettings.viewerProgram = $0 }
+                programRow("Editor:", text: $editor, placeholder: "TextEdit") { AppSettings.editorProgram = $0 }
+                programRow("Diff:", text: $diffTool, placeholder: "opendiff (FileMerge)") { AppSettings.diffProgram = $0 }
+                Text("An application (.app) or a command line tool, e.g. /usr/local/bin/code. View (⌘Y, F3), Edit (⌥⌘E, F4) and Diff (two selected files) use these programs.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var listTab: some View {
+        page {
+            Section("List") {
+                Toggle("Show \"..\" item", isOn: $showParent)
+                    .onChange(of: showParent) { _, v in AppSettings.showParentItem = v }
+                Toggle("Show real file icons", isOn: $realIcons)
+                    .onChange(of: realIcons) { _, v in AppSettings.showRealIcons = v }
+                Toggle("Show grid lines", isOn: $gridLines)
+                    .onChange(of: gridLines) { _, v in AppSettings.showGridLines = v }
+                Toggle("Single-click to open an item", isOn: $singleClick)
+                    .onChange(of: singleClick) { _, v in AppSettings.singleClickOpen = v }
+                Text("Rows are always selected across the full width (Full row select), as in macOS lists.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func programRow(_ label: LocalizedStringKey, text: Binding<String>, placeholder: LocalizedStringKey,
+                            apply: @escaping (String) -> Void) -> some View {
+        LabeledContent(label) {
+            HStack {
+                TextField("", text: text, prompt: Text(placeholder))
+                    .onSubmit { apply(text.wrappedValue) }
+                    .onChange(of: text.wrappedValue) { _, v in apply(v) }
+                Button("Choose…") {
+                    let p = NSOpenPanel()
+                    p.canChooseFiles = true
+                    p.canChooseDirectories = false
+                    p.treatsFilePackagesAsDirectories = false
+                    p.directoryURL = URL(fileURLWithPath: "/Applications")
+                    if p.runModal() == .OK, let url = p.url { text.wrappedValue = url.path }
+                }
             }
         }
     }

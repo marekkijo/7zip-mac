@@ -19,31 +19,52 @@ final class FinderSync: FIFinderSync {
 
         let hidden = FinderMenuSettings.hidden(settings)
         let cascaded = FinderMenuSettings.cascaded(settings)
+        let icons = FinderMenuSettings.icons(settings)
         let archives = urls.filter(FinderMenuSettings.isArchive)
+        let checksumFiles = urls.filter(FinderMenuSettings.isChecksumFile)
         let multiple = urls.count > 1
-
-        let addName: String = {
-            if urls.count == 1 {
-                var isDir: ObjCBool = false
-                FileManager.default.fileExists(atPath: urls[0].path, isDirectory: &isDir)
-                return isDir.boolValue ? urls[0].lastPathComponent : urls[0].deletingPathExtension().lastPathComponent
-            }
-            let parent = urls[0].deletingLastPathComponent().lastPathComponent
-            return parent.isEmpty ? "Archive" : parent
-        }()
+        let folder = urls[0].deletingLastPathComponent()
+        let addBase = FinderMenuSettings.addBaseName(urls)
         let extractName = archives.count == 1 ? Self.baseName(archives[0]) : nil
 
         var main: [NSMenuItem] = []
         var checksums: [NSMenuItem] = []
-        for action in FinderAction.allCases where !hidden.contains(action) {
+        let all = FinderAction.allCases
+        for action in all where !hidden.contains(action) {
             if action.needsArchive && archives.isEmpty { continue }
-            if action == .open && archives.count != 1 { continue }
-            let name = action.needsArchive ? extractName : addName
+            if (action == .open || action == .openAs) && archives.count != 1 { continue }
+            if action == .testChecksum && checksumFiles.isEmpty { continue }
+            let name: String?
+            switch action {
+            case .addTo7z, .email7z: name = FinderMenuSettings.uniqueArchiveName(base: addBase, ext: "7z", in: folder)
+            case .addToZip, .emailZip: name = FinderMenuSettings.uniqueArchiveName(base: addBase, ext: "zip", in: folder)
+            case .checksumFile: name = urls.count == 1 ? urls[0].lastPathComponent : addBase
+            default: name = action.needsArchive ? extractName : addBase
+            }
             let item = NSMenuItem(title: action.title(name: name, multiple: archives.count > 1 || (multiple && action.needsArchive)),
                                   action: #selector(runAction(_:)), keyEquivalent: "")
             item.target = self
-            item.tag = FinderAction.allCases.firstIndex(of: action) ?? 0
-            if action.isChecksum { checksums.append(item) } else { main.append(item) }
+            item.tag = all.firstIndex(of: action) ?? 0
+            if action == .openAs {
+                let sub = NSMenu(title: item.title)
+                for (i, t) in OpenAsTypes.all.enumerated() {
+                    let ti = NSMenuItem(title: t, action: #selector(runAction(_:)), keyEquivalent: "")
+                    ti.target = self
+                    ti.tag = Self.openAsTagBase + i
+                    sub.addItem(ti)
+                }
+                item.action = nil
+                item.submenu = sub
+            }
+            if action.isChecksum {
+                if action == .checksumFile || action == .testChecksum, !checksums.isEmpty,
+                   !checksums.contains(where: \.isSeparatorItem) {
+                    checksums.append(.separator())
+                }
+                checksums.append(item)
+            } else {
+                main.append(item)
+            }
         }
         if !checksums.isEmpty {
             let sub = NSMenu(title: "CRC SHA")
@@ -59,27 +80,41 @@ final class FinderSync: FIFinderSync {
             let sub = NSMenu(title: "7-Zip")
             main.forEach(sub.addItem)
             let top = NSMenuItem(title: "7-Zip", action: nil, keyEquivalent: "")
-            top.image = Self.menuIcon
+            if icons { top.image = Self.menuIcon }
             top.submenu = sub
             menu.addItem(top)
         } else {
             for item in main {
-                if item.submenu == nil { item.title = "7-Zip: " + item.title }
+                item.title = "7-Zip: " + item.title
+                if icons { item.image = Self.menuIcon }
                 menu.addItem(item)
             }
         }
         return menu
     }
 
+    /// Tags of the "Open archive ›" type items (index into OpenAsTypes.all).
+    static let openAsTagBase = 1000
+
     @objc func runAction(_ sender: NSMenuItem) {
         let all = FinderAction.allCases
-        guard sender.tag >= 0, sender.tag < all.count else { return }
-        let action = all[sender.tag]
+        var type: String?
+        let action: FinderAction
+        if sender.tag >= Self.openAsTagBase {
+            let i = sender.tag - Self.openAsTagBase
+            guard i < OpenAsTypes.all.count else { return }
+            action = .openAs
+            type = OpenAsTypes.all[i]
+        } else {
+            guard sender.tag >= 0, sender.tag < all.count else { return }
+            action = all[sender.tag]
+        }
         var urls = FIFinderSyncController.default().selectedItemURLs() ?? []
         if action.needsArchive { urls = urls.filter(FinderMenuSettings.isArchive) }
+        if action == .testChecksum { urls = urls.filter(FinderMenuSettings.isChecksumFile) }
         guard !urls.isEmpty else { return }
         let token = settings.string(forKey: FinderMenuSettings.tokenKey) ?? ""
-        guard let url = FinderMenuSettings.makeURL(action: action, paths: urls, token: token) else { return }
+        guard let url = FinderMenuSettings.makeURL(action: action, paths: urls, token: token, type: type) else { return }
         NSWorkspace.shared.open(url)
     }
 

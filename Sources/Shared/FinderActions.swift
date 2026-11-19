@@ -1,37 +1,50 @@
 import Foundation
 
-/// Commands offered in the Finder context menu. The Finder Sync extension never
-/// runs 7zz itself: it hands the command to the main app via a URL.
+/// Commands offered in the Finder context menu, in Windows 7-Zip's order. The
+/// Finder Sync extension never runs 7zz itself: it hands the command to the
+/// main app via a URL.
 enum FinderAction: String, CaseIterable, Identifiable {
     case open
+    case openAs
     case extractFiles
     case extractHere
     case extractToFolder
     case test
     case addToArchive
+    case emailArchive
     case addTo7z
-    case addToZip
     case email7z
+    case addToZip
     case emailZip
     case checksumCRC32
     case checksumCRC64
+    case checksumXXH64
+    case checksumMD5
     case checksumSHA1
     case checksumSHA256
+    case checksumSHA384
+    case checksumSHA512
+    case checksumSHA3_256
+    case checksumBLAKE2sp
     case checksumAll
+    case checksumFile
+    case testChecksum
 
     var id: String { rawValue }
 
     /// Shown only when at least one selected item looks like an archive.
     var needsArchive: Bool {
-        [.open, .extractFiles, .extractHere, .extractToFolder, .test].contains(self)
+        [.open, .openAs, .extractFiles, .extractHere, .extractToFolder, .test].contains(self)
     }
 
-    var isChecksum: Bool { rawValue.hasPrefix("checksum") }
+    /// Items of the "CRC SHA" submenu.
+    var isChecksum: Bool { rawValue.hasPrefix("checksum") || self == .testChecksum }
 
     /// Menu title; `name` is the archive/file base name used in "Extract to" / "Add to".
     func title(name: String?, multiple: Bool) -> String {
         switch self {
         case .open: return String(localized: "Open archive")
+        case .openAs: return String(localized: "Open archive as")
         case .extractFiles: return String(localized: "Extract files…")
         case .extractHere: return String(localized: "Extract Here")
         case .extractToFolder:
@@ -39,29 +52,31 @@ enum FinderAction: String, CaseIterable, Identifiable {
                             : String(localized: "Extract to \"\(name ?? "…")/\"")
         case .test: return String(localized: "Test archive")
         case .addToArchive: return String(localized: "Add to archive…")
-        case .addTo7z: return String(localized: "Add to \"\(name ?? "Archive").7z\"")
-        case .addToZip: return String(localized: "Add to \"\(name ?? "Archive").zip\"")
-        case .email7z: return String(localized: "Compress to \"\(name ?? "Archive").7z\" and email")
-        case .emailZip: return String(localized: "Compress to \"\(name ?? "Archive").zip\" and email")
-        case .checksumCRC32: return "CRC-32"
-        case .checksumCRC64: return "CRC-64"
-        case .checksumSHA1: return "SHA-1"
-        case .checksumSHA256: return "SHA-256"
+        case .emailArchive: return String(localized: "Compress and email…")
+        case .addTo7z: return String(localized: "Add to \"\(name ?? "Archive.7z")\"")
+        case .addToZip: return String(localized: "Add to \"\(name ?? "Archive.zip")\"")
+        case .email7z: return String(localized: "Compress to \"\(name ?? "Archive.7z")\" and email")
+        case .emailZip: return String(localized: "Compress to \"\(name ?? "Archive.zip")\" and email")
+        case .checksumFile: return "SHA-256 -> \(name ?? "*").sha256"
+        case .testChecksum: return String(localized: "Test archive : Checksum")
         case .checksumAll: return "*"
+        default: return HashMethods.displayName(hashMethod ?? "")
         }
     }
 
     /// Label used in Settings.
     var settingsTitle: String {
         switch self {
+        case .openAs: return String(localized: "Open archive ›")
         case .extractToFolder: return String(localized: "Extract to \"name/\"")
         case .addTo7z: return String(localized: "Add to \"name.7z\"")
         case .addToZip: return String(localized: "Add to \"name.zip\"")
         case .email7z: return String(localized: "Compress to \"name.7z\" and email")
         case .emailZip: return String(localized: "Compress to \"name.zip\" and email")
-        case .checksumCRC32, .checksumCRC64, .checksumSHA1, .checksumSHA256: return "CRC SHA › \(title(name: nil, multiple: false))"
         case .checksumAll: return String(localized: "CRC SHA › * (all)")
-        default: return title(name: nil, multiple: false)
+        case .checksumFile: return "CRC SHA › SHA-256 -> name.sha256"
+        default:
+            return isChecksum ? "CRC SHA › \(title(name: nil, multiple: false))" : title(name: nil, multiple: false)
         }
     }
 
@@ -70,11 +85,53 @@ enum FinderAction: String, CaseIterable, Identifiable {
         switch self {
         case .checksumCRC32: return "CRC32"
         case .checksumCRC64: return "CRC64"
+        case .checksumXXH64: return "XXH64"
+        case .checksumMD5: return "MD5"
         case .checksumSHA1: return "SHA1"
         case .checksumSHA256: return "SHA256"
+        case .checksumSHA384: return "SHA384"
+        case .checksumSHA512: return "SHA512"
+        case .checksumSHA3_256: return "SHA3-256"
+        case .checksumBLAKE2sp: return "BLAKE2sp"
         case .checksumAll: return "*"
         default: return nil
         }
+    }
+}
+
+/// Hash methods of 7-Zip's "CRC SHA" menu.
+enum HashMethods {
+    /// 7zz -scrc names, in Windows 7-Zip's menu order; "*" = all.
+    static let all = ["CRC32", "CRC64", "XXH64", "MD5", "SHA1", "SHA256", "SHA384", "SHA512", "SHA3-256", "BLAKE2sp", "*"]
+
+    static func displayName(_ method: String) -> String {
+        switch method {
+        case "CRC32": return "CRC-32"
+        case "CRC64": return "CRC-64"
+        case "SHA1": return "SHA-1"
+        case "SHA256": return "SHA-256"
+        case "SHA384": return "SHA-384"
+        case "SHA512": return "SHA-512"
+        default: return method
+        }
+    }
+
+    /// Extensions of checksum files 7-Zip can test ("Test archive : Checksum").
+    static let checksumFileExtensions: Set<String> = [
+        "sha256", "sha512", "sha384", "sha224", "sha1", "sha2", "sha3", "sha", "md5", "blake2sp", "blake2s",
+        "blake2b", "xxh64", "crc32", "crc64", "cksum", "sha3-256", "sha3-384", "sha3-512", "sha3-224",
+    ]
+}
+
+/// Formats offered in "Open archive ›" (as in Windows 7-Zip): `*` = any handler,
+/// `#` = parser (finds embedded archives), `#:e` = parser with all signatures.
+enum OpenAsTypes {
+    static var all: [String] {
+        #if LITE
+        return ["*", "#", "#:e", "7z", "zip", "cab", "iso", "tar", "udf", "wim", "dmg", "hfs", "apfs", "xar", "squashfs"]
+        #else
+        return ["*", "#", "#:e", "7z", "zip", "cab", "rar", "iso", "tar", "udf", "wim", "dmg", "hfs", "apfs", "xar", "squashfs"]
+        #endif
     }
 }
 
@@ -83,11 +140,15 @@ enum FinderAction: String, CaseIterable, Identifiable {
 enum FinderMenuSettings {
     static let appDomain = "com.marekkijo.SevenZipManager"
     static let cascadedKey = "FinderMenuCascaded"
+    static let iconsKey = "FinderMenuIcons"
     static let hiddenKey = "FinderMenuHiddenItems"
     static let tokenKey = "FinderMenuToken"
     static let urlScheme = "sevenzipmanager"
 
-    static let defaultHidden: Set<FinderAction> = [.checksumCRC64, .checksumAll]
+    static let defaultHidden: Set<FinderAction> = [
+        .checksumCRC64, .checksumXXH64, .checksumMD5, .checksumSHA384, .checksumSHA512, .checksumSHA3_256,
+        .checksumBLAKE2sp, .checksumAll,
+    ]
 
     static var archiveExtensions: Set<String> { ArchiveFormats.extensions }
 
@@ -95,33 +156,84 @@ enum FinderMenuSettings {
         archiveExtensions.contains(url.pathExtension.lowercased())
     }
 
+    static func isChecksumFile(_ url: URL) -> Bool {
+        HashMethods.checksumFileExtensions.contains(url.pathExtension.lowercased())
+    }
+
     static func cascaded(_ d: UserDefaults) -> Bool {
         d.object(forKey: cascadedKey) as? Bool ?? true
     }
 
-    static func hidden(_ d: UserDefaults) -> Set<FinderAction> {
-        guard let raw = d.stringArray(forKey: hiddenKey) else { return defaultHidden }
-        return Set(raw.compactMap(FinderAction.init(rawValue:)))
+    static func icons(_ d: UserDefaults) -> Bool {
+        d.object(forKey: iconsKey) as? Bool ?? true
     }
 
-    /// sevenzipmanager://run?action=…&token=…&path=…&path=…
-    static func makeURL(action: FinderAction, paths: [URL], token: String) -> URL? {
+    static func hidden(_ d: UserDefaults) -> Set<FinderAction> {
+        guard let raw = d.stringArray(forKey: hiddenKey) else { return defaultHidden }
+        var set = Set(raw.compactMap(FinderAction.init(rawValue:)))
+        // Items added in later versions start with their default visibility.
+        let known = Set(d.stringArray(forKey: hiddenKey + "Known") ?? FinderAction.legacyItems)
+        set.formUnion(defaultHidden.filter { !known.contains($0.rawValue) })
+        return set
+    }
+
+    static func setHidden(_ hidden: Set<FinderAction>, _ d: UserDefaults) {
+        d.set(hidden.map(\.rawValue), forKey: hiddenKey)
+        d.set(FinderAction.allCases.map(\.rawValue), forKey: hiddenKey + "Known")
+    }
+
+    /// Base name for "Add to …": the item's name, or the parent folder's for several items.
+    static func addBaseName(_ files: [URL]) -> String {
+        var base: String
+        if files.count == 1 {
+            var isDir: ObjCBool = false
+            FileManager.default.fileExists(atPath: files[0].path, isDirectory: &isDir)
+            base = isDir.boolValue ? files[0].lastPathComponent : files[0].deletingPathExtension().lastPathComponent
+        } else {
+            base = files[0].deletingLastPathComponent().lastPathComponent
+        }
+        return base.isEmpty || base == "/" ? "Archive" : base
+    }
+
+    /// "name.7z", or "name_2.7z", "name_3.7z", … if it exists (as in Windows 7-Zip).
+    static func uniqueArchiveName(base: String, ext: String, in folder: URL) -> String {
+        let fm = FileManager.default
+        var name = base + "." + ext
+        var n = 2
+        while fm.fileExists(atPath: folder.appendingPathComponent(name).path) {
+            name = "\(base)_\(n).\(ext)"
+            n += 1
+        }
+        return name
+    }
+
+    /// sevenzipmanager://run?action=…&token=…[&type=…]&path=…&path=…
+    static func makeURL(action: FinderAction, paths: [URL], token: String, type: String? = nil) -> URL? {
         var c = URLComponents()
         c.scheme = urlScheme
         c.host = "run"
         c.queryItems = [URLQueryItem(name: "action", value: action.rawValue), URLQueryItem(name: "token", value: token)]
+            + (type.map { [URLQueryItem(name: "type", value: $0)] } ?? [])
             + paths.map { URLQueryItem(name: "path", value: $0.path) }
         return c.url
     }
 
-    static func parse(_ url: URL) -> (action: FinderAction, token: String, paths: [URL])? {
+    static func parse(_ url: URL) -> (action: FinderAction, token: String, paths: [URL], type: String?)? {
         guard url.scheme == urlScheme, let c = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let items = c.queryItems,
               let action = items.first(where: { $0.name == "action" })?.value.flatMap(FinderAction.init(rawValue:)) else {
             return nil
         }
         let token = items.first(where: { $0.name == "token" })?.value ?? ""
+        let type = items.first(where: { $0.name == "type" })?.value
         let paths = items.filter { $0.name == "path" }.compactMap(\.value).map { URL(fileURLWithPath: $0) }
-        return (action, token, paths)
+        return (action, token, paths, type)
     }
+}
+
+extension FinderAction {
+    /// Items that existed before hidden-item tracking (their visibility is the user's choice).
+    static let legacyItems = ["open", "extractFiles", "extractHere", "extractToFolder", "test", "addToArchive",
+                              "addTo7z", "addToZip", "email7z", "emailZip", "checksumCRC32", "checksumCRC64",
+                              "checksumSHA1", "checksumSHA256", "checksumAll"]
 }

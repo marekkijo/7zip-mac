@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 import SevenZipKit
 
 enum SortKey: String {
-    case name, size, packedSize, modified, crc, encrypted, method
+    case name, size, packedSize, modified, crc, encrypted, method, attributes, block, folders, files, type, unsorted
 }
 
 /// A file extracted to a temp folder and opened in another app; changes are
@@ -101,6 +101,10 @@ final class ArchiveViewModel: ObservableObject {
     @Published var extractRequest: ExtractRequest?
     @Published var showInfo = false
     @Published var filterText = "" { didSet { resort() } }
+    /// View › Flat View: all files below the current folder in one list.
+    @Published var flatView = false { didSet { resort() } }
+    /// View › Folders History (this window), most recent first.
+    @Published private(set) var history: [HistoryEntry] = []
 
     private(set) var password: String?
     private(set) var headersEncrypted = false
@@ -156,7 +160,7 @@ final class ArchiveViewModel: ObservableObject {
 
     /// After a change to the shown archive: if it is nested, write it into its
     /// parent and so on up to the document's archive, right away.
-    private func markModified() async {
+    func markModified() async {
         guard isNested else { return }
         modifiedNested.insert(archiveURL.standardizedFileURL.path)
         await writeChain(from: parents.count)
@@ -225,6 +229,8 @@ final class ArchiveViewModel: ObservableObject {
 
     var canModify: Bool {
         guard let listing, listing.isUpdatable, !isMultiVolume else { return false }
+        // Opened as a forced type (Open archive › *, #, …): view only.
+        if SevenZipEngine.openType(for: archiveURL) != nil { return false }
         return archiveIsWritable
     }
 
@@ -341,6 +347,7 @@ final class ArchiveViewModel: ObservableObject {
     func setFolder(_ folder: ArchiveNode, keepSelection: Bool = false) {
         let changed = folder.path != currentFolder?.path
         currentFolder = folder
+        if changed { recordHistory() }
         if changed || !keepSelection { selection = [] }
         resort()
         if !keepSelection, let w = window { w.title = title(for: folder) }
@@ -380,10 +387,11 @@ final class ArchiveViewModel: ObservableObject {
 
     private func resort() {
         guard let folder = currentFolder else { items = []; return }
-        var list = folder.children
+        var list = flatView ? folder.descendants().filter { !$0.isDirectory } : folder.children
         let f = filterText.trimmingCharacters(in: .whitespaces)
         if !f.isEmpty { list = list.filter { $0.name.localizedCaseInsensitiveContains(f) } }
         let asc = sortAscending
+        if sortKey == .unsorted { items = list; return }
         list.sort { a, b in
             if a.isDirectory != b.isDirectory { return a.isDirectory }
             let r: ComparisonResult
@@ -395,6 +403,12 @@ final class ArchiveViewModel: ObservableObject {
             case .crc: r = (a.crc ?? "").compare(b.crc ?? "")
             case .encrypted: r = Self.cmp(a.encrypted ? 1 : 0, b.encrypted ? 1 : 0)
             case .method: r = (a.method ?? "").compare(b.method ?? "")
+            case .attributes: r = (a.entry?.attributes ?? "").compare(b.entry?.attributes ?? "")
+            case .block: r = Self.cmp(Int(a.entry?.block ?? "") ?? -1, Int(b.entry?.block ?? "") ?? -1)
+            case .folders: r = Self.cmp(a.folderCount, b.folderCount)
+            case .files: r = Self.cmp(a.fileCount, b.fileCount)
+            case .type: r = (a.name as NSString).pathExtension.localizedCaseInsensitiveCompare((b.name as NSString).pathExtension)
+            case .unsorted: return false
             }
             if r == .orderedSame { return a.name.localizedStandardCompare(b.name) == .orderedAscending }
             return asc ? r == .orderedAscending : r == .orderedDescending
@@ -404,6 +418,60 @@ final class ArchiveViewModel: ObservableObject {
 
     private static func cmp<T: Comparable>(_ a: T, _ b: T) -> ComparisonResult {
         a < b ? .orderedAscending : (a > b ? .orderedDescending : .orderedSame)
+    }
+
+    /// Name shown in the list: in Flat View, the path below the current folder.
+    func displayName(_ node: ArchiveNode) -> String {
+        guard flatView, let base = currentFolder?.path else { return node.name }
+        return base.isEmpty ? node.path : String(node.path.dropFirst(base.count + 1))
+    }
+
+    // MARK: Folders history
+
+    struct HistoryEntry: Hashable {
+        /// Archive names from the document's archive down to the shown one.
+        let chain: [String]
+        let path: String
+        var title: String { (chain + (path.isEmpty ? [] : [path])).joined(separator: " › ") }
+    }
+
+    /// Item paths of the nested archives entered, outermost first.
+    var nestedChain: [String] { parents.map(\.nestedItemPath) }
+
+    private var historyChain: [String] { [rootArchiveURL.lastPathComponent] + nestedChain }
+
+    private func recordHistory() {
+        guard let f = currentFolder else { return }
+        let e = HistoryEntry(chain: historyChain, path: f.path)
+        history.removeAll { $0 == e }
+        history.insert(e, at: 0)
+        if history.count > 30 { history.removeLast(history.count - 30) }
+    }
+
+    /// History entries reachable from here (same archive, or an outer level).
+    func canOpen(_ e: HistoryEntry) -> Bool {
+        let chain = historyChain
+        return e.chain.count <= chain.count && Array(chain.prefix(e.chain.count)) == e.chain
+    }
+
+    func open(history e: HistoryEntry) {
+        guard canOpen(e) else { return }
+        Task {
+            guard await leaveNested(toDepth: e.chain.count - 1) else { return }
+            navigate(toPath: e.path)
+        }
+    }
+
+    /// Enters the nested archives `paths` (from the document's archive) and shows `folder`.
+    func open(nestedPaths paths: [String], folder: String) async {
+        guard await leaveNested(toDepth: 0) else { return }
+        for _ in 0..<600 where listing == nil && loadError == nil { try? await Task.sleep(nanoseconds: 50_000_000) }
+        for p in paths {
+            guard let node = listing?.node(at: p) else { return }
+            await enterNested(node)
+            guard listing != nil else { return }
+        }
+        navigate(toPath: folder)
     }
 
     // MARK: Opening items
@@ -423,20 +491,22 @@ final class ArchiveViewModel: ObservableObject {
 
     func openSelection() {
         let sel = selectedNodes
-        if sel.count == 1 { open(sel[0]) } else { sel.filter { !$0.isDirectory }.forEach(openOutside) }
+        if sel.count == 1 { open(sel[0]) } else { sel.filter { !$0.isDirectory }.forEach { openOutside($0) } }
     }
 
-    /// Extracts to a temp folder and opens the copy as a nested archive window.
-    func openInside(_ node: ArchiveNode) {
-        guard !node.isDirectory else { setFolder(node); return }
-        Task { await enterNested(node) }
+    /// Extracts to a temp folder and opens the copy in this window as an archive;
+    /// `type` forces the format ("*" = any handler, "#" = parser), like Open Inside * / #.
+    func openInside(_ node: ArchiveNode, type: String? = nil) {
+        guard !node.isDirectory || type != nil else { setFolder(node); return }
+        Task { await enterNested(node, type: type) }
     }
 
     // MARK: Nested archives (same window, like Windows 7-Zip)
 
     /// Extracts `node` to a temp folder and shows it as an archive in this window.
-    func enterNested(_ node: ArchiveNode) async {
+    func enterNested(_ node: ArchiveNode, type: String? = nil) async {
         guard let (root, urls) = await extractToTemp([node]), let url = urls.first else { return }
+        SevenZipEngine.setOpenType(type, for: url)
         let saved = ArchiveLevel(archiveURL: archiveURL, listing: listing, password: password,
                                  headersEncrypted: headersEncrypted, archiveIsWritable: archiveIsWritable,
                                  lastDiskModification: lastDiskModification, folderPath: currentPath,
@@ -599,8 +669,9 @@ final class ArchiveViewModel: ObservableObject {
         }
     }
 
-    /// Extracts to a temp folder and opens with the default app; watches for edits.
-    func openOutside(_ node: ArchiveNode) {
+    /// Extracts to a temp folder and opens with the default app (or `program`,
+    /// an .app or a command line tool); watches for edits.
+    func openOutside(_ node: ArchiveNode, program: String = "", fallbackApp: URL? = nil) {
         guard !node.isDirectory else { return }
         Task {
             guard let (root, urls) = await extractToTemp([node]), let url = urls.first else { return }
@@ -610,9 +681,12 @@ final class ArchiveViewModel: ObservableObject {
                                            fileURL: url, modified: mod))
                 startWatchTimer()
             }
-            NSWorkspace.shared.open(url)
+            ExternalProgram.open([url], program: program, fallbackApp: fallbackApp, window: window)
         }
     }
+
+    /// Temp folders of this window still in use (Tools › Delete Temporary Files keeps them).
+    var tempDirectoriesInUse: [URL] { tempDirectories + watched.map(\.root) }
 
     /// Extracts nodes (full paths) to a fresh temp dir. Returns the root and file URLs.
     func extractToTemp(_ nodes: [ArchiveNode], title: String? = nil) async -> (URL, [URL])? {
@@ -623,7 +697,9 @@ final class ArchiveViewModel: ObservableObject {
                 try await self.engine.extract(archive: self.archiveURL, items: self.itemArgs(nodes), to: root,
                                               pathMode: .fullPaths, overwrite: .overwrite, password: pw, job: c.job)
             }
-            return (root, nodes.map { root.appendingPathComponent($0.path) })
+            let urls = nodes.map { root.appendingPathComponent($0.path) }
+            Quarantine.propagate(from: rootArchiveURL, to: urls)
+            return (root, urls)
         } catch {
             Prompts.showError(error, title: String(localized: "Cannot extract"), window: window)
             return nil
@@ -782,6 +858,8 @@ final class ArchiveViewModel: ObservableObject {
                                                              password: pw, job: c.job)
                     }
                 }
+                Quarantine.propagate(from: rootArchiveURL, result: result, destination: target,
+                                     stripPrefix: all || settings.pathMode != .fullPaths ? "" : request.baseFolder)
                 if result.hasWarnings {
                     Prompts.showError(SevenZipError.failed(code: 1, message: String(localized: "Completed with warnings:\n") +
                         Self.summary(result)), title: String(localized: "Warnings"), window: window)
@@ -939,10 +1017,11 @@ final class ArchiveViewModel: ObservableObject {
     /// Used by drag-out file promises: extracts `node` into `folder`.
     func extractForDrag(_ node: ArchiveNode, into folder: URL) async throws {
         let base = node.parent?.path ?? ""
-        try await withPassword(title: String(localized: "Copying \(node.name)…")) { pw, c in
+        let r = try await withPassword(title: String(localized: "Copying \(node.name)…")) { pw, c in
             try await self.engine.extractRelative(archive: self.archiveURL, items: self.itemArgs([node]), baseFolder: base, to: folder,
                                                   overwrite: .renameExtracted, password: pw, job: c.job)
         }
+        Quarantine.propagate(from: rootArchiveURL, result: r, destination: folder, stripPrefix: base)
     }
 
     // MARK: Checksums

@@ -35,10 +35,9 @@ LANG_CODES = {
 # App key -> (7-Zip string id, replacement for "{0}", suffix appended to the translation)
 TEMPLATES = {
     'Extract to "%@/"': (2327, '"%@/"', ""),
-    'Add to "%@.7z"': (2328, '"%@.7z"', ""),
-    'Add to "%@.zip"': (2328, '"%@.zip"', ""),
-    'Compress to "%@.7z" and email': (2330, '"%@.7z"', ""),
-    'Compress to "%@.zip" and email': (2330, '"%@.zip"', ""),
+    'Add to "%@"': (2328, '"%@"', ""),
+    'Compress to "%@" and email': (2330, '"%@"', ""),
+    "Bookmark %lld": (None, None, ""),
     "Are you sure you want to delete these %lld items?": (6105, "%lld", ""),
     "Are you sure you want to delete “%@”?": (6103, "%@", ""),
     "Cannot open %@ as an archive": (3005, "%@", ""),

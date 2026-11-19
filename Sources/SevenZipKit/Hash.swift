@@ -13,6 +13,32 @@ public struct HashReport: Sendable {
     public var lines: [HashLine]
     /// Summary lines such as "SHA256 for data: …".
     public var summary: [String]
+
+    /// Summary as (label, value), e.g. ("SHA256 checksum for data", "…-00000001"),
+    /// in 7-Zip's order, like the "Checksum information" window.
+    public var summaryRows: [(label: String, value: String)] {
+        summary.compactMap { line in
+            guard let r = line.range(of: " for data") else { return nil }
+            let alg = line[..<r.lowerBound].trimmingCharacters(in: .whitespaces)
+            let rest = line[r.lowerBound...]
+            guard let colon = rest.firstIndex(of: ":") else { return nil }
+            let what = rest[..<colon].trimmingCharacters(in: .whitespaces)  // "for data" / "for data and names"
+            let value = rest[rest.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+            return ("\(alg) checksum \(what)", value)
+        }
+    }
+
+    /// Number of files (7-Zip's "Files:" line, else the table).
+    public var fileCount: Int {
+        summary.first { $0.hasPrefix("Files:") }.flatMap { Int($0.dropFirst(6).trimmingCharacters(in: .whitespaces)) }
+            ?? lines.count
+    }
+
+    /// Total size of the data (7-Zip's "Size:" line, else the sum of the table).
+    public var totalSize: UInt64 {
+        summary.first { $0.hasPrefix("Size:") }.flatMap { UInt64($0.dropFirst(5).trimmingCharacters(in: .whitespaces)) }
+            ?? lines.reduce(0) { $0 &+ ($1.size ?? 0) }
+    }
 }
 
 extension SevenZipEngine {
@@ -29,6 +55,27 @@ extension SevenZipEngine {
         }
         let result = try await run(args, cwd: cwd, job: job)
         return Self.parseHashOutput(result.output, method: method)
+    }
+
+    /// Writes a checksum file (e.g. "name.sha256", one "<hash> *<name>" line per
+    /// file) with 7-Zip's hash handler; the method follows the file extension.
+    @discardableResult
+    public func writeChecksumFile(files: [URL], to checksumFile: URL, job: JobController? = nil) async throws -> CommandResult {
+        let parents = Set(files.map { $0.deletingLastPathComponent().standardizedFileURL.path })
+        var args = ["a", "-thash"] + Self.commonSwitches + ["-spd", "--", checksumFile.path]
+        var cwd: URL?
+        if parents.count == 1, let p = parents.first {
+            cwd = URL(fileURLWithPath: p, isDirectory: true)
+            args += files.map(\.lastPathComponent)
+        } else {
+            args += files.map(\.path)
+        }
+        return try await run(args, cwd: cwd, job: job)
+    }
+
+    /// Runs 7-Zip's benchmark (`7zz b`) and returns its report.
+    public func benchmark(job: JobController? = nil) async throws -> CommandResult {
+        try await run(["b", "-sccUTF-8", "-bse2"], job: job)
     }
 
     static func parseHashOutput(_ text: String, method: String) -> HashReport {

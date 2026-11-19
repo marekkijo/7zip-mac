@@ -18,6 +18,12 @@ public struct ArchiveEntry: Hashable, Sendable {
     public var properties: [KeyValue]
 
     public var name: String { (path as NSString).lastPathComponent }
+
+    /// Solid block number ("Block" in 7-Zip's list).
+    public var block: String? { properties.first { $0.key == "Block" }.flatMap { $0.value.isEmpty ? nil : $0.value } }
+
+    /// Raw "Modified" value with 7-Zip's full precision ("2026-12-03 11:29:08.1268630").
+    public var modifiedText: String? { properties.first { $0.key == "Modified" }?.value }
 }
 
 public struct KeyValue: Hashable, Sendable {

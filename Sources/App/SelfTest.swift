@@ -61,6 +61,41 @@ enum SelfTest {
                 out("re-entered: items=\(model.items.map(\.name))")
                 await model.leaveNested()
             }
+            // Windows parity
+            for title in ["Edit", "View", "Favorites", "Tools"] {
+                let m = NSApp.mainMenu?.items.first { $0.title == title }?.submenu
+                m?.delegate?.menuNeedsUpdate?(m!)
+                out("\(title) menu=\(m?.items.map { $0.isSeparatorItem ? "-" : $0.title } ?? [])")
+            }
+            model.flatView = true
+            out("flat view: \(model.items.map(model.displayName))")
+            model.flatView = false
+            out("history: \(model.history.map(\.title))")
+            model.select(where: { $0.name.hasSuffix(".zip") }, add: true)
+            out("select *.zip: \(model.selection.sorted())")
+            model.invertSelection()
+            out("inverted: \(model.selection.sorted())")
+            let q = Data("0083;6750a000;Safari;".utf8)
+            _ = q.withUnsafeBytes { setxattr(url.path, Quarantine.attribute, $0.baseAddress, q.count, 0, 0) }
+            if let file = model.listing?.node(at: "docs/a.txt") {
+                if let (_, urls) = await model.extractToTemp([file]), let u = urls.first {
+                    out("quarantine on temp copy=\(getxattr(u.path, Quarantine.attribute, nil, 0, 0, 0) > 0)")
+                }
+            }
+            if let engine = try? SevenZipEngine.located() {
+                let f = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-hash.txt")
+                try? "hello".write(to: f, atomically: true, encoding: .utf8)
+                if let r = try? await engine.hash(files: [f, f], method: "*") {
+                    out("checksum rows=\(r.summaryRows.map(\.label).prefix(4)) files=\(r.fileCount) size=\(ByteText.describe(r.totalSize))")
+                }
+                let sum = f.deletingLastPathComponent().appendingPathComponent("selftest-hash.txt.sha256")
+                try? FileManager.default.removeItem(at: sum)
+                _ = try? await engine.writeChecksumFile(files: [f], to: sum)
+                let t = try? await engine.test(archive: sum)
+                out("sha256 file=\((try? String(contentsOf: sum, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "-") test ok=\(t?.output.contains("Everything is Ok") == true)")
+                out("split size 10M=\(SplitFiles.parseSize("10M") ?? 0)")
+            }
+            out("quick name: \(QuickActions.quickArchiveURL(for: [url], format: .sevenZip).lastPathComponent)")
             out("OK")
             NSApp.terminate(nil)
         }

@@ -43,6 +43,47 @@ public final class SevenZipEngine: @unchecked Sendable {
         return r.output.split(whereSeparator: \.isNewline).first { $0.hasPrefix("7-Zip") }.map(String.init)
     }
 
+    // MARK: Global options (Settings)
+
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var _openTypes: [String: String] = [:]
+    nonisolated(unsafe) private static var _workingFolder: (@Sendable (URL) -> URL?)?
+    nonisolated(unsafe) private static var _extractMemoryGB = 0
+
+    /// Opens `archive` as the given type (`-t7z`, `-t*`, `-t#`, …) for listing,
+    /// extracting and testing ("Open archive ›" / "Open Inside *" / "Open Inside #").
+    public static func setOpenType(_ type: String?, for archive: URL) {
+        lock.withLock { _openTypes[archive.standardizedFileURL.path] = type }
+    }
+
+    public static func openType(for archive: URL) -> String? {
+        lock.withLock { _openTypes[archive.standardizedFileURL.path] }
+    }
+
+    /// Working folder for updating archives (7-Zip's -w), per archive; nil = 7-Zip's default.
+    public static var workingFolder: (@Sendable (URL) -> URL?)? {
+        get { lock.withLock { _workingFolder } }
+        set { lock.withLock { _workingFolder = newValue } }
+    }
+
+    /// Memory limit for extraction in GB (-smemx); 0 = 7-Zip's default.
+    public static var extractMemoryGB: Int {
+        get { lock.withLock { _extractMemoryGB } }
+        set { lock.withLock { _extractMemoryGB = newValue } }
+    }
+
+    func typeSwitch(_ archive: URL) -> [String] {
+        Self.openType(for: archive).map { ["-t\($0)"] } ?? []
+    }
+
+    func readSwitches(_ archive: URL) -> [String] {
+        typeSwitch(archive) + (Self.extractMemoryGB > 0 ? ["-smemx\(Self.extractMemoryGB)g"] : [])
+    }
+
+    func workSwitch(_ archive: URL) -> [String] {
+        Self.workingFolder?(archive).map { ["-w\($0.path)"] } ?? []
+    }
+
     // MARK: Low level
 
     @discardableResult
@@ -61,7 +102,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     /// Lists the archive. If `password` is nil and the archive needs one,
     /// the job's interaction is asked; without interaction `.passwordRequired` is thrown.
     public func list(archive: URL, password: String? = nil, job: JobController? = nil) async throws -> ArchiveListing {
-        var args = ["l", "-slt", "-sccUTF-8", "-bse2"]
+        var args = ["l", "-slt", "-sccUTF-8", "-bse2"] + typeSwitch(archive)
         args += passwordSwitch(password)
         args += ["--", archive.path]
         let result = try await run(args, job: job)
@@ -77,7 +118,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     // MARK: Test
 
     public func test(archive: URL, items: [String] = [], password: String? = nil, job: JobController? = nil) async throws -> CommandResult {
-        var args = ["t"] + Self.commonSwitches + ["-spd"]
+        var args = ["t"] + Self.commonSwitches + ["-spd"] + readSwitches(archive)
         args += passwordSwitch(password)
         args += ["--", archive.path] + items
         return try await run(args, job: job)
@@ -92,7 +133,9 @@ public final class SevenZipEngine: @unchecked Sendable {
                         pathMode: PathMode = .fullPaths, overwrite: OverwriteMode = .ask,
                         password: String? = nil, job: JobController? = nil) async throws -> CommandResult {
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
-        var args = [pathMode == .fullPaths ? "x" : "e"] + Self.commonSwitches + ["-spd", "-o\(destination.path)"]
+        // -bb1 lists the extracted files ("- path"), used to propagate quarantine.
+        var args = [pathMode == .fullPaths ? "x" : "e"] + Self.commonSwitches + ["-bb1", "-spd", "-o\(destination.path)"]
+            + readSwitches(archive)
         if let s = overwrite.switchArgument { args.append(s) }
         else if job?.interaction == nil { args.append("-aoa") }
         args += passwordSwitch(password)
@@ -139,7 +182,7 @@ public final class SevenZipEngine: @unchecked Sendable {
                     job: JobController? = nil) async throws -> CommandResult {
         guard !files.isEmpty else { return CommandResult(exitCode: 0, output: "", errorOutput: "") }
         let folder = intoFolder.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        var args = ["a"] + Self.commonSwitches + ["-spd"] + options.switches()
+        var args = ["a"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + options.switches()
 
         if folder.isEmpty || options.pathMode == .absolute {
             // Group by parent directory: 7-Zip stores a relative path for each
@@ -178,7 +221,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     @discardableResult
     public func update(archive: URL, root: URL, relativePaths: [String], context: UpdateContext = UpdateContext(),
                        job: JobController? = nil) async throws -> CommandResult {
-        var args = ["a"] + Self.commonSwitches + ["-spd"] + context.switches
+        var args = ["a"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches
         args += ["--", archive.path] + relativePaths
         return try await run(args, cwd: root, job: job)
     }
@@ -205,7 +248,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     public func delete(items: [String], from archive: URL, context: UpdateContext = UpdateContext(),
                        job: JobController? = nil) async throws -> CommandResult {
         guard !items.isEmpty else { return CommandResult(exitCode: 0, output: "", errorOutput: "") }
-        let args = ["d"] + Self.commonSwitches + ["-spd"] + context.switches + ["--", archive.path] + items
+        let args = ["d"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches + ["--", archive.path] + items
         return try await run(args, job: job)
     }
 
@@ -213,7 +256,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     @discardableResult
     public func rename(item: String, to newPath: String, in archive: URL, context: UpdateContext = UpdateContext(),
                        job: JobController? = nil) async throws -> CommandResult {
-        let args = ["rn"] + Self.commonSwitches + ["-spd"] + context.switches + ["--", archive.path, item, newPath]
+        let args = ["rn"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches + ["--", archive.path, item, newPath]
         return try await run(args, job: job)
     }
 

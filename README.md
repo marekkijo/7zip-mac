@@ -153,9 +153,21 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
   archive (Up at its root, a breadcrumb above it, closing the window, quitting) asks *Update
   “inner” in “outer”?* again.
 - Formats 7-Zip cannot update (iso, cab, …) are marked *Read-only*.
-- **CRC SHA** (File menu and right-click menu): CRC-32, CRC-64, SHA-1, SHA-256 or all, for the
-  selected items (or the current folder); results in a Name | Hash | Size table with ⌘C and
-  *Copy All*. Without an archive window, File › CRC SHA asks for files on disk.
+- **CRC SHA** (File menu and right-click menu): CRC-32, CRC-64, XXH64, MD5, SHA-1, SHA-256,
+  SHA-384, SHA-512, SHA3-256, BLAKE2sp or all, for the selected items (or the current folder).
+  Results appear in a *Checksum information* window, as on Windows: a Name | Value list with
+  Files, Size and "<ALG> checksum for data / for data and names". Right-click or ⌘C copies a
+  value, and *Copy All* copies everything. Double-click shows the full value word-wrapped.
+  Without an archive window, File › CRC SHA asks for files on disk.
+- **Windows 7-Zip menus:** File (= the list's context menu), Edit, View, Favorites, Tools,
+  with Mac shortcuts. The Windows keys also work in the list: Return, ⇧Return, F2–F7. Copy
+  To / Move To, View / Edit / Diff with your own programs, Open Inside * / #, Create File,
+  Split / Combine files, select by mask or type, Flat View, Time format, Folders History,
+  Bookmarks 0–9, Benchmark, Delete Temporary Files. Columns include Block, Folders and Files.
+  The full list, with what is mapped differently or skipped, is in
+  [docs/windows-parity-gaps.md](docs/windows-parity-gaps.md).
+- **Quarantine:** files extracted from a downloaded archive get its `com.apple.quarantine`
+  attribute (7-Zip's *Propagate Zone.Id*: No / Yes / Office files, in Settings › Extraction).
 - When the archive changes on disk, the window reloads.
 
 ### Add to Archive dialog (File › New Archive…, ⌘N)
@@ -203,11 +215,16 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
 A sandboxed Finder Sync extension (`Sources/FinderExtension`) adds a **7-Zip** submenu to
 Finder's right-click menu. You can switch it to a flat menu in Settings. Commands:
 
-- **Archives only:** Open archive, Extract files…, Extract Here, Extract to "name/" (each
-  archive to its own folder when several are selected), and Test archive.
-- **Any selection:** Add to archive…, Add to "name.7z", Add to "name.zip", Compress to
-  "name.7z" / "name.zip" and email (Mail compose via `NSSharingService`).
-- **CRC SHA submenu:** CRC-32, CRC-64, SHA-1, SHA-256, and * (all methods), via `7zz h`.
+These are in Windows 7-Zip's order:
+
+- **Archives only:** Open archive, Open archive › (`*`, `#`, 7z, zip, …), Extract files…,
+  Extract Here, Extract to "name/" (each archive to its own folder when several are selected),
+  and Test archive.
+- **Any selection:** Add to archive…, Compress and email…, Add to "name.7z", Compress to
+  "name.7z" and email, Add to "name.zip", Compress to "name.zip" and email. Mail compose uses
+  `NSSharingService`. When name.7z exists, the name becomes name_2.7z, as on Windows.
+- **CRC SHA submenu:** the hash methods above via `7zz h`, plus *SHA-256 -> name.sha256*
+  (writes a checksum file) and *Test archive : Checksum* (verifies a .sha256/.md5/… file).
 
 How it works:
 
@@ -238,23 +255,27 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 
 ### Other
 
-- File menu: New Archive…, Open…, Open Recent, CRC SHA.
-- Archive menu: all of the commands above.
+- Menus as in Windows 7-Zip (see above); the Archive menu has Add, Extract, Test.
 - Settings (⌘,), in tabs:
   - **General:** language (*System default* or any of the app's languages; the app offers to
     restart), Dock icon style, default archive format, custom `7zz` path and the detected version
   - **Extraction:** default extract location; *Extract to “name/”* into a new folder
     (“name 2”) when the folder exists, like Archive Utility (off by default: 7-Zip merges and
-    asks before replacing)
-  - **Finder Menu:** extension status, cascaded/flat menu, items
+    asks before replacing); Eliminate duplication of root folder; quarantine propagation
+    (Zone.Id); max RAM for extraction (`-smemx`)
+  - **Finder Menu:** extension status, cascaded/flat menu, icons in the menu, items
   - **Permissions:** Finder extension, default app per format, Files & Folders; each with its
     status, a button to the exact System Settings pane and instructions. Pane names follow the
     macOS system language (EN/PL), not the app's language. Shown once on first run, and from
     the app menu (*Permissions & Setup…*). Mail (*Compress and email*) uses the Share service
     and needs no Automation permission; Full Disk Access and notifications are not used
-  - **Advanced:** *Delete files after compression* moves the files to the Trash (default, no
-    prompt) or deletes them permanently, with *Warn before deleting* (default on; the warning
-    has *Don't ask again*); temp folder
+  - **Folders:** working folder for updates (System temp / Current / Specified, removable
+    drives only; `7zz -w`), temp folder
+  - **Editor:** View, Editor and Diff programs (an .app or a command line tool)
+  - **List:** Show ".." item, real file icons, grid lines, single-click to open
+  - **Advanced:** editing files in archives (auto-update); *Delete files after compression*
+    moves the files to the Trash (default, no prompt) or deletes them permanently, with *Warn
+    before deleting* (default on; the warning has *Don't ask again*)
 - Temp files go to `<temp>/7-Zip/` and are removed when the app quits.
 
 ### Languages
@@ -298,10 +319,11 @@ python3 Tools/l10n/build_catalog.py /path/to/7-Zip/Lang
   right-click only.
 - No self-extracting (SFX) archives. They are Windows executables, so the option is shown
   disabled.
-- The Windows File Manager's two-pane file system browser, Copy/Move between panes,
-  bookmarks and history aren't here. The app only browses archives; Finder covers the file
-  system.
-- No Benchmark, no Split / Combine files commands, no archive comments editor.
+- The Windows File Manager's two-pane file system browser (2 Panels) isn't here. The app only
+  browses archives; Finder covers the file system.
+- Archive comments are shown but cannot be edited (7zz has no switch for it).
+- Skipped options: Alternative selection mode, Show system menu, Use large memory pages, Link…,
+  Alternate streams. See [docs/windows-parity-gaps.md](docs/windows-parity-gaps.md).
 - *Create SFX*, *Compress shared files* and NTFS options are not applicable on macOS.
 - The memory estimate is approximate (LZMA/LZMA2/PPMd formulas), not 7-Zip's exact numbers.
 - The app isn't signed or notarised; that is planned for distribution as a Homebrew cask.
