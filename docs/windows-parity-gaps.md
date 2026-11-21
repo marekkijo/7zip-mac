@@ -61,6 +61,22 @@ Done as Marek decided:
 - Right-click → Copy, ⌘C, Copy All. Double-click a row: a small window with the full value, word-wrapped and selectable, with a Copy button.
 - OK and Cancel buttons.
 
+## Progress, test results and prompts
+
+| Item | Status |
+|---|---|
+| Progress window title `[Paused ]NN% [Background ]Compressing <path>` (also Extracting, Testing) | **done**; the path is truncated in the middle |
+| Elapsed / Remaining / Files, Total size / Speed / Processed / Compressed size / Compression ratio | **done** |
+| Operation verb (Adding, Extracting, Testing) and current file as folder/ + name | **done** |
+| Background / Foreground | **done**: minimizes the window, runs 7zz at background priority, shows % in the Dock |
+| Pause / Continue (fixed width), Cancel | **done** |
+| Test OK: "Testing" dialog with Archives, Packed Size, Folders, Files, Size, "There are no errors" | **done** |
+| Test errors: window stays at "100% Testing <path>", Errors: N, numbered list (1 = archive), Close | **done** (unit tests use flipped-byte 7z/zip, truncated and non-archive files) |
+| Drop into an open archive: confirmation with "Don't ask again" | **done**; Settings › List › "Ask before adding dropped files" turns it back on |
+| Adding an archive to itself | **done**: same file (symlinks and file identity) is detected first; alone: "Can't add an archive to itself."; with other items: skipped and reported. Also in the Add dialog and Finder "Add to". |
+| Delete in an archive: "Confirm File Delete" | **done** ("Are you sure you want to delete '<name>'?" / "these N items?", Delete is destructive) |
+| Drag out to Finder | existing: extracts at once, no dialog (progress only if it takes a while) |
+
 ## 7zFM toolbar, address bar and columns
 
 | Item | Status |

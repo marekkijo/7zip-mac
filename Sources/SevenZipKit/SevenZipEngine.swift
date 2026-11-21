@@ -87,8 +87,9 @@ public final class SevenZipEngine: @unchecked Sendable {
     // MARK: Low level
 
     @discardableResult
-    func run(_ args: [String], cwd: URL? = nil, job: JobController?) async throws -> CommandResult {
+    func run(_ args: [String], cwd: URL? = nil, job: JobController?, acceptsDataErrors: Bool = false) async throws -> CommandResult {
         let runner = ProcessRunner(executable: executableURL, arguments: args, currentDirectory: cwd, job: job)
+        runner.acceptsDataErrors = acceptsDataErrors
         return try await runner.run()
     }
 
@@ -122,6 +123,20 @@ public final class SevenZipEngine: @unchecked Sendable {
         args += passwordSwitch(password)
         args += ["--", archive.path] + items
         return try await run(args, job: job)
+    }
+
+    /// Tests an archive and reports its errors instead of throwing on them
+    /// (Windows 7-Zip lists them in the progress window).
+    public func testReport(archive: URL, items: [String] = [], password: String? = nil,
+                           job: JobController? = nil) async throws -> ArchiveTestResult {
+        var args = ["t"] + Self.commonSwitches + ["-spd"] + readSwitches(archive)
+        args += passwordSwitch(password)
+        args += ["--", archive.path] + items
+        let r = try await run(args, job: job, acceptsDataErrors: true)
+        if r.exitCode == 2, (r.errorOutput + r.output).lowercased().contains("can not open encrypted archive") {
+            throw SevenZipError.wrongPassword("")
+        }
+        return ArchiveTestResult.parse(r, archive: archive.path)
     }
 
     // MARK: Extract

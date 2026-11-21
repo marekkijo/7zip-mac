@@ -9,6 +9,11 @@ final class ProcessRunner: @unchecked Sendable {
     weak var job: JobController?
 
     var startSuspended = false
+    /// Run at background (Darwin BG) priority.
+    var background = false
+    /// Exit code 2 (data errors) is returned as a result instead of thrown
+    /// (wrong password, cancel and missing password still throw).
+    var acceptsDataErrors = false
 
     private let process = Process()
     private let stdinPipe = Pipe()
@@ -57,6 +62,16 @@ final class ProcessRunner: @unchecked Sendable {
         queue.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let self, self.process.isRunning, self.process.processIdentifier == pid else { return }
             kill(pid, SIGKILL)
+        }
+    }
+
+    /// Background (low CPU / I/O priority) or normal priority for the running 7zz.
+    func setBackground(_ on: Bool) {
+        queue.async {
+            self.background = on
+            if self.process.isRunning {
+                setpriority(PRIO_DARWIN_PROCESS, id_t(self.process.processIdentifier), on ? PRIO_DARWIN_BG : 0)
+            }
         }
     }
 
@@ -139,6 +154,7 @@ final class ProcessRunner: @unchecked Sendable {
             continuation.resume(throwing: SevenZipError.failed(code: -1, message: "Could not launch 7zz: \(error.localizedDescription)"))
             return
         }
+        if background { setpriority(PRIO_DARWIN_PROCESS, id_t(process.processIdentifier), PRIO_DARWIN_BG) }
         if startSuspended { kill(process.processIdentifier, SIGSTOP) }
         // Without a prompt handler, close stdin right away so prompts receive EOF.
         if job?.interaction == nil {
@@ -171,6 +187,7 @@ final class ProcessRunner: @unchecked Sendable {
             if lowerAll.contains("wrong password") {
                 return .failure(SevenZipError.wrongPassword(errorMessage))
             }
+            if acceptsDataErrors { return .success(result) }
             if lowerAll.contains("cannot open the file as archive") || lowerAll.contains("can not open the file as archive")
                 || lowerAll.contains("is not archive") {
                 return .failure(SevenZipError.cannotOpenArchive(errorMessage))

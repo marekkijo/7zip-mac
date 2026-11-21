@@ -65,7 +65,9 @@ enum QuickActions {
         for archive in archives {
             var password: String?
             do {
-                try await OperationController.run(title: String(localized: "Extracting \(archive.lastPathComponent)…"), parent: nil) { c in
+                try await OperationController.run(title: String(localized: "Extracting \(archive.lastPathComponent)…"), parent: nil,
+                                                  kind: .extracting, path: archive.path) { c in
+                    if let l = try? await engine.list(archive: archive) { c.setTotals(.ofListing(l)) }
                     let parent = archive.deletingLastPathComponent()
                     var dest = parent
                     var eliminateRoot = false
@@ -134,32 +136,41 @@ enum QuickActions {
 
     // MARK: Test
 
+    /// Tests archives (or checksum files) like Windows 7-Zip: one progress window;
+    /// no errors → the "Testing" dialog, errors → the list in the progress window.
     static func test(_ archives: [URL], engine: SevenZipEngine) async {
-        var report: [String] = []
-        var failed = false
-        for archive in archives {
-            var password: String?
-            do {
-                let r = try await OperationController.run(title: String(localized: "Testing \(archive.lastPathComponent)…"), parent: nil) { c in
-                    try await retryingPassword(c, &password) { pw in
-                        try await engine.test(archive: archive, password: pw, job: c.job)
+        let path = archives.count == 1 ? archives[0].path : archives[0].deletingLastPathComponent().path
+        do {
+            try await OperationController.run(title: String(localized: "Testing…"), parent: nil, kind: .testing, path: path) { c in
+                var results: [ArchiveTestResult] = []
+                var totals = ProgressTotals(bytes: 0, files: 0, packedBytes: 0)
+                for a in archives {
+                    if let l = try? await engine.list(archive: a) {
+                        let t = ProgressTotals.ofListing(l)
+                        totals.bytes! += t.bytes ?? 0
+                        totals.files! += t.files ?? 0
+                        totals.packedBytes! += t.packedBytes ?? 0
                     }
                 }
-                let stats = r.output.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
-                    .filter { l in ["Files:", "Size:", "Compressed:"].contains { l.hasPrefix($0) } }
-                report.append("✓ \(archive.lastPathComponent)" + (stats.isEmpty ? "" : "\n   " + stats.joined(separator: ", ")))
-            } catch SevenZipError.cancelled {
-                return
-            } catch {
-                failed = true
-                report.append("✗ \(archive.lastPathComponent)\n   \(error.localizedDescription)")
+                c.setTotals(totals)
+                for a in archives {
+                    var password: String?
+                    let r = try await retryingPassword(c, &password) { pw in
+                        try await engine.testReport(archive: a, password: pw, job: c.job)
+                    }
+                    results.append(r)
+                }
+                if results.allSatisfy(\.isOK) {
+                    TestResultWindow.show(results, parent: nil)
+                } else {
+                    let (lines, count) = TestResultWindow.errorLines(results)
+                    await c.showErrors(lines, count: count)
+                }
             }
+        } catch SevenZipError.cancelled {
+        } catch {
+            Prompts.showError(error, title: String(localized: "Test failed"), window: nil)
         }
-        let alert = NSAlert()
-        alert.alertStyle = failed ? .warning : .informational
-        alert.messageText = failed ? String(localized: "Errors were found") : String(localized: "There are no errors")
-        alert.informativeText = report.joined(separator: "\n")
-        alert.runModal()
     }
 
     // MARK: Add
@@ -182,6 +193,7 @@ enum QuickActions {
         options.updateMode = .addAndReplace
         options.pathMode = .relative
 
+        // "Add to name.7z" never targets an existing file (name_2.7z, …), so it can't be a source.
         let archive: URL
         if email {
             archive = AppSettings.makeTempDirectory().appendingPathComponent(quickArchiveURL(for: files, format: format).lastPathComponent)
@@ -189,8 +201,10 @@ enum QuickActions {
             archive = quickArchiveURL(for: files, format: format)
         }
         do {
-            let result = try await OperationController.run(title: String(localized: "Compressing \(archive.lastPathComponent)…"), parent: nil) { c in
-                try await engine.add(files: files, to: archive, options: options, job: c.job)
+            let result = try await OperationController.run(title: String(localized: "Compressing \(archive.lastPathComponent)…"), parent: nil,
+                                                           kind: .compressing, path: archive.path) { c in
+                c.setTotals(await Task.detached { ProgressTotals.ofFiles(files, output: archive) }.value)
+                return try await engine.add(files: files, to: archive, options: options, job: c.job)
             }
             if result.hasWarnings {
                 Prompts.showError(SevenZipError.failed(code: 1, message: ArchiveViewModel.summary(result)),

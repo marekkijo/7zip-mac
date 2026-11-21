@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import SevenZipKit
 
 /// 7-Zip's "Propagate Zone.Id stream" for macOS: files extracted from a
@@ -74,5 +74,41 @@ enum Quarantine {
             FileManager.default.fileExists(atPath: f.path, isDirectory: &isDir)
             if isDir.boolValue { propagateRecursively(from: archive, to: f) } else { apply(v, to: f) }
         }
+    }
+}
+
+/// Guards against adding an archive to itself (drop, Add dialog, Finder "Add to").
+enum SelfAdd {
+    /// Identity of a file: its file-system resource identifier (inode), after resolving symlinks.
+    static func identity(_ url: URL) -> NSObject? {
+        let resolved = url.resolvingSymlinksInPath()
+        return (try? resolved.resourceValues(forKeys: [.fileResourceIdentifierKey]))?.fileResourceIdentifier as? NSObject
+    }
+
+    static func isSame(_ a: URL, _ b: URL) -> Bool {
+        if a.resolvingSymlinksInPath().standardizedFileURL == b.resolvingSymlinksInPath().standardizedFileURL { return true }
+        guard let ia = identity(a), let ib = identity(b) else { return false }
+        return ia.isEqual(ib)
+    }
+
+    /// Splits `files` into those to add and those that are one of `archives`.
+    static func split(_ files: [URL], archives: [URL]) -> (add: [URL], skipped: [URL]) {
+        var add: [URL] = [], skipped: [URL] = []
+        for f in files {
+            if archives.contains(where: { isSame(f, $0) }) { skipped.append(f) } else { add.append(f) }
+        }
+        return (add, skipped)
+    }
+
+    @MainActor static func showCannotAdd(window: NSWindow?) {
+        Prompts.showError(SevenZipError.failed(code: 0, message: String(localized: "Can't add an archive to itself.")),
+                          title: String(localized: "Cannot add files"), window: window)
+    }
+
+    @MainActor static func showSkipped(_ skipped: [URL], window: NSWindow?) {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Can't add an archive to itself.")
+        alert.informativeText = String(localized: "This item was skipped:") + "\n" + skipped.map(\.lastPathComponent).joined(separator: "\n")
+        if let window { alert.beginSheetModal(for: window) } else { alert.runModal() }
     }
 }

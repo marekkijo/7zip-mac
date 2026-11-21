@@ -316,11 +316,13 @@ final class ArchiveViewModel: ObservableObject {
     /// Runs `body` with the known password, asking again on a wrong password.
     @discardableResult
     func withPassword<T>(title: String, showsWrongPasswordError: Bool = true,
+                         kind: OperationKind = .other, totals: ProgressTotals = ProgressTotals(),
                          _ body: @escaping (String?, OperationController) async throws -> T,
                          passwordEntered: ((String) -> Void)? = nil) async throws -> T {
         isBusy = true
         defer { isBusy = false }
-        return try await OperationController.run(title: title, parent: window) { c in
+        return try await OperationController.run(title: title, parent: window, kind: kind,
+                                                 path: rootArchiveURL.path, totals: totals) { c in
             var pw = self.password
             while true {
                 do {
@@ -844,7 +846,8 @@ final class ArchiveViewModel: ObservableObject {
             }
             let target = dest
             do {
-                let result = try await withPassword(title: String(localized: "Extracting \(archiveName)…")) { pw, c in
+                let result = try await withPassword(title: String(localized: "Extracting \(archiveName)…"), kind: .extracting,
+                                                    totals: .ofNodes(request.selection, listing: listing)) { pw, c in
                     if all {
                         return try await self.engine.extract(archive: self.archiveURL, to: target, pathMode: settings.pathMode,
                                                              overwrite: settings.overwrite, password: pw, job: c.job)
@@ -880,19 +883,27 @@ final class ArchiveViewModel: ObservableObject {
             .joined(separator: "\n")
     }
 
+    /// Tests the archive (or the selection). No errors: the "Testing" dialog;
+    /// errors: the progress window stays open with the numbered error list.
     func test() {
         let sel = selectedNodes
         Task {
             do {
-                let result = try await withPassword(title: String(localized: "Testing \(archiveName)…")) { pw, c in
-                    try await self.engine.test(archive: self.archiveURL, items: self.itemArgs(sel), password: pw, job: c.job)
+                try await withPassword(title: String(localized: "Testing \(archiveName)…"), kind: .testing,
+                                       totals: .ofNodes(sel, listing: listing)) { pw, c in
+                    let r = try await self.engine.testReport(archive: self.archiveURL, items: self.itemArgs(sel),
+                                                              password: pw, job: c.job)
+                    var shown = r
+                    shown.archivePath = self.rootArchiveURL.path
+                    if self.isNested { shown.archivePath = self.crumbs.filter(\.isArchive).map(\.title).joined(separator: "/") }
+                    if shown.isOK {
+                        TestResultWindow.show([shown], parent: self.window)
+                    } else {
+                        let (lines, count) = TestResultWindow.errorLines([shown])
+                        await c.showErrors(lines, count: count)
+                    }
                 }
-                let alert = NSAlert()
-                alert.messageText = result.hasWarnings ? String(localized: "Testing finished with warnings") : String(localized: "There are no errors")
-                let interesting = result.output.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
-                    .filter { l in ["Folders:", "Files:", "Size:", "Compressed:", "Everything is Ok", "WARNING", "Warnings"].contains { l.hasPrefix($0) } }
-                alert.informativeText = ([archiveName] + interesting).joined(separator: "\n")
-                if let w = window { alert.beginSheetModal(for: w, completionHandler: nil) } else { alert.runModal() }
+            } catch SevenZipError.cancelled {
             } catch {
                 Prompts.showError(error, title: String(localized: "Test failed"), window: window)
             }
@@ -903,14 +914,10 @@ final class ArchiveViewModel: ObservableObject {
         let sel = selectedNodes
         guard canModify, !sel.isEmpty else { return }
         Task {
-            let single = sel.count == 1
-            let question = single ? String(localized: "Are you sure you want to delete “\(sel[0].name)”?")
-                                  : String(localized: "Are you sure you want to delete these \(sel.count) items?")
-            let info = single
-                ? String(localized: "It will be removed from the archive. This cannot be undone.")
-                : String(localized: "They will be removed from the archive. This cannot be undone.")
-            guard await Prompts.confirm(question,
-                                        info: info,
+            // Windows 7-Zip: "Confirm File Delete" / "Are you sure you want to delete '<name>'?"
+            let question = sel.count == 1 ? String(localized: "Are you sure you want to delete '\(sel[0].name)'?")
+                                          : String(localized: "Are you sure you want to delete these \(sel.count) items?")
+            guard await Prompts.confirm(String(localized: "Confirm File Delete"), info: question,
                                         ok: String(localized: "Delete"), destructive: true, window: window) else { return }
             do {
                 try await withPassword(title: String(localized: "Deleting…")) { pw, c in
@@ -987,22 +994,39 @@ final class ArchiveViewModel: ObservableObject {
     func addFiles(_ urls: [URL], confirm: Bool = true) {
         guard canAddFiles, !urls.isEmpty else { return }
         Task {
-            if confirm {
-                let target = currentPath.isEmpty ? archiveName : currentPath
-                let question = urls.count == 1 ? String(localized: "Add “\(urls[0].lastPathComponent)” to “\(target)”?")
-                                               : String(localized: "Add \(urls.count) items to “\(target)”?")
-                guard await Prompts.confirm(question, ok: String(localized: "Add"), window: window) else { return }
+            // Never add an archive to itself (the shown archive or any outer level).
+            let own = [rootArchiveURL, archiveURL] + parents.map(\.archiveURL)
+            let (urls, skipped) = SelfAdd.split(urls, archives: own)
+            guard !urls.isEmpty else {
+                SelfAdd.showCannotAdd(window: window)
+                return
             }
+            if confirm && AppSettings.askBeforeAddingDropped {
+                let target = currentPath.isEmpty ? archiveName : currentPath
+                let alert = NSAlert()
+                alert.messageText = urls.count == 1 ? String(localized: "Add “\(urls[0].lastPathComponent)” to “\(target)”?")
+                                                    : String(localized: "Add \(urls.count) items to “\(target)”?")
+                alert.addButton(withTitle: String(localized: "Add"))
+                alert.addButton(withTitle: String(localized: "Cancel"))
+                alert.showsSuppressionButton = true
+                alert.suppressionButton?.title = String(localized: "Don't ask again")
+                let answer = await Prompts.present(alert, window: window)
+                guard answer == .alertFirstButtonReturn else { return }
+                if alert.suppressionButton?.state == .on { AppSettings.askBeforeAddingDropped = false }
+            }
+            defer { if !skipped.isEmpty { SelfAdd.showSkipped(skipped, window: self.window) } }
             var options = AddOptions(format: ArchiveFormat(rawValue: (listing?.type ?? "7z").lowercased()) ?? .sevenZip)
             options.level = 5
             let folder = currentPath
             do {
-                try await withPassword(title: String(localized: "Adding to \(archiveName)…")) { pw, c in
+                try await withPassword(title: String(localized: "Adding to \(archiveName)…"), kind: .compressing) { pw, c in
                     var o = options
                     if let pw {
                         o.password = pw
                         o.encryptFileNames = self.headersEncrypted
                     }
+                    let out = self.archiveURL
+                    c.setTotals(await Task.detached { ProgressTotals.ofFiles(urls, output: out) }.value)
                     return try await self.engine.add(files: urls, to: self.archiveURL, options: o, intoFolder: folder, job: c.job)
                 }
                 await markModified()
@@ -1017,7 +1041,8 @@ final class ArchiveViewModel: ObservableObject {
     /// Used by drag-out file promises: extracts `node` into `folder`.
     func extractForDrag(_ node: ArchiveNode, into folder: URL) async throws {
         let base = node.parent?.path ?? ""
-        let r = try await withPassword(title: String(localized: "Copying \(node.name)…")) { pw, c in
+        let r = try await withPassword(title: String(localized: "Copying \(node.name)…"), kind: .extracting,
+                                       totals: .ofNodes([node], listing: listing)) { pw, c in
             try await self.engine.extractRelative(archive: self.archiveURL, items: self.itemArgs([node]), baseFolder: base, to: folder,
                                                   overwrite: .renameExtracted, password: pw, job: c.job)
         }

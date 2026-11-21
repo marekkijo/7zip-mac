@@ -2,23 +2,140 @@ import AppKit
 import SwiftUI
 import SevenZipKit
 
+/// What an operation does: decides the verbs in the progress window.
+enum OperationKind {
+    case compressing, extracting, testing, other
+
+    /// "Compressing" in the window title.
+    var titleVerb: String {
+        switch self {
+        case .compressing: return String(localized: "Compressing")
+        case .extracting: return String(localized: "Extracting")
+        case .testing: return String(localized: "Testing")
+        case .other: return ""
+        }
+    }
+
+    /// "Adding" above the current file.
+    var fileVerb: String {
+        switch self {
+        case .compressing: return String(localized: "Adding")
+        case .extracting: return String(localized: "Extracting")
+        case .testing: return String(localized: "Testing")
+        case .other: return ""
+        }
+    }
+}
+
+/// Known totals of an operation (for Remaining, Speed, Processed, ratio).
+struct ProgressTotals: Sendable {
+    var bytes: UInt64?
+    var files: Int?
+    /// Packed size of the data being extracted / tested.
+    var packedBytes: UInt64?
+    /// Compression: the archive being written (its current size is "Compressed size").
+    var outputArchive: URL?
+
+    /// Sizes and file count of files and folders on disk.
+    nonisolated static func ofFiles(_ urls: [URL], output: URL? = nil) -> ProgressTotals {
+        var bytes: UInt64 = 0, files = 0
+        let fm = FileManager.default
+        for u in urls {
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: u.path, isDirectory: &isDir) else { continue }
+            if isDir.boolValue {
+                let e = fm.enumerator(at: u, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey])
+                while let f = e?.nextObject() as? URL {
+                    let v = try? f.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+                    if v?.isRegularFile == true { files += 1; bytes += UInt64(v?.fileSize ?? 0) }
+                }
+            } else {
+                files += 1
+                bytes += UInt64((try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+            }
+        }
+        return ProgressTotals(bytes: bytes, files: files, outputArchive: output)
+    }
+
+    /// Totals of archive nodes (empty = whole archive).
+    static func ofNodes(_ nodes: [ArchiveNode], listing: ArchiveListing?) -> ProgressTotals {
+        if nodes.isEmpty, let root = listing?.root {
+            return ProgressTotals(bytes: root.size, files: root.fileCount, packedBytes: root.packedSize)
+        }
+        return ProgressTotals(bytes: nodes.reduce(0) { $0 &+ $1.size },
+                              files: nodes.reduce(0) { $0 + ($1.isDirectory ? $1.fileCount : 1) },
+                              packedBytes: nodes.reduce(0) { $0 &+ $1.packedSize })
+    }
+
+    static func ofListing(_ listing: ArchiveListing?) -> ProgressTotals { ofNodes([], listing: listing) }
+}
+
 /// Observable state of a running operation, shown in the progress window.
 @MainActor
 final class ProgressModel: ObservableObject {
     @Published var title: String
-    @Published var detail: String = ""
+    @Published var kind: OperationKind = .other
+    @Published var path: String = ""
     @Published var percent: Int = 0
     @Published var currentFile: String = ""
     @Published var filesDone: Int?
     @Published var isPaused = false
+    @Published var isBackground = false
     @Published var elapsed: TimeInterval = 0
     @Published var isIndeterminate = true
+    @Published var totals = ProgressTotals()
+    @Published var compressedNow: UInt64?
+    /// Finished with errors: the numbered list under the bar (1 = archive path).
+    @Published var errorLines: [String] = []
+    @Published var errorCount = 0
+    @Published var isFinished = false
 
     init(title: String) { self.title = title }
+
+    /// Windows 7-Zip's title: "[Paused ]NN% [Background ]Compressing <path>".
+    var windowTitle: String {
+        guard kind != .other else { return title }
+        var t = isPaused ? String(localized: "Paused") + " " : ""
+        t += "\(isFinished ? 100 : percent)% "
+        if isBackground { t += String(localized: "Background") + " " }
+        return t + kind.titleVerb + " " + Self.middleTruncated(path, 60)
+    }
+
+    static func middleTruncated(_ s: String, _ max: Int) -> String {
+        guard s.count > max else { return s }
+        let half = (max - 1) / 2
+        return String(s.prefix(half)) + "…" + String(s.suffix(max - 1 - half))
+    }
+
+    var processed: UInt64? {
+        guard let total = totals.bytes, !isIndeterminate else { return nil }
+        return isFinished ? total : total * UInt64(percent) / 100
+    }
+
+    var remaining: TimeInterval? {
+        guard !isIndeterminate, percent > 0, percent < 100 else { return percent >= 100 ? 0 : nil }
+        return elapsed * Double(100 - percent) / Double(percent)
+    }
+
+    var speed: Double? {
+        guard let p = processed, elapsed > 0.5 else { return nil }
+        return Double(p) / elapsed
+    }
+
+    var compressed: UInt64? {
+        if let c = compressedNow { return c }
+        guard let packed = totals.packedBytes, !isIndeterminate else { return nil }
+        return isFinished ? packed : packed * UInt64(percent) / 100
+    }
+
+    var ratio: Int? {
+        guard let c = compressed, let p = processed, p > 0 else { return nil }
+        return Int((Double(c) * 100 / Double(p)).rounded())
+    }
 }
 
-/// Runs an engine operation with a progress window (pause / cancel) and
-/// answers 7-Zip prompts (password, overwrite) with native dialogs.
+/// Runs an engine operation with a progress window (pause / background /
+/// cancel) and answers 7-Zip prompts (password, overwrite) with native dialogs.
 @MainActor
 final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate {
     let model: ProgressModel
@@ -30,6 +147,7 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
     private var pausedAt: Date?
     private var pausedTotal: TimeInterval = 0
     private var showWorkItem: DispatchWorkItem?
+    private var closeContinuation: CheckedContinuation<Void, Never>?
     private static var running: Set<OperationController> = []
 
     /// Last password the user typed in a prompt (so callers can remember it).
@@ -48,13 +166,18 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
             self.model.percent = p.percent
             if let f = p.currentFile { self.model.currentFile = f }
             self.model.filesDone = p.filesDone
+            self.updateTitle()
         }
     }
 
     /// Runs `body` while showing progress (after a short delay). Errors are rethrown.
-    static func run<T>(title: String, parent: NSWindow?,
+    static func run<T>(title: String, parent: NSWindow?, kind: OperationKind = .other, path: String = "",
+                       totals: ProgressTotals = ProgressTotals(),
                        body: @escaping (OperationController) async throws -> T) async throws -> T {
         let c = OperationController(title: title, parent: parent)
+        c.model.kind = kind
+        c.model.path = path
+        c.model.totals = totals
         running.insert(c)
         defer {
             c.finish()
@@ -64,6 +187,9 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
         return try await body(c)
     }
 
+    /// Sets totals once they are known (e.g. after listing the archive).
+    func setTotals(_ t: ProgressTotals) { model.totals = t }
+
     // MARK: Window
 
     private func scheduleShow() {
@@ -72,12 +198,29 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
         showWorkItem = item
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: item)
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                guard let self else { return }
-                let now = Date()
-                let pausedNow = self.pausedAt.map { now.timeIntervalSince($0) } ?? 0
-                self.model.elapsed = now.timeIntervalSince(self.started) - self.pausedTotal - pausedNow
-            }
+            Task { @MainActor in self?.tick() }
+        }
+    }
+
+    private func tick() {
+        guard !model.isFinished else { return }
+        let now = Date()
+        let pausedNow = pausedAt.map { now.timeIntervalSince($0) } ?? 0
+        model.elapsed = now.timeIntervalSince(started) - pausedTotal - pausedNow
+        if let out = model.totals.outputArchive {
+            // 7-Zip writes a new archive in place, or "<name>.tmp" when updating.
+            let fm = FileManager.default
+            let tmp = out.path + ".tmp"
+            let path = fm.fileExists(atPath: tmp) ? tmp : out.path
+            model.compressedNow = (try? fm.attributesOfItem(atPath: path)[.size] as? NSNumber)?.uint64Value
+        }
+        updateTitle()
+    }
+
+    private func updateTitle() {
+        panel?.title = model.windowTitle
+        if model.isBackground {
+            NSApp.dockTile.badgeLabel = "\(model.percent)%"
         }
     }
 
@@ -86,18 +229,18 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
         if let panel { return panel }
         let view = OperationProgressView(model: model,
                                          onPause: { [weak self] in self?.togglePause() },
-                                         onCancel: { [weak self] in self?.cancel() })
+                                         onBackground: { [weak self] in self?.toggleBackground() },
+                                         onCancel: { [weak self] in self?.cancelOrClose() })
         let hosting = NSHostingController(rootView: view)
         let p = NSPanel(contentViewController: hosting)
-        p.styleMask = [.titled, .closable, .miniaturizable]
-        p.title = model.title
+        p.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        p.title = model.windowTitle
         p.isReleasedWhenClosed = false
         p.hidesOnDeactivate = false
         p.delegate = self
-        p.setContentSize(NSSize(width: 480, height: 190))
         if let parent = parentWindow, parent.isVisible {
             let pf = parent.frame
-            p.setFrameOrigin(NSPoint(x: pf.midX - 240, y: pf.midY - 60))
+            p.setFrameOrigin(NSPoint(x: pf.midX - 260, y: pf.midY - 120))
         } else {
             p.center()
         }
@@ -111,14 +254,40 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
         showWorkItem = nil
         timer?.invalidate()
         timer = nil
+        if model.isBackground { NSApp.dockTile.badgeLabel = nil }
         panel?.delegate = nil
         panel?.close()
         panel = nil
     }
 
+    /// Windows 7-Zip keeps the progress window open after a test with errors:
+    /// "100% Testing <path>", "Errors: N", the numbered list, and a Close button.
+    /// Returns when the user closes it.
+    func showErrors(_ lines: [String], count: Int) async {
+        timer?.invalidate()
+        timer = nil
+        model.isIndeterminate = false
+        model.percent = 100
+        model.isFinished = true
+        model.errorLines = lines
+        model.errorCount = count
+        if model.isBackground { toggleBackground() }
+        showWorkItem?.cancel()
+        let p = showPanel()
+        p.title = model.windowTitle
+        p.setContentSize(NSSize(width: p.frame.width, height: max(p.frame.height, 460)))
+        p.makeKeyAndOrderFront(nil)
+        NSApp.requestUserAttention(.informationalRequest)
+        await withCheckedContinuation { closeContinuation = $0 }
+    }
+
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        cancel()
+        cancelOrClose()
         return false
+    }
+
+    func windowDidDeminiaturize(_ notification: Notification) {
+        if model.isBackground { setBackground(false) }
     }
 
     func togglePause() {
@@ -131,6 +300,30 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
             job.pause()
             pausedAt = Date()
             model.isPaused = true
+        }
+        updateTitle()
+    }
+
+    /// Background: lower 7zz's priority, minimize the window, show the percentage in the Dock.
+    func toggleBackground() {
+        let on = !model.isBackground
+        setBackground(on)
+        if on { panel?.miniaturize(nil) } else { panel?.deminiaturize(nil) }
+    }
+
+    private func setBackground(_ on: Bool) {
+        model.isBackground = on
+        job.setBackground(on)
+        NSApp.dockTile.badgeLabel = on ? "\(model.percent)%" : nil
+        updateTitle()
+    }
+
+    func cancelOrClose() {
+        if model.isFinished {
+            closeContinuation?.resume()
+            closeContinuation = nil
+        } else {
+            cancel()
         }
     }
 
@@ -184,50 +377,111 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
     }
 }
 
-/// SwiftUI content of the progress window.
+/// SwiftUI content of the progress window, laid out like Windows 7-Zip's.
 struct OperationProgressView: View {
     @ObservedObject var model: ProgressModel
     var onPause: () -> Void
+    var onBackground: () -> Void
     var onCancel: () -> Void
+
+    private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
+        GridRow {
+            Text(label).foregroundStyle(.secondary)
+            Text(value).monospacedDigit().gridColumnAlignment(.trailing)
+        }
+    }
+
+    private var fileFolder: String {
+        let f = model.currentFile
+        guard let slash = f.lastIndex(of: "/") else { return "" }
+        return String(f[...slash])
+    }
+
+    private var fileName: String {
+        let f = model.currentFile
+        guard let slash = f.lastIndex(of: "/") else { return f }
+        return String(f[f.index(after: slash)...])
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(model.title).font(.headline)
-            if model.isIndeterminate {
-                ProgressView().progressViewStyle(.linear)
-            } else {
-                ProgressView(value: Double(model.percent), total: 100)
+            if model.kind == .other {
+                Text(model.title).font(.headline)
             }
-            HStack {
-                Text(model.isPaused ? "Paused" : "\(model.percent)%")
-                    .monospacedDigit()
-                Spacer()
-                Text("Elapsed: \(Self.format(model.elapsed))").monospacedDigit()
-                if let n = model.filesDone { Text("Files: \(n)").monospacedDigit() }
-            }
-            .font(.callout)
-            .foregroundStyle(.secondary)
-            Text(model.currentFile.isEmpty ? " " : model.currentFile)
-                .font(.callout)
-                .lineLimit(1)
-                .truncationMode(.middle)
-            HStack {
-                Spacer()
-                // Fixed width (the longer title) so the button and its focus ring
-                // don't change size when it toggles between Pause and Continue.
-                Button(action: onPause) {
-                    ZStack {
-                        Text("Pause").hidden()
-                        Text("Continue").hidden()
-                        Text(model.isPaused ? "Continue" : "Pause")
+            HStack(alignment: .top, spacing: 28) {
+                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 4) {
+                    row("Elapsed time:", Self.format(model.elapsed))
+                    row("Remaining time:", model.remaining.map(Self.format) ?? "")
+                    row("Files:", filesText)
+                    if model.isFinished && model.errorCount > 0 {
+                        row("Errors:", "\(model.errorCount)")
                     }
                 }
-                Button("Cancel", role: .cancel, action: onCancel)
-                    .keyboardShortcut(.cancelAction)
+                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 4) {
+                    row("Total size:", model.totals.bytes.map(SizeFormat.human) ?? "")
+                    row("Speed:", model.speed.map { SizeFormat.human(UInt64($0)) + "/s" } ?? "")
+                    row("Processed:", model.processed.map(SizeFormat.human) ?? "")
+                    row("Compressed size:", model.compressed.map(SizeFormat.human) ?? "")
+                    row("Compression ratio:", model.ratio.map { "\($0)%" } ?? "")
+                }
+            }
+            .font(.callout)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(model.kind.fileVerb.isEmpty ? " " : model.kind.fileVerb).foregroundStyle(.secondary)
+                Text(fileFolder.isEmpty ? " " : fileFolder).lineLimit(1).truncationMode(.middle)
+                Text(fileName.isEmpty ? " " : fileName).lineLimit(1).truncationMode(.middle)
+            }
+            .font(.callout)
+            if model.isIndeterminate && !model.isFinished {
+                ProgressView().progressViewStyle(.linear)
+            } else {
+                ProgressView(value: Double(model.isFinished ? 100 : model.percent), total: 100)
+            }
+            if model.isFinished && !model.errorLines.isEmpty {
+                List(Array(model.errorLines.enumerated()), id: \.offset) { i, line in
+                    HStack(alignment: .top) {
+                        Text("\(i + 1)").monospacedDigit().foregroundStyle(.secondary).frame(width: 28, alignment: .trailing)
+                        Text(line).textSelection(.enabled)
+                    }
+                }
+                .frame(minHeight: 140)
+            }
+            HStack {
+                Spacer()
+                if model.isFinished {
+                    Button("Close", action: onCancel).keyboardShortcut(.defaultAction)
+                } else {
+                    // Fixed widths: the buttons keep their size when their titles toggle.
+                    Button(action: onBackground) {
+                        ZStack {
+                            Text("Background").hidden()
+                            Text("Foreground").hidden()
+                            Text(model.isBackground ? "Foreground" : "Background")
+                        }
+                    }
+                    Button(action: onPause) {
+                        ZStack {
+                            Text("Pause").hidden()
+                            Text("Continue").hidden()
+                            Text(model.isPaused ? "Continue" : "Pause")
+                        }
+                    }
+                    Button("Cancel", role: .cancel, action: onCancel)
+                        .keyboardShortcut(.cancelAction)
+                }
             }
         }
         .padding(20)
-        .frame(width: 480)
+        .frame(minWidth: 520, idealWidth: 520, maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var filesText: String {
+        switch (model.filesDone, model.totals.files) {
+        case let (d?, t?): return "\(d) / \(t)"
+        case let (d?, nil): return "\(d)"
+        case let (nil, t?): return model.isFinished ? "\(t) / \(t)" : "0 / \(t)"
+        default: return ""
+        }
     }
 
     static func format(_ t: TimeInterval) -> String {
@@ -385,5 +639,60 @@ final class PasswordToggle: NSObject {
             plain.isHidden = true
             secure.isHidden = false
         }
+    }
+}
+
+/// Windows 7-Zip's "Testing" dialog after a test without errors.
+enum TestResultWindow {
+    @MainActor static func show(_ results: [ArchiveTestResult], parent: NSWindow?) {
+        func sum<T: AdditiveArithmetic>(_ f: (ArchiveTestResult) -> T?) -> T? {
+            let values = results.compactMap(f)
+            return values.isEmpty ? nil : values.reduce(.zero, +)
+        }
+        var rows: [(LocalizedStringKey, String)] = [("Archives:", "\(results.count)")]
+        if let p = sum(\.packedSize) { rows.append(("Packed Size:", ByteText.describe(p))) }
+        if let f = sum(\.folders) { rows.append(("Folders:", "\(f)")) }
+        if let f = sum(\.files) { rows.append(("Files:", "\(f)")) }
+        if let s = sum(\.size) { rows.append(("Size:", ByteText.describe(s))) }
+        var w: NSWindow!
+        let view = VStack(alignment: .leading, spacing: 14) {
+            Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 4) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
+                    GridRow {
+                        Text(r.0).foregroundStyle(.secondary)
+                        Text(r.1).monospacedDigit().textSelection(.enabled)
+                    }
+                }
+            }
+            Text("There are no errors").font(.headline)
+            HStack {
+                Spacer()
+                Button("OK") { w.close() }.keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 320)
+        w = NSWindow(contentViewController: NSHostingController(rootView: view))
+        w.title = String(localized: "Testing")
+        w.styleMask = [.titled, .closable]
+        w.isReleasedWhenClosed = false
+        if let parent, parent.isVisible {
+            w.setFrameOrigin(NSPoint(x: parent.frame.midX - 160, y: parent.frame.midY - 80))
+        } else {
+            w.center()
+        }
+        w.makeKeyAndOrderFront(nil)
+        QuickActions.retain(w)
+    }
+
+    /// Lines for the error list: each failing archive's path, then its messages.
+    static func errorLines(_ results: [ArchiveTestResult]) -> (lines: [String], count: Int) {
+        var lines: [String] = [], count = 0
+        for r in results where !r.isOK {
+            lines.append(r.archivePath)
+            lines += r.errors + r.warnings
+            count += max(1, r.errors.count)
+        }
+        return (lines, count)
     }
 }

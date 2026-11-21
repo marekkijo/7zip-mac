@@ -39,7 +39,7 @@ TEMPLATES = {
     'Compress to "%@" and email': (2330, '"%@"', ""),
     "Bookmark %lld": (None, None, ""),
     "Are you sure you want to delete these %lld items?": (6105, "%lld", ""),
-    "Are you sure you want to delete “%@”?": (6103, "%@", ""),
+    "Are you sure you want to delete '%@'?": (6103, "%@", ""),
     "Cannot open %@ as an archive": (3005, "%@", ""),
     "%@ bytes": (3504, "%@", ""),
     "Add to Archive": (4000, None, ""),

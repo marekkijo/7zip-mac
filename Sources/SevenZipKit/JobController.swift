@@ -6,6 +6,7 @@ public final class JobController: @unchecked Sendable {
     private let lock = NSLock()
     private var _cancelled = false
     private var _paused = false
+    private var _background = false
     private var currentRunner: ProcessRunner?
 
     /// Called on the main queue.
@@ -20,6 +21,16 @@ public final class JobController: @unchecked Sendable {
 
     public var isCancelled: Bool { lock.withLock { _cancelled } }
     public var isPaused: Bool { lock.withLock { _paused } }
+    public var isBackground: Bool { lock.withLock { _background } }
+
+    /// Runs 7zz at background priority (Windows 7-Zip's "Background" button).
+    public func setBackground(_ on: Bool) {
+        let runner: ProcessRunner? = lock.withLock {
+            _background = on
+            return currentRunner
+        }
+        runner?.setBackground(on)
+    }
 
     public func cancel() {
         let runner: ProcessRunner? = lock.withLock {
@@ -47,11 +58,12 @@ public final class JobController: @unchecked Sendable {
     }
 
     func attach(_ runner: ProcessRunner) throws {
-        let (cancelled, paused): (Bool, Bool) = lock.withLock {
+        let (cancelled, paused, background): (Bool, Bool, Bool) = lock.withLock {
             currentRunner = runner
-            return (_cancelled, _paused)
+            return (_cancelled, _paused, _background)
         }
         if cancelled { throw SevenZipError.cancelled }
+        runner.background = background
         if paused { runner.startSuspended = true }
     }
 

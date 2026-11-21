@@ -34,6 +34,7 @@ struct SettingsView: View {
     @State private var realIcons = AppSettings.showRealIcons
     @State private var gridLines = AppSettings.showGridLines
     @State private var singleClick = AppSettings.singleClickOpen
+    @State private var askDrop = AppSettings.askBeforeAddingDropped
     @State private var memoryLimit = AppSettings.extractMemoryGB > 0
     @State private var memoryGB = max(1, AppSettings.extractMemoryGB)
 
@@ -57,6 +58,7 @@ struct SettingsView: View {
             warnDelete = AppSettings.warnBeforePermanentDelete
             autoEasy = AppSettings.autoUpdateEasy
             autoRepack = AppSettings.autoUpdateFullRepack
+            askDrop = AppSettings.askBeforeAddingDropped
         }
     }
 
@@ -274,6 +276,8 @@ struct SettingsView: View {
                     .onChange(of: gridLines) { _, v in AppSettings.showGridLines = v }
                 Toggle("Single-click to open an item", isOn: $singleClick)
                     .onChange(of: singleClick) { _, v in AppSettings.singleClickOpen = v }
+                Toggle("Ask before adding dropped files", isOn: $askDrop)
+                    .onChange(of: askDrop) { _, v in AppSettings.askBeforeAddingDropped = v }
                 Text("Rows are always selected across the full width (Full row select), as in macOS lists.")
                     .font(.caption).foregroundStyle(.secondary)
             }

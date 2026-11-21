@@ -148,14 +148,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.makeKeyAndOrderFront(nil)
     }
 
-    private func compress(files: [URL], to archive: URL, options: AddOptions, engine: SevenZipEngine, email: Bool) async {
+    private func compress(files sources: [URL], to archive: URL, options: AddOptions, engine: SevenZipEngine, email: Bool) async {
+        // The target archive is one of the sources: skip it (or refuse if it is the only one).
+        let (files, skipped) = SelfAdd.split(sources, archives: [archive])
+        guard !files.isEmpty else { SelfAdd.showCannotAdd(window: nil); return }
+        defer { if !skipped.isEmpty { SelfAdd.showSkipped(skipped, window: nil) } }
         // The app removes the sources itself (Trash or permanent, per Settings),
         // so 7zz's -sdel (always permanent) is not used.
         var engineOptions = options
         engineOptions.deleteAfterCompression = false
         do {
-            let result = try await OperationController.run(title: String(localized: "Compressing \(archive.lastPathComponent)…"), parent: nil) { c in
-                try await engine.add(files: files, to: archive, options: engineOptions, job: c.job)
+            let result = try await OperationController.run(title: String(localized: "Compressing \(archive.lastPathComponent)…"), parent: nil,
+                                                           kind: .compressing, path: archive.path) { c in
+                c.setTotals(await Task.detached { ProgressTotals.ofFiles(files, output: archive) }.value)
+                return try await engine.add(files: files, to: archive, options: engineOptions, job: c.job)
             }
             if result.hasWarnings {
                 Prompts.showError(SevenZipError.failed(code: 1, message: ArchiveViewModel.summary(result)),

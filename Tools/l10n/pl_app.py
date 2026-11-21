@@ -321,4 +321,13 @@ PL = {
     "Value": "Wartość",
     "View:": "Podgląd:",
     "opendiff (FileMerge)": "opendiff (FileMerge)",
+    "%lld": "%lld",
+    "Ask before adding dropped files": "Pytaj przed dodaniem upuszczonych plików",
+    "Can't add an archive to itself.": "Nie można dodać archiwum do niego samego.",
+    "Compressed size:": "Rozmiar po kompresji:",
+    "Folders:": "Foldery:",
+    "Packed Size:": "Rozmiar spakowany:",
+    "Size:": "Rozmiar:",
+    "Testing…": "Testowanie…",
+    "This item was skipped:": "Ten element został pominięty:",
 }

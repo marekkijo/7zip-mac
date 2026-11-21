@@ -384,6 +384,11 @@ extension AppSettings {
         get { bool("LargeIcons", false) }
         set { set(newValue, "LargeIcons") }
     }
+    /// Ask before adding files dropped onto an archive window ("Don't ask again" turns it off).
+    static var askBeforeAddingDropped: Bool {
+        get { bool("AskBeforeAddingDropped", true) }
+        set { set(newValue, "AskBeforeAddingDropped") }
+    }
     static var autoRefresh: Bool {
         get { bool("AutoRefresh", true) }
         set { set(newValue, "AutoRefresh") }
