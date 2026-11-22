@@ -1,113 +1,9 @@
 import AppKit
+import UniformTypeIdentifiers
 import SevenZipKit
 
-/// Commands of Windows 7-Zip's File, Edit and View menus.
+/// Selection, comment and navigation commands.
 extension ArchiveViewModel {
-    // MARK: Copy To / Move To (F5 / F6)
-
-    /// Extracts the selection (or the whole folder) into a chosen folder; Move
-    /// also deletes it from the archive.
-    func copyTo(move: Bool) {
-        let nodes = selectedNodes.isEmpty ? items : selectedNodes
-        guard !nodes.isEmpty, let window else { return }
-        if move && !canModify { return }
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = true
-        panel.prompt = move ? String(localized: "Move") : String(localized: "Copy")
-        panel.message = move ? String(localized: "Move to:") : String(localized: "Copy to:")
-        panel.directoryURL = extractBaseURL.deletingLastPathComponent()
-        panel.beginSheetModal(for: window) { resp in
-            guard resp == .OK, let dest = panel.url else { return }
-            Task { await self.copy(nodes, to: dest, move: move) }
-        }
-    }
-
-    private func copy(_ nodes: [ArchiveNode], to dest: URL, move: Bool) async {
-        let base = flatView ? "" : currentPath
-        let flat = flatView
-        do {
-            let r = try await withPassword(title: move ? String(localized: "Moving…") : String(localized: "Copying…")) { pw, c in
-                if flat {
-                    return try await self.engine.extract(archive: self.archiveURL, items: self.itemArgs(nodes), to: dest,
-                                                         pathMode: .noPaths, overwrite: .ask, password: pw, job: c.job)
-                }
-                return try await self.engine.extractRelative(archive: self.archiveURL, items: self.itemArgs(nodes),
-                                                             baseFolder: base, to: dest, overwrite: .ask,
-                                                             password: pw, job: c.job)
-            }
-            Quarantine.propagate(from: rootArchiveURL, result: r, destination: dest, stripPrefix: base)
-            if move {
-                try await withPassword(title: String(localized: "Deleting…")) { pw, c in
-                    try await self.engine.delete(items: nodes.map(\.path), from: self.archiveURL,
-                                                 context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted),
-                                                 job: c.job)
-                }
-                await markModified()
-                await load()
-            }
-        } catch {
-            Prompts.showError(error, title: move ? String(localized: "Cannot move") : String(localized: "Cannot copy"), window: window)
-        }
-    }
-
-    // MARK: View / Edit / Diff (F3 / F4)
-
-    /// View: the viewer program from Settings › Editor, else the default app.
-    func viewSelection() {
-        selectedNodes.filter { !$0.isDirectory }.forEach { openOutside($0, program: AppSettings.viewerProgram) }
-    }
-
-    /// Edit: the editor from Settings › Editor, else TextEdit (7-Zip uses Notepad).
-    func editSelection() {
-        let textEdit = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.TextEdit")
-        selectedNodes.filter { !$0.isDirectory }.forEach {
-            openOutside($0, program: AppSettings.editorProgram, fallbackApp: textEdit)
-        }
-    }
-
-    /// Diff: compares two selected files with the diff program (default: opendiff / FileMerge).
-    func diffSelection() {
-        let files = selectedNodes.filter { !$0.isDirectory }
-        guard files.count == 2 else {
-            Prompts.showError(SevenZipError.failed(code: 0, message: String(localized: "Select two files.")), window: window)
-            return
-        }
-        Task {
-            guard let (_, a) = await extractToTemp([files[0]]), let (_, b) = await extractToTemp([files[1]]) else { return }
-            var program = AppSettings.diffProgram
-            if program.isEmpty {
-                program = "/usr/bin/opendiff"
-                let hasDeveloperTools = FileManager.default.fileExists(atPath: "/Library/Developer/CommandLineTools")
-                    || NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.dt.Xcode") != nil
-                guard hasDeveloperTools else {
-                    Prompts.showError(SevenZipError.failed(code: 0, message: String(localized: "Choose a Diff program in Settings › Editor.")),
-                                      title: String(localized: "Cannot start the Diff program"), window: window)
-                    return
-                }
-            }
-            ExternalProgram.open(a + b, program: program, fallbackApp: nil, window: window)
-        }
-    }
-
-    // MARK: Create File
-
-    func createFile() {
-        guard canAddFiles else { return }
-        Task {
-            guard let name = await Prompts.text(String(localized: "File name:"), initial: String(localized: "New File.txt"),
-                                                ok: String(localized: "Create"), window: window), !name.isEmpty else { return }
-            guard !name.contains("/") else {
-                Prompts.showError(SevenZipError.failed(code: 0, message: String(localized: "The name cannot contain “/”.")), window: window)
-                return
-            }
-            let file = AppSettings.makeTempDirectory().appendingPathComponent(name)
-            FileManager.default.createFile(atPath: file.path, contents: Data())
-            addFiles([file], confirm: false)
-        }
-    }
-
     // MARK: Selection (Edit menu)
 
     func select(where predicate: (ArchiveNode) -> Bool, add: Bool) {
@@ -156,39 +52,73 @@ extension ArchiveViewModel {
             navigate(toPath: "")
         }
     }
-
-    /// Favorites › Add folder to Favorites as › Bookmark N.
-    func bookmark(slot: Int) {
-        FolderBookmark.save(FolderBookmark(archivePath: rootArchiveURL.path, nestedPaths: nestedChain, folder: currentPath),
-                            slot: slot)
-    }
 }
 
-/// Starts a viewer, editor or diff program on files: an .app bundle, a command
-/// line tool, or (when empty) `fallbackApp` / the default app.
-enum ExternalProgram {
-    @MainActor static func open(_ files: [URL], program: String, fallbackApp: URL?, window: NSWindow?) {
-        let p = program.trimmingCharacters(in: .whitespaces)
-        if p.isEmpty {
-            if let app = fallbackApp {
-                NSWorkspace.shared.open(files, withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
-            } else {
-                files.forEach { NSWorkspace.shared.open($0) }
-            }
+/// File › Open With and the list's "Open With" submenu: the apps that can open
+/// the file type (default first), then "Other…". Files are extracted to a temp
+/// folder like a double-click, and edits are offered back to the archive.
+@MainActor
+enum OpenWithMenu {
+    static func make(for files: [ArchiveNode]) -> NSMenu {
+        let menu = NSMenu(title: String(localized: "Open With"))
+        populate(menu, for: files)
+        return menu
+    }
+
+    static func populate(_ menu: NSMenu, for files: [ArchiveNode]) {
+        menu.removeAllItems()
+        let files = files.filter { !$0.isDirectory }
+        guard let first = files.first else {
+            menu.addItem(withTitle: String(localized: "No Files Selected"), action: nil, keyEquivalent: "").isEnabled = false
             return
         }
-        let url = URL(fileURLWithPath: (p as NSString).expandingTildeInPath)
-        if url.pathExtension == "app" {
-            NSWorkspace.shared.open(files, withApplicationAt: url, configuration: NSWorkspace.OpenConfiguration()) { _, error in
-                if let error { Task { @MainActor in Prompts.showError(error, title: String(localized: "Cannot start editor."), window: window) } }
-            }
-            return
+        let ext = (first.name as NSString).pathExtension
+        let type = UTType(filenameExtension: ext) ?? .data
+        let me = Bundle.main.bundleURL.standardizedFileURL
+        let def = NSWorkspace.shared.urlForApplication(toOpen: type).map(\.standardizedFileURL).flatMap { $0 == me ? nil : $0 }
+        var seen = Set<String>()
+        var others: [URL] = []
+        for app in NSWorkspace.shared.urlsForApplications(toOpen: type).map(\.standardizedFileURL) where app != me && app != def {
+            let id = Bundle(url: app)?.bundleIdentifier ?? app.path
+            if seen.insert(id).inserted { others.append(app) }
         }
-        let proc = Process()
-        proc.executableURL = url
-        proc.arguments = files.map(\.path)
-        do { try proc.run() } catch {
-            Prompts.showError(error, title: String(localized: "Cannot start editor."), window: window)
+        others.sort { name(of: $0).localizedStandardCompare(name(of: $1)) == .orderedAscending }
+        if let def {
+            menu.addItem(item(def, title: String(localized: "\(name(of: def)) (default)")))
+            if !others.isEmpty { menu.addItem(.separator()) }
         }
+        others.forEach { menu.addItem(item($0, title: name(of: $0))) }
+        if def == nil && others.isEmpty {
+            menu.addItem(withTitle: String(localized: "No Applications"), action: nil, keyEquivalent: "").isEnabled = false
+        }
+        menu.addItem(.separator())
+        menu.addItem(withTitle: String(localized: "Other…"), action: #selector(ArchiveWindowController.openWithOther(_:)), keyEquivalent: "")
+    }
+
+    private static func name(of app: URL) -> String {
+        (FileManager.default.displayName(atPath: app.path) as NSString).deletingPathExtension
+    }
+
+    private static func item(_ app: URL, title: String) -> NSMenuItem {
+        let i = NSMenuItem(title: title, action: #selector(ArchiveWindowController.openWith(_:)), keyEquivalent: "")
+        i.representedObject = app
+        let icon = NSWorkspace.shared.icon(forFile: app.path)
+        icon.size = NSSize(width: 16, height: 16)
+        i.image = icon
+        return i
+    }
+
+    /// "Other…": choose any application.
+    static func chooseApplication(window: NSWindow?, _ done: @escaping (URL) -> Void) {
+        let panel = NSOpenPanel()
+        panel.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
+        panel.allowedContentTypes = [.applicationBundle]
+        panel.canChooseDirectories = false
+        panel.prompt = String(localized: "Open")
+        panel.message = String(localized: "Choose an application to open the document.")
+        let handler: (NSApplication.ModalResponse) -> Void = { r in
+            if r == .OK, let url = panel.url { done(url) }
+        }
+        if let window { panel.beginSheetModal(for: window, completionHandler: handler) } else { handler(panel.runModal()) }
     }
 }

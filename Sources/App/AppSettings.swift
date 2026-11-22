@@ -38,7 +38,6 @@ enum AppSettings {
         static let extractLocation = "DefaultExtractLocation"
         static let customExtractFolder = "CustomExtractFolder"
         static let defaultFormat = "DefaultArchiveFormat"
-        static let tempFolder = "TempFolder"
         static let executablePath = "SevenZipExecutablePath"
         static let lastAddOptionsPrefix = "LastAddOptions."
         static let lastExtractOverwrite = "LastExtractOverwriteMode"
@@ -113,18 +112,15 @@ enum AppSettings {
         set { d.set(newValue.rawValue, forKey: Key.defaultFormat) }
     }
 
-    /// Custom folder for temporary files (double-click to open, Quick Look, drag out).
-    static var customTempFolder: URL? {
-        get {
-            guard let p = d.string(forKey: Key.tempFolder), !p.isEmpty else { return nil }
-            return URL(fileURLWithPath: p, isDirectory: true)
-        }
-        set { d.set(newValue?.path, forKey: Key.tempFolder) }
+    /// Files opened from archives, Quick Look copies and nested archives live
+    /// in <tmp>/7-Zip/<pid>. The folder is removed when the app quits; on
+    /// launch, folders of processes that no longer run are removed too.
+    private static var tempBase: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("7-Zip", isDirectory: true)
     }
 
     static var tempRoot: URL {
-        let base = customTempFolder ?? FileManager.default.temporaryDirectory
-        let url = base.appendingPathComponent("7-Zip", isDirectory: true)
+        let url = tempBase.appendingPathComponent("\(getpid())", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
@@ -135,10 +131,39 @@ enum AppSettings {
         return url
     }
 
+    /// On quit: this process's temp folder.
     static func cleanTempRoot() {
+        try? FileManager.default.removeItem(at: tempBase.appendingPathComponent("\(getpid())", isDirectory: true))
+    }
+
+    /// On launch: temp folders left by runs that did not quit normally (other
+    /// running copies of the app, e.g. Full and Lite, keep theirs).
+    static func cleanStaleTemp() {
         let fm = FileManager.default
-        let base = (customTempFolder ?? fm.temporaryDirectory).appendingPathComponent("7-Zip", isDirectory: true)
-        try? fm.removeItem(at: base)
+        for url in (try? fm.contentsOfDirectory(at: tempBase, includingPropertiesForKeys: nil)) ?? [] {
+            if let pid = pid_t(url.lastPathComponent), pid == getpid() || kill(pid, 0) == 0 { continue }
+            try? fm.removeItem(at: url)
+        }
+    }
+
+    /// Removes settings of features dropped in favour of macOS behaviour
+    /// (Windows 7-Zip's Folders and Editor tabs, list options, Favorites).
+    static func migrateObsoleteSettings() {
+        let d = UserDefaults.standard
+        if let old = d.string(forKey: "TempFolder"), !old.isEmpty {
+            try? FileManager.default.removeItem(at: URL(fileURLWithPath: old, isDirectory: true).appendingPathComponent("7-Zip", isDirectory: true))
+        }
+        for key in ["TempFolder", "WorkingFolderMode", "WorkingFolder", "WorkingFolderRemovableOnly", "ViewerProgram",
+                    "EditorProgram", "DiffProgram", "ShowParentItem", "ShowGridLines", "SingleClickOpen", "LargeIcons",
+                    "DateColumnFormat", "DateColumnUTC", "ToolbarShowsText", "FolderBookmarks"] {
+            d.removeObject(forKey: key)
+        }
+        if let hidden = d.stringArray(forKey: FinderMenuSettings.hiddenKey), hidden.contains("openAs") {
+            d.set(hidden.filter { $0 != "openAs" }, forKey: FinderMenuSettings.hiddenKey)
+        }
+        if let known = d.stringArray(forKey: FinderMenuSettings.hiddenKey + "Known"), known.contains("openAs") {
+            d.set(known.filter { $0 != "openAs" }, forKey: FinderMenuSettings.hiddenKey + "Known")
+        }
     }
 
     static var executablePathOverride: String {
@@ -286,33 +311,6 @@ enum QuarantineMode: String, CaseIterable, Identifiable {
     }
 }
 
-/// Where 7-Zip builds the new archive while updating (7-Zip's -w).
-enum WorkingFolderMode: String, CaseIterable, Identifiable {
-    case system, current, specified
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .system: return String(localized: "System temp folder")
-        case .current: return String(localized: "Current")
-        case .specified: return String(localized: "Specified:")
-        }
-    }
-}
-
-/// Date column format (View › Time).
-enum DateColumnFormat: String, CaseIterable, Identifiable {
-    case date, minutes, seconds, full
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .date: return String(localized: "Date")
-        case .minutes: return String(localized: "Minutes")
-        case .seconds: return String(localized: "Seconds")
-        case .full: return String(localized: "7 digits")
-        }
-    }
-}
-
 extension AppSettings {
     private static var ud: UserDefaults { .standard }
     static let didChange = Notification.Name("AppSettingsDidChange")
@@ -328,61 +326,16 @@ extension AppSettings {
         set { set(newValue.rawValue, "QuarantineMode") }
     }
 
-    static var workingFolderMode: WorkingFolderMode {
-        get { WorkingFolderMode(rawValue: ud.string(forKey: "WorkingFolderMode") ?? "") ?? .system }
-        set { set(newValue.rawValue, "WorkingFolderMode"); applyEngineOptions() }
-    }
-
-    static var workingFolder: URL? {
-        get { ud.string(forKey: "WorkingFolder").map { URL(fileURLWithPath: $0, isDirectory: true) } }
-        set { set(newValue?.path, "WorkingFolder"); applyEngineOptions() }
-    }
-
-    static var workingFolderRemovableOnly: Bool {
-        get { bool("WorkingFolderRemovableOnly", false) }
-        set { set(newValue, "WorkingFolderRemovableOnly"); applyEngineOptions() }
-    }
-
     /// Max memory for extraction in GB (0 = 7-Zip's default).
     static var extractMemoryGB: Int {
         get { ud.integer(forKey: "ExtractMemoryGB") }
         set { set(newValue, "ExtractMemoryGB"); applyEngineOptions() }
     }
 
-    /// Editor tab: programs for View (F3), Edit (F4) and Diff ("" = default).
-    static var viewerProgram: String {
-        get { ud.string(forKey: "ViewerProgram") ?? "" }
-        set { set(newValue, "ViewerProgram") }
-    }
-    static var editorProgram: String {
-        get { ud.string(forKey: "EditorProgram") ?? "" }
-        set { set(newValue, "EditorProgram") }
-    }
-    static var diffProgram: String {
-        get { ud.string(forKey: "DiffProgram") ?? "" }
-        set { set(newValue, "DiffProgram") }
-    }
-
-    // List settings (7-Zip's "Settings" tab)
-    static var showParentItem: Bool {
-        get { bool("ShowParentItem", false) }
-        set { set(newValue, "ShowParentItem") }
-    }
+    // List settings
     static var showRealIcons: Bool {
         get { bool("ShowRealFileIcons", true) }
         set { set(newValue, "ShowRealFileIcons") }
-    }
-    static var showGridLines: Bool {
-        get { bool("ShowGridLines", false) }
-        set { set(newValue, "ShowGridLines") }
-    }
-    static var singleClickOpen: Bool {
-        get { bool("SingleClickOpen", false) }
-        set { set(newValue, "SingleClickOpen") }
-    }
-    static var largeIcons: Bool {
-        get { bool("LargeIcons", false) }
-        set { set(newValue, "LargeIcons") }
     }
     /// Ask before adding files dropped onto an archive window ("Don't ask again" turns it off).
     static var askBeforeAddingDropped: Bool {
@@ -393,61 +346,10 @@ extension AppSettings {
         get { bool("AutoRefresh", true) }
         set { set(newValue, "AutoRefresh") }
     }
-    static var dateFormat: DateColumnFormat {
-        get { DateColumnFormat(rawValue: ud.string(forKey: "DateColumnFormat") ?? "") ?? .minutes }
-        set { set(newValue.rawValue, "DateColumnFormat") }
-    }
-    static var dateUTC: Bool {
-        get { bool("DateColumnUTC", false) }
-        set { set(newValue, "DateColumnUTC") }
-    }
-    static var toolbarShowsText: Bool {
-        get { bool("ToolbarShowsText", true) }
-        set { set(newValue, "ToolbarShowsText") }
-    }
-
-    /// Pushes engine-level options (working folder, memory limit) to SevenZipKit.
+    /// Pushes engine-level options (memory limit) to SevenZipKit. Updated
+    /// archives are built in the system temp folder (7-Zip's default).
     static func applyEngineOptions() {
         SevenZipEngine.extractMemoryGB = extractMemoryGB
-        let mode = workingFolderMode
-        let specified = workingFolder
-        let removableOnly = workingFolderRemovableOnly
-        SevenZipEngine.workingFolder = { @Sendable archive in
-            if removableOnly {
-                let removable = (try? archive.resourceValues(forKeys: [.volumeIsRemovableKey]).volumeIsRemovable) ?? false
-                if !removable { return nil }
-            }
-            switch mode {
-            case .system: return nil
-            case .current: return archive.deletingLastPathComponent()
-            case .specified: return specified
-            }
-        }
-    }
-}
-
-/// Favorites › Bookmark 0–9: an archive file, the nested archives entered in it
-/// and the folder shown.
-struct FolderBookmark: Codable, Equatable {
-    var archivePath: String
-    var nestedPaths: [String]
-    var folder: String
-
-    var title: String {
-        ([(archivePath as NSString).lastPathComponent] + nestedPaths.map { ($0 as NSString).lastPathComponent }
-            + (folder.isEmpty ? [] : [folder])).joined(separator: " › ")
-    }
-
-    static func load() -> [Int: FolderBookmark] {
-        guard let data = UserDefaults.standard.data(forKey: "FolderBookmarks"),
-              let d = try? JSONDecoder().decode([String: FolderBookmark].self, from: data) else { return [:] }
-        return Dictionary(uniqueKeysWithValues: d.compactMap { k, v in Int(k).map { ($0, v) } })
-    }
-
-    static func save(_ b: FolderBookmark, slot: Int) {
-        var all = load()
-        all[slot] = b
-        let d = Dictionary(uniqueKeysWithValues: all.map { (String($0.key), $0.value) })
-        if let data = try? JSONEncoder().encode(d) { UserDefaults.standard.set(data, forKey: "FolderBookmarks") }
+        SevenZipEngine.workingFolder = nil
     }
 }

@@ -2,55 +2,14 @@ import AppKit
 import SwiftUI
 import SevenZipKit
 
-/// View options, Favorites and Tools of Windows 7-Zip's File Manager.
+/// View options and Tools.
 extension AppDelegate: NSMenuItemValidation {
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        switch menuItem.action {
-        case #selector(setSmallIcons(_:)): menuItem.state = AppSettings.largeIcons ? .off : .on
-        case #selector(setLargeIcons(_:)): menuItem.state = AppSettings.largeIcons ? .on : .off
-        case #selector(setDateFormat(_:)):
-            menuItem.state = (menuItem.representedObject as? String) == AppSettings.dateFormat.rawValue ? .on : .off
-        case #selector(toggleDateUTC(_:)): menuItem.state = AppSettings.dateUTC ? .on : .off
-        case #selector(toggleToolbarText(_:)): menuItem.state = AppSettings.toolbarShowsText ? .on : .off
-        case #selector(toggleAutoRefresh(_:)): menuItem.state = AppSettings.autoRefresh ? .on : .off
-        case #selector(openBookmark(_:)): return FolderBookmark.load()[menuItem.tag] != nil
-        default: break
-        }
+        if menuItem.action == #selector(toggleAutoRefresh(_:)) { menuItem.state = AppSettings.autoRefresh ? .on : .off }
         return true
     }
 
-    // MARK: View
-
-    @objc func setSmallIcons(_ sender: Any?) { AppSettings.largeIcons = false }
-    @objc func setLargeIcons(_ sender: Any?) { AppSettings.largeIcons = true }
-    @objc func setDateFormat(_ sender: NSMenuItem) {
-        if let f = (sender.representedObject as? String).flatMap(DateColumnFormat.init(rawValue:)) { AppSettings.dateFormat = f }
-    }
-    @objc func toggleDateUTC(_ sender: Any?) { AppSettings.dateUTC.toggle() }
     @objc func toggleAutoRefresh(_ sender: Any?) { AppSettings.autoRefresh.toggle() }
-    @objc func toggleToolbarText(_ sender: Any?) {
-        AppSettings.toolbarShowsText.toggle()
-        for w in NSApp.windows where w.windowController is ArchiveWindowController {
-            w.toolbar?.displayMode = AppSettings.toolbarShowsText ? .iconAndLabel : .iconOnly
-        }
-    }
-
-    // MARK: Favorites
-
-    @objc func openBookmark(_ sender: NSMenuItem) {
-        guard let b = FolderBookmark.load()[sender.tag] else { return }
-        let url = URL(fileURLWithPath: b.archivePath)
-        guard FileManager.default.fileExists(atPath: url.path) else {
-            Prompts.showError(SevenZipError.failed(code: 0, message: b.archivePath), title: String(localized: "Cannot open the bookmark"), window: nil)
-            return
-        }
-        NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { doc, _, error in
-            if let error { NSApp.presentError(error) }
-            guard let model = (doc as? ArchiveDocument)?.model else { return }
-            self.closeWelcome()
-            Task { @MainActor in await model.open(nestedPaths: b.nestedPaths, folder: b.folder) }
-        }
-    }
 
     // MARK: Tools
 
@@ -67,34 +26,6 @@ extension AppDelegate: NSMenuItemValidation {
                 Prompts.showError(error, title: String(localized: "Benchmark"), window: nil)
             }
         }
-    }
-
-    /// Removes temp folders (files opened from archives, previews) no window uses.
-    @objc func deleteTemporaryFiles(_ sender: Any?) {
-        let fm = FileManager.default
-        let inUse = Set(NSDocumentController.shared.documents.compactMap { ($0 as? ArchiveDocument)?.model }
-            .flatMap(\.tempDirectoriesInUse).map(\.standardizedFileURL.path))
-        let all = (try? fm.contentsOfDirectory(at: AppSettings.tempRoot, includingPropertiesForKeys: nil)) ?? []
-        let unused = all.filter { !inUse.contains($0.standardizedFileURL.path) }
-        var size: UInt64 = 0
-        for d in unused {
-            let e = fm.enumerator(at: d, includingPropertiesForKeys: [.fileSizeKey])
-            while let f = e?.nextObject() as? URL {
-                size += UInt64((try? f.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
-            }
-        }
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Delete Temporary Files")
-        if unused.isEmpty {
-            alert.informativeText = String(localized: "There are no temporary files to delete.") + "\n\n" + AppSettings.tempRoot.path
-            alert.runModal()
-            return
-        }
-        alert.informativeText = String(localized: "\(unused.count) temporary folders (\(SizeFormat.human(size))) in:") + "\n" + AppSettings.tempRoot.path
-        alert.addButton(withTitle: String(localized: "Delete"))
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        unused.forEach { try? fm.removeItem(at: $0) }
     }
 
     // MARK: Split / Combine

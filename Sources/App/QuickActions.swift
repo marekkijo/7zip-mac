@@ -16,7 +16,7 @@ enum QuickActions {
     }
 
     static func handle(_ url: URL) {
-        guard let (action, tok, paths, type) = FinderMenuSettings.parse(url) else { return }
+        guard let (action, tok, paths) = FinderMenuSettings.parse(url) else { return }
         guard tok == token else {
             NSLog("7-Zip: ignoring %@ with an invalid token", url.scheme ?? "")
             return
@@ -30,8 +30,6 @@ enum QuickActions {
         switch action {
         case .open:
             files.forEach { AppDelegate.shared?.openArchive($0) }
-        case .openAs:
-            files.forEach { AppDelegate.shared?.openArchive($0, type: type) }
         case .extractFiles:
             for f in files { AppDelegate.shared?.openArchive(f, thenExtract: true) }
         case .extractHere:
@@ -267,7 +265,7 @@ enum QuickActions {
         let out = folder.appendingPathComponent(name + ".sha256")
         do {
             try? FileManager.default.removeItem(at: out)
-            try await OperationController.run(title: String(localized: "Checksum calculating…"), parent: nil) { c in
+            _ = try await OperationController.run(title: String(localized: "Checksum calculating…"), parent: nil) { c in
                 try await engine.writeChecksumFile(files: files, to: out, job: c.job)
             }
             NSWorkspace.shared.activateFileViewerSelecting([out])

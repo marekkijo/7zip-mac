@@ -61,8 +61,8 @@ enum SelfTest {
                 out("re-entered: items=\(model.items.map(\.name))")
                 await model.leaveNested()
             }
-            // Windows parity
-            for title in ["Edit", "View", "Favorites", "Tools"] {
+            // Menus (Finder layout)
+            for title in ["Edit", "View", "Go", "Tools"] {
                 let m = NSApp.mainMenu?.items.first { $0.title == title }?.submenu
                 m?.delegate?.menuNeedsUpdate?(m!)
                 out("\(title) menu=\(m?.items.map { $0.isSeparatorItem ? "-" : $0.title } ?? [])")
@@ -70,7 +70,36 @@ enum SelfTest {
             model.flatView = true
             out("flat view: \(model.items.map(model.displayName))")
             model.flatView = false
-            out("history: \(model.history.map(\.title))")
+            // Back / Forward across folders and nested archives.
+            out("back list: \(model.backList.map { ($0.chain + [$0.path]).joined(separator: " › ") })")
+            let before = (model.nestedChain, model.currentPath)
+            model.goBack()
+            for _ in 0..<100 where model.isBusy || model.canGoForward == false { try? await Task.sleep(nanoseconds: 50_000_000) }
+            out("after back: chain=\(model.nestedChain) path=\(model.currentPath) canForward=\(model.canGoForward)")
+            model.goForward()
+            for _ in 0..<100 where model.isBusy || (model.nestedChain, model.currentPath) != before { try? await Task.sleep(nanoseconds: 50_000_000) }
+            out("after forward: chain=\(model.nestedChain) path=\(model.currentPath) same=\((model.nestedChain, model.currentPath) == before)")
+            // Open With for a text file.
+            if let txt = model.listing?.node(at: "docs/a.txt") {
+                let m = OpenWithMenu.make(for: [txt])
+                out("open with a.txt: \(m.items.prefix(3).map { $0.isSeparatorItem ? "-" : $0.title }) … last=\(m.items.last?.title ?? "-")")
+            }
+            // Settings window: Language popup label and page heights.
+            let settings = SettingsWindow.make()
+            if let tabs = settings.contentViewController as? SettingsWindow {
+                var heights: [String] = []
+                for (i, item) in tabs.tabViewItems.enumerated() {
+                    tabs.selectedTabViewItemIndex = i
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    heights.append("\(item.label)=\(Int(settings.contentRect(forFrameRect: settings.frame).height))")
+                    if let sv = item.view as? NSScrollView, let doc = sv.documentView, doc.frame.height > sv.frame.height {
+                        heights.append("(\(item.label) scrolls: doc=\(Int(doc.frame.height)) flipped=\(doc.isFlipped) visibleTop=\(Int(sv.documentVisibleRect.minY)))")
+                    }
+                }
+                out("language picker=\(AppLanguage.pickerValue) override=\(AppLanguage.override ?? "nil") available=\(AppLanguage.available.prefix(3))")
+                out("settings heights: \(heights)")
+            }
+            settings.close()
             model.select(where: { $0.name.hasSuffix(".zip") }, add: true)
             out("select *.zip: \(model.selection.sorted())")
             model.invertSelection()

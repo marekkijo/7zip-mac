@@ -103,8 +103,11 @@ final class ArchiveViewModel: ObservableObject {
     @Published var filterText = "" { didSet { resort() } }
     /// View › Flat View: all files below the current folder in one list.
     @Published var flatView = false { didSet { resort() } }
-    /// View › Folders History (this window), most recent first.
-    @Published private(set) var history: [HistoryEntry] = []
+    /// Go › Back / Forward (this window), as in Finder.
+    @Published private(set) var backList: [Location] = []
+    @Published private(set) var forwardList: [Location] = []
+    private var lastLocation: Location?
+    private var isHistoryNavigation = false
 
     private(set) var password: String?
     private(set) var headersEncrypted = false
@@ -349,7 +352,7 @@ final class ArchiveViewModel: ObservableObject {
     func setFolder(_ folder: ArchiveNode, keepSelection: Bool = false) {
         let changed = folder.path != currentFolder?.path
         currentFolder = folder
-        if changed { recordHistory() }
+        noteLocation()
         if changed || !keepSelection { selection = [] }
         resort()
         if !keepSelection, let w = window { w.title = title(for: folder) }
@@ -428,52 +431,62 @@ final class ArchiveViewModel: ObservableObject {
         return base.isEmpty ? node.path : String(node.path.dropFirst(base.count + 1))
     }
 
-    // MARK: Folders history
+    // MARK: Back / Forward
 
-    struct HistoryEntry: Hashable {
-        /// Archive names from the document's archive down to the shown one.
+    /// A folder in this window: the nested archives entered (item paths,
+    /// outermost first) and the folder inside the innermost one.
+    struct Location: Equatable {
         let chain: [String]
         let path: String
-        var title: String { (chain + (path.isEmpty ? [] : [path])).joined(separator: " › ") }
     }
 
     /// Item paths of the nested archives entered, outermost first.
     var nestedChain: [String] { parents.map(\.nestedItemPath) }
 
-    private var historyChain: [String] { [rootArchiveURL.lastPathComponent] + nestedChain }
-
-    private func recordHistory() {
+    private func noteLocation() {
         guard let f = currentFolder else { return }
-        let e = HistoryEntry(chain: historyChain, path: f.path)
-        history.removeAll { $0 == e }
-        history.insert(e, at: 0)
-        if history.count > 30 { history.removeLast(history.count - 30) }
+        let loc = Location(chain: nestedChain, path: f.path)
+        guard loc != lastLocation else { return }
+        if let last = lastLocation, !isHistoryNavigation {
+            backList.append(last)
+            if backList.count > 100 { backList.removeFirst() }
+            forwardList = []
+        }
+        lastLocation = loc
     }
 
-    /// History entries reachable from here (same archive, or an outer level).
-    func canOpen(_ e: HistoryEntry) -> Bool {
-        let chain = historyChain
-        return e.chain.count <= chain.count && Array(chain.prefix(e.chain.count)) == e.chain
-    }
+    var canGoBack: Bool { !backList.isEmpty }
+    var canGoForward: Bool { !forwardList.isEmpty }
 
-    func open(history e: HistoryEntry) {
-        guard canOpen(e) else { return }
+    func goBack() {
+        guard let target = backList.popLast(), let here = lastLocation else { return }
         Task {
-            guard await leaveNested(toDepth: e.chain.count - 1) else { return }
-            navigate(toPath: e.path)
+            if await go(to: target) { forwardList.append(here) } else { backList.append(target) }
         }
     }
 
-    /// Enters the nested archives `paths` (from the document's archive) and shows `folder`.
-    func open(nestedPaths paths: [String], folder: String) async {
-        guard await leaveNested(toDepth: 0) else { return }
-        for _ in 0..<600 where listing == nil && loadError == nil { try? await Task.sleep(nanoseconds: 50_000_000) }
-        for p in paths {
-            guard let node = listing?.node(at: p) else { return }
-            await enterNested(node)
-            guard listing != nil else { return }
+    func goForward() {
+        guard let target = forwardList.popLast(), let here = lastLocation else { return }
+        Task {
+            if await go(to: target) { backList.append(here) } else { forwardList.append(target) }
         }
-        navigate(toPath: folder)
+    }
+
+    /// Leaves or enters nested archives as needed, then shows the folder.
+    private func go(to target: Location) async -> Bool {
+        isHistoryNavigation = true
+        defer { isHistoryNavigation = false }
+        let chain = nestedChain
+        var common = 0
+        while common < min(chain.count, target.chain.count), chain[common] == target.chain[common] { common += 1 }
+        guard await leaveNested(toDepth: common, allowCancel: true) else { return false }
+        for p in target.chain.dropFirst(common) {
+            guard let node = listing?.node(at: p) else { return false }
+            await enterNested(node)
+            guard nestedChain.last == p else { return false }
+        }
+        if let node = listing?.node(at: target.path) { setFolder(node) }
+        return true
     }
 
     // MARK: Opening items
@@ -671,9 +684,9 @@ final class ArchiveViewModel: ObservableObject {
         }
     }
 
-    /// Extracts to a temp folder and opens with the default app (or `program`,
-    /// an .app or a command line tool); watches for edits.
-    func openOutside(_ node: ArchiveNode, program: String = "", fallbackApp: URL? = nil) {
+    /// Extracts to a temp folder and opens with the default app (or `app`, from
+    /// Open With); watches for edits to offer them back to the archive.
+    func openOutside(_ node: ArchiveNode, app: URL? = nil) {
         guard !node.isDirectory else { return }
         Task {
             guard let (root, urls) = await extractToTemp([node]), let url = urls.first else { return }
@@ -683,12 +696,19 @@ final class ArchiveViewModel: ObservableObject {
                                            fileURL: url, modified: mod))
                 startWatchTimer()
             }
-            ExternalProgram.open([url], program: program, fallbackApp: fallbackApp, window: window)
+            let openWith = { (app: URL) in
+                NSWorkspace.shared.open([url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+                    if let error { Task { @MainActor in Prompts.showError(error, title: String(localized: "Cannot open \(node.name)"), window: self.window) } }
+                }
+            }
+            if let app {
+                openWith(app)
+            } else if !NSWorkspace.shared.open(url) {
+                // No default application: let the user pick one.
+                OpenWithMenu.chooseApplication(window: window) { openWith($0) }
+            }
         }
     }
-
-    /// Temp folders of this window still in use (Tools › Delete Temporary Files keeps them).
-    var tempDirectoriesInUse: [URL] { tempDirectories + watched.map(\.root) }
 
     /// Extracts nodes (full paths) to a fresh temp dir. Returns the root and file URLs.
     func extractToTemp(_ nodes: [ArchiveNode], title: String? = nil) async -> (URL, [URL])? {

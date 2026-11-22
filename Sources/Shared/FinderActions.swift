@@ -5,7 +5,6 @@ import Foundation
 /// main app via a URL.
 enum FinderAction: String, CaseIterable, Identifiable {
     case open
-    case openAs
     case extractFiles
     case extractHere
     case extractToFolder
@@ -34,7 +33,7 @@ enum FinderAction: String, CaseIterable, Identifiable {
 
     /// Shown only when at least one selected item looks like an archive.
     var needsArchive: Bool {
-        [.open, .openAs, .extractFiles, .extractHere, .extractToFolder, .test].contains(self)
+        [.open, .extractFiles, .extractHere, .extractToFolder, .test].contains(self)
     }
 
     /// Items of the "CRC SHA" submenu.
@@ -44,7 +43,6 @@ enum FinderAction: String, CaseIterable, Identifiable {
     func title(name: String?, multiple: Bool) -> String {
         switch self {
         case .open: return String(localized: "Open archive")
-        case .openAs: return String(localized: "Open archive as")
         case .extractFiles: return String(localized: "Extract files…")
         case .extractHere: return String(localized: "Extract Here")
         case .extractToFolder:
@@ -67,7 +65,6 @@ enum FinderAction: String, CaseIterable, Identifiable {
     /// Label used in Settings.
     var settingsTitle: String {
         switch self {
-        case .openAs: return String(localized: "Open archive ›")
         case .extractToFolder: return String(localized: "Extract to \"name/\"")
         case .addTo7z: return String(localized: "Add to \"name.7z\"")
         case .addToZip: return String(localized: "Add to \"name.zip\"")
@@ -121,18 +118,6 @@ enum HashMethods {
         "sha256", "sha512", "sha384", "sha224", "sha1", "sha2", "sha3", "sha", "md5", "blake2sp", "blake2s",
         "blake2b", "xxh64", "crc32", "crc64", "cksum", "sha3-256", "sha3-384", "sha3-512", "sha3-224",
     ]
-}
-
-/// Formats offered in "Open archive ›" (as in Windows 7-Zip): `*` = any handler,
-/// `#` = parser (finds embedded archives), `#:e` = parser with all signatures.
-enum OpenAsTypes {
-    static var all: [String] {
-        #if LITE
-        return ["*", "#", "#:e", "7z", "zip", "cab", "iso", "tar", "udf", "wim", "dmg", "hfs", "apfs", "xar", "squashfs"]
-        #else
-        return ["*", "#", "#:e", "7z", "zip", "cab", "rar", "iso", "tar", "udf", "wim", "dmg", "hfs", "apfs", "xar", "squashfs"]
-        #endif
-    }
 }
 
 /// Settings shared between the app (read/write) and the Finder extension (read-only,
@@ -207,27 +192,25 @@ enum FinderMenuSettings {
         return name
     }
 
-    /// sevenzipmanager://run?action=…&token=…[&type=…]&path=…&path=…
-    static func makeURL(action: FinderAction, paths: [URL], token: String, type: String? = nil) -> URL? {
+    /// sevenzipmanager://run?action=…&token=…&path=…&path=…
+    static func makeURL(action: FinderAction, paths: [URL], token: String) -> URL? {
         var c = URLComponents()
         c.scheme = urlScheme
         c.host = "run"
         c.queryItems = [URLQueryItem(name: "action", value: action.rawValue), URLQueryItem(name: "token", value: token)]
-            + (type.map { [URLQueryItem(name: "type", value: $0)] } ?? [])
             + paths.map { URLQueryItem(name: "path", value: $0.path) }
         return c.url
     }
 
-    static func parse(_ url: URL) -> (action: FinderAction, token: String, paths: [URL], type: String?)? {
+    static func parse(_ url: URL) -> (action: FinderAction, token: String, paths: [URL])? {
         guard url.scheme == urlScheme, let c = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let items = c.queryItems,
               let action = items.first(where: { $0.name == "action" })?.value.flatMap(FinderAction.init(rawValue:)) else {
             return nil
         }
         let token = items.first(where: { $0.name == "token" })?.value ?? ""
-        let type = items.first(where: { $0.name == "type" })?.value
         let paths = items.filter { $0.name == "path" }.compactMap(\.value).map { URL(fileURLWithPath: $0) }
-        return (action, token, paths, type)
+        return (action, token, paths)
     }
 }
 

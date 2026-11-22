@@ -10,37 +10,28 @@ Status:
 
 ## Keyboard shortcuts
 
-Windows shortcuts are mapped to Mac keys. In the file list the Windows keys work too: Return, ⇧Return and F2–F7.
+Finder's keys are used, not Windows' (F2–F7, Shift+Enter and the like were dropped):
 
-| Windows | Command | Mac |
-|---|---|---|
-| Enter | Open | Return, ⌘↓ |
-| Ctrl+PgDn | Open Inside | ⌥⌘↓ |
-| Shift+Enter | Open Outside | ⇧Return, ⇧⌘↓ |
-| F3 | View | ⌘Y, F3 (Space = Quick Look) |
-| F4 | Edit | ⌥⌘E, F4 |
-| F2 | Rename | ⌘R, F2 |
-| F5 / F6 | Copy To / Move To | ⌥⌘C, F5 / ⌥⌘V, F6 |
-| Del | Delete | ⌘⌫ |
-| Alt+Enter | Properties | ⌘I |
-| F7 | Create Folder | ⇧⌘N, F7 |
-| Ctrl+N | Create File | ⌥⌘N (⌘N stays New Archive) |
-| Ctrl+A / – / * | Select All / Deselect All / Invert | ⌘A / ⌥⌘A / ⇧⌘I |
-| Grey + / Grey − | Select… / Deselect… | ⌘= / ⌘− |
-| Ctrl+F3…F6 | Sort by Name / Type / Date / Size | ⌃⌥⌘1 / 2 / 5 / 6 (as in Finder) |
-| \ | Open Root Folder | ⌘\ |
-| Backspace | Up One Level | ⌘↑ (⌫ deletes the selection, as in Finder) |
-| Ctrl+R | Refresh | ⇧⌘R (⌘R is Rename, as on the Mac) |
-| Alt+Shift+0…9 / Alt+0…9 | Add to Favorites / open bookmark | ⌥⇧⌘0…9 / ⌥⌘0…9 (⌃digit switches Spaces in macOS) |
-| Ctrl+Z | Comment | no shortcut (⌘Z is Undo) |
-| F9 | 2 Panels | skipped |
+| Key | Command |
+|---|---|
+| Double-click, ⌘↓ | Open (folders, archives inside, files with their app) |
+| ⌥⌘↓ | Open Inside (archives with other extensions, e.g. .docx, .jar, .apk) |
+| Return | Rename |
+| Space, ⌘Y | Quick Look |
+| ⌘⌫ | Delete |
+| ⌘I | Get Info (Properties) |
+| ⇧⌘N | New Folder |
+| ⌘[ / ⌘] / ⌘↑ | Back / Forward / Enclosing Folder |
+| ⌘R | Refresh |
+| ⌥⌘A | Deselect All |
+| ⌃⌥⌘1 / 2 / 5 / 6 | Sort by Name / Type / Date / Size |
 
 ## Explorer context menu → Finder menu
 
 | Item | Status |
 |---|---|
 | Open archive | existing |
-| Open archive › (`*`, `#`, `#:e`, 7z, zip, cab, rar, iso, tar, udf, wim, dmg, hfs, apfs, xar, squashfs) | **done**. Opens with `-t<type>`. Archives opened this way are view-only. RAR is listed only in Full. |
+| Open archive › (`*`, `#`, 7z, zip, …) | **dropped** (see below) |
 | Extract files… / Extract Here / Extract to "name/" | existing |
 | Test archive | existing |
 | Add to archive… | existing |
@@ -82,7 +73,7 @@ Done as Marek decided:
 | Item | Status |
 |---|---|
 | Add, Extract, Test, Delete, Info | existing |
-| Copy, Move | **done**: Copy To… / Move To…. Move extracts the items, then deletes them from the archive. |
+| Copy, Move | **dropped** (see below) |
 | Address bar with Up button | existing (a breadcrumb path bar) |
 | Columns Name, Size, Packed Size, Modified, Attributes, CRC, Encrypted, Method | existing |
 | Columns Block, Folders, Files | **done** (sortable; right-click the header to hide them) |
@@ -92,19 +83,19 @@ Done as Marek decided:
 | Item | Status |
 |---|---|
 | Open | existing |
-| Open Inside, Open Inside *, Open Inside # | **done** (* and # open nested items with `-t*` / `-t#`, view-only) |
-| Open Outside | existing, plus the ⇧Return key |
-| View (F3) | **done**: the View program from Settings › Editor, else Quick Look |
-| Edit (F4) | **done**: the Editor program, else TextEdit (Windows: Notepad). Edits are written back like Open Outside. |
-| Diff (two files) | **done**: the Diff program, else `opendiff` (FileMerge) |
+| Open Inside | **done** (⌥⌘↓). Open Inside * / # **dropped** (see below) |
+| Open Outside | **mapped**: Open With › (see below) |
+| View (F3) | **mapped**: Quick Look (Space, ⌘Y) |
+| Edit (F4) | **mapped**: Open With › an editor; edits are written back as with double-click |
+| Diff (two files) | **dropped** (see below) |
 | Rename | existing |
-| Copy To… / Move To… | **done** |
+| Copy To… / Move To… | **dropped** (see below) |
 | Delete | existing |
 | Split file… / Combine files… | **done**: files on disk, name.001, .002, … The volume size accepts K/M/G. |
 | Properties | existing |
 | Comment… | **mapped**: shows the archive's or item's comment. 7zz has no switch to write comments. |
 | CRC › | existing; the methods list is extended |
-| Create Folder / Create File | Create File is **done**; Create Folder existing |
+| Create Folder / Create File | New Folder existing; Create File **dropped** |
 | Link… | **skipped**: creates file-system links on disk; there is no file-system panel here |
 | Alternate streams | **skipped**: 7zz on macOS does not expose extended attributes as streams |
 | Exit | existing (7-Zip › Quit) |
@@ -122,18 +113,18 @@ Done as Marek decided:
 
 | Item | Status |
 |---|---|
-| Large Icons / Small Icons | **mapped**: 32 or 16 pt icons in the list |
+| Large Icons / Small Icons | **dropped** (16 pt icons, as in Finder's list) |
 | List / Details | **mapped**: the list is always Details; NSTableView has no List or Icon mode here |
 | Sort by Name / Type / Date / Size / Unsorted | **done** (clicking a column header also sorts) |
 | Flat View | **done**: all files below the current folder, with relative paths |
 | 2 Panels (F9) | **skipped**: use two windows, or window tabs (Window › Merge All Windows) |
-| Time › date / minutes / seconds / 7 digits / UTC | **done**. "7 digits" shows 7zz's 100-ns value. **ns is skipped**: 7zz lists 7 digits at most. |
+| Time › date / minutes / seconds / 7 digits / UTC | **dropped**: dates as in Finder ("Today at 10:22", "3 Dec 2026 at 10:22") |
 | Toolbars › Archive / Standard Toolbar | **mapped**: one customizable toolbar (Customize Toolbar…) |
-| Toolbars › Show Buttons Text | **done** |
+| Toolbars › Show Buttons Text | **mapped**: right-click the toolbar (Icon and Text / Icon Only) |
 | Toolbars › Large Buttons | **skipped**: macOS toolbars have one size |
-| Open Root Folder | **done** (also leaves nested archives) |
-| Up One Level | existing |
-| Folders History… | **done**: a submenu of this window's visited folders, including folders inside nested archives |
+| Open Root Folder | **done**: Go › Top Level (also leaves nested archives) |
+| Up One Level | existing: Go › Enclosing Folder (⌘↑) |
+| Folders History… | **mapped**: Go › Back / Forward (⌘[ / ⌘]), also across nested archives; File › Open Recent for archives |
 | Refresh | existing |
 | Auto Refresh | **done**: a toggle; the list reloads when the archive changes on disk |
 
@@ -141,16 +132,16 @@ Done as Marek decided:
 
 | Item | Status |
 |---|---|
-| Add folder to Favorites as › Bookmark 0–9 | **done**: stores the archive, the nested archives entered and the folder |
-| Bookmark list with shortcuts | **done** (⌥⌘0–9) |
+| Add folder to Favorites as › Bookmark 0–9 | **dropped** (see below) |
+| Bookmark list with shortcuts | **dropped** |
 
 ## Tools and Help
 
 | Item | Status |
 |---|---|
-| Options… | existing (Settings…, ⌘,; also Tools › Options…) |
+| Options… | existing (7-Zip › Settings…, ⌘,) |
 | Benchmark | **done**: runs `7zz b` with Cancel, then shows the report |
-| Delete Temporary Files… | **done**: removes temp folders no open window uses, after a confirmation |
+| Delete Temporary Files… | **dropped**: the app removes its temp files on quit and, after a crash, on the next launch |
 | Help › Contents… | **mapped**: opens 7-zip.org |
 | About 7-Zip | existing (app menu and Help) |
 
@@ -165,13 +156,13 @@ Done as Marek decided:
 | 7-Zip: Eliminate duplication of root folder | **done**: a Settings toggle (Extraction tab) |
 | 7-Zip: Propagate Zone.Id (No / Yes / Office files) | **mapped**: copies the archive's `com.apple.quarantine` attribute to the extracted files (Extract, Extract Here/To, Copy To, drag out, files opened from the archive). Default: Yes. |
 | 7-Zip: context menu items checklist | existing; the new items are added |
-| Folders: working folder System temp / Current / Specified, Use for removable drives only | **done** (7zz `-w` when updating archives) |
-| Editor: View, Editor, Diff programs | **done** (an .app or a command line tool) |
-| Settings: Show ".." item | **done** |
+| Folders: working folder, temp folder | **dropped**: the system temp folder is used |
+| Editor: View, Editor, Diff programs | **dropped**: Open With › |
+| Settings: Show ".." item | **dropped** (Go › Enclosing Folder, ⌘↑) |
 | Settings: Show real file icons | **done** |
 | Settings: Full row select | **mapped**: always on (macOS lists) |
-| Settings: Show grid lines | **done** |
-| Settings: Single-click to open an item | **done** |
+| Settings: Show grid lines | **dropped** |
+| Settings: Single-click to open an item | **dropped** |
 | Settings: Alternative selection mode | **skipped**: Windows-specific (Insert/Space marking); macOS selection uses ⌘/⇧-click |
 | Settings: Show system menu | **skipped**: no Windows system menu on macOS |
 | Settings: Use large memory pages | **skipped**: a Windows privilege; not available to 7zz on macOS |
@@ -179,3 +170,19 @@ Done as Marek decided:
 | Language | existing |
 
 Already matching before this audit: Extract conflict handling and Auto Rename.
+
+## Dropped for macOS idiom
+
+Marek decided to follow macOS conventions where Windows 7-Zip's way only adds
+options a Mac user does not expect:
+
+- **View / Edit / Open Outside / Diff and Settings › Editor** → **Open With ›** in the File menu and the list's menu: the apps that open the file type (default first) and Other…. Files are extracted to a temp folder like a double-click, and saved changes are offered back to the archive. Quick Look (Space, ⌘Y) replaces View.
+- **Open Inside * / # and Finder "Open archive ›"** → one **Open Inside** (⌥⌘↓) for archives with other extensions (.docx, .jar, .apk…). 7-Zip detects the format itself.
+- **F2–F7, Shift+Enter, Grey +/−, ⌘\\** → Finder keys (table above).
+- **Favorites (Bookmarks 0–9) and Folders History** → Go › Back / Forward / Enclosing Folder and File › Open Recent.
+- **Copy To / Move To** (menu and toolbar) → Extract, or drag items to Finder.
+- **Create File** → removed; New Folder stays.
+- **Settings › Folders** (working folder, temp folder) and **Tools › Delete Temporary Files** → the system temp folder; each running copy of the app uses its own folder, removed on quit and, if the app did not quit normally, on the next launch.
+- **List options** (".." item, single-click to open, grid lines, Large/Small Icons, date formats) → Finder's list behaviour.
+
+Old settings of these features are removed from the app's preferences on launch.

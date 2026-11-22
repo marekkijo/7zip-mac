@@ -236,13 +236,25 @@ enum AppLanguage {
             : "\(native.prefix(1).capitalized + native.dropFirst()) — \(local)"
     }
 
+    /// Picker tag of "System default".
+    static let systemTag = "system"
+
+    /// The Language picker's value: the override if the app has that
+    /// translation (pl-PL → pl), else "System default".
+    static var pickerValue: String {
+        guard let o = override else { return systemTag }
+        if available.contains(o) { return o }
+        return available.first { o.hasPrefix($0 + "-") || o.hasPrefix($0 + "_") } ?? systemTag
+    }
+
     /// nil = follow the system.
     static var override: String? {
         get {
-            // Only the app domain: AppleLanguages in UserDefaults.standard also
-            // returns the global value, which is not an override.
-            let v = CFPreferencesCopyAppValue("AppleLanguages" as CFString, kCFPreferencesCurrentApplication) as? [String]
-            return v?.first
+            // Only the app's own domain: UserDefaults.standard and
+            // CFPreferencesCopyAppValue fall back to the global AppleLanguages
+            // (e.g. "en-US"), which is the system language, not an override.
+            let domain = Bundle.main.bundleIdentifier.flatMap { UserDefaults.standard.persistentDomain(forName: $0) }
+            return (domain?["AppleLanguages"] as? [String])?.first
         }
         set {
             if let newValue {

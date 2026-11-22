@@ -159,12 +159,14 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
   Files, Size and "<ALG> checksum for data / for data and names". Right-click or ⌘C copies a
   value, and *Copy All* copies everything. Double-click shows the full value word-wrapped.
   Without an archive window, File › CRC SHA asks for files on disk.
-- **Windows 7-Zip menus:** File (= the list's context menu), Edit, View, Favorites, Tools,
-  with Mac shortcuts. The Windows keys also work in the list: Return, ⇧Return, F2–F7. Copy
-  To / Move To, View / Edit / Diff with your own programs, Open Inside * / #, Create File,
-  Split / Combine files, select by mask or type, Flat View, Time format, Folders History,
-  Bookmarks 0–9, Benchmark, Delete Temporary Files. Columns include Block, Folders and Files.
-  The full list, with what is mapped differently or skipped, is in
+- **Menus like Finder's:** File, Edit, View, Go, plus Archive and Tools, with Finder keys:
+  Return renames, ⌘↓ or double-click opens, Space or ⌘Y is Quick Look, ⌘⌫ deletes, ⌘I is
+  Get Info, ⇧⌘N is New Folder, ⌘[ / ⌘] / ⌘↑ go Back / Forward / up. **Open With ›** lists
+  the apps for the file type (default first, Other…); saved changes go back to the archive.
+  **Open Inside** (⌥⌘↓) opens archives with other extensions (.docx, .jar, .apk). Also:
+  Split / Combine files, select by mask or type, Flat View, Comment, Benchmark. The Block,
+  Folders and Files columns can be shown from the column header's menu. What was taken from
+  Windows 7-Zip, and what was dropped for the Mac way, is in
   [docs/windows-parity-gaps.md](docs/windows-parity-gaps.md).
 - **Quarantine:** files extracted from a downloaded archive get its `com.apple.quarantine`
   attribute (7-Zip's *Propagate Zone.Id*: No / Yes / Office files, in Settings › Extraction).
@@ -217,7 +219,7 @@ Finder's right-click menu. You can switch it to a flat menu in Settings. Command
 
 These are in Windows 7-Zip's order:
 
-- **Archives only:** Open archive, Open archive › (`*`, `#`, 7z, zip, …), Extract files…,
+- **Archives only:** Open archive, Extract files…,
   Extract Here, Extract to "name/" (each archive to its own folder when several are selected),
   and Test archive.
 - **Any selection:** Add to archive…, Compress and email…, Add to "name.7z", Compress to
@@ -263,20 +265,19 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
     (“name 2”) when the folder exists, like Archive Utility (off by default: 7-Zip merges and
     asks before replacing); Eliminate duplication of root folder; quarantine propagation
     (Zone.Id); max RAM for extraction (`-smemx`)
-  - **Finder Menu:** extension status, cascaded/flat menu, icons in the menu, items
+  - **Finder Menu:** extension status, cascaded/flat menu, icons in the menu, items (CRC SHA
+    items in a collapsible group)
   - **Permissions:** Finder extension, default app per format, Files & Folders; each with its
     status, a button to the exact System Settings pane and instructions. Pane names follow the
     macOS system language (EN/PL), not the app's language. Shown once on first run, and from
     the app menu (*Permissions & Setup…*). Mail (*Compress and email*) uses the Share service
     and needs no Automation permission; Full Disk Access and notifications are not used
-  - **Folders:** working folder for updates (System temp / Current / Specified, removable
-    drives only; `7zz -w`), temp folder
-  - **Editor:** View, Editor and Diff programs (an .app or a command line tool)
-  - **List:** Show ".." item, real file icons, grid lines, single-click to open
+  - **List:** real file icons; *Ask before adding dropped files*
   - **Advanced:** editing files in archives (auto-update); *Delete files after compression*
     moves the files to the Trash (default, no prompt) or deletes them permanently, with *Warn
     before deleting* (default on; the warning has *Don't ask again*)
-- Temp files go to `<temp>/7-Zip/` and are removed when the app quits.
+- Temp files go to `<temp>/7-Zip/<process id>/` and are removed when the app quits (after a
+  crash, on the next launch).
 
 ### Languages
 

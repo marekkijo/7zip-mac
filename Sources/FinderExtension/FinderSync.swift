@@ -32,7 +32,7 @@ final class FinderSync: FIFinderSync {
         let all = FinderAction.allCases
         for action in all where !hidden.contains(action) {
             if action.needsArchive && archives.isEmpty { continue }
-            if (action == .open || action == .openAs) && archives.count != 1 { continue }
+            if action == .open && archives.count != 1 { continue }
             if action == .testChecksum && checksumFiles.isEmpty { continue }
             let name: String?
             switch action {
@@ -45,17 +45,6 @@ final class FinderSync: FIFinderSync {
                                   action: #selector(runAction(_:)), keyEquivalent: "")
             item.target = self
             item.tag = all.firstIndex(of: action) ?? 0
-            if action == .openAs {
-                let sub = NSMenu(title: item.title)
-                for (i, t) in OpenAsTypes.all.enumerated() {
-                    let ti = NSMenuItem(title: t, action: #selector(runAction(_:)), keyEquivalent: "")
-                    ti.target = self
-                    ti.tag = Self.openAsTagBase + i
-                    sub.addItem(ti)
-                }
-                item.action = nil
-                item.submenu = sub
-            }
             if action.isChecksum {
                 if action == .checksumFile || action == .testChecksum, !checksums.isEmpty,
                    !checksums.contains(where: \.isSeparatorItem) {
@@ -93,28 +82,16 @@ final class FinderSync: FIFinderSync {
         return menu
     }
 
-    /// Tags of the "Open archive ›" type items (index into OpenAsTypes.all).
-    static let openAsTagBase = 1000
-
     @objc func runAction(_ sender: NSMenuItem) {
         let all = FinderAction.allCases
-        var type: String?
-        let action: FinderAction
-        if sender.tag >= Self.openAsTagBase {
-            let i = sender.tag - Self.openAsTagBase
-            guard i < OpenAsTypes.all.count else { return }
-            action = .openAs
-            type = OpenAsTypes.all[i]
-        } else {
-            guard sender.tag >= 0, sender.tag < all.count else { return }
-            action = all[sender.tag]
-        }
+        guard sender.tag >= 0, sender.tag < all.count else { return }
+        let action = all[sender.tag]
         var urls = FIFinderSyncController.default().selectedItemURLs() ?? []
         if action.needsArchive { urls = urls.filter(FinderMenuSettings.isArchive) }
         if action == .testChecksum { urls = urls.filter(FinderMenuSettings.isChecksumFile) }
         guard !urls.isEmpty else { return }
         let token = settings.string(forKey: FinderMenuSettings.tokenKey) ?? ""
-        guard let url = FinderMenuSettings.makeURL(action: action, paths: urls, token: token, type: type) else { return }
+        guard let url = FinderMenuSettings.makeURL(action: action, paths: urls, token: token) else { return }
         NSWorkspace.shared.open(url)
     }
 

@@ -30,6 +30,8 @@ struct ArchiveTableView: NSViewRepresentable {
             c.minWidth = 40
             c.sortDescriptorPrototype = NSSortDescriptor(key: col.id, ascending: true)
             if col.alignRight { c.headerCell.alignment = .right }
+            // Block / Folders / Files: hidden until chosen from the header's menu.
+            c.isHidden = col.hiddenByDefault
             table.addTableColumn(c)
         }
         table.headerView?.menu = context.coordinator.makeHeaderMenu(for: table)
@@ -38,7 +40,6 @@ struct ArchiveTableView: NSViewRepresentable {
         table.delegate = context.coordinator
         table.target = context.coordinator
         table.doubleAction = #selector(Coordinator.doubleClicked(_:))
-        table.action = #selector(Coordinator.clicked(_:))
         context.coordinator.applySettings()
         context.coordinator.settingsObserver = NotificationCenter.default.addObserver(
             forName: AppSettings.didChange, object: nil, queue: .main) { [weak coordinator = context.coordinator] _ in
@@ -73,6 +74,7 @@ struct ArchiveTableView: NSViewRepresentable {
             let title: String
             let width: CGFloat
             var alignRight = false
+            var hiddenByDefault = false
         }
 
         static let columns: [Column] = [
@@ -84,36 +86,27 @@ struct ArchiveTableView: NSViewRepresentable {
             Column(id: "encrypted", title: String(localized: "Encrypted"), width: 70),
             Column(id: "method", title: String(localized: "Method"), width: 120),
             Column(id: "attributes", title: String(localized: "Attributes"), width: 110),
-            Column(id: "block", title: String(localized: "Block"), width: 60, alignRight: true),
-            Column(id: "folders", title: String(localized: "Folders"), width: 60, alignRight: true),
-            Column(id: "files", title: String(localized: "Files"), width: 60, alignRight: true),
+            Column(id: "block", title: String(localized: "Block"), width: 60, alignRight: true, hiddenByDefault: true),
+            Column(id: "folders", title: String(localized: "Folders"), width: 60, alignRight: true, hiddenByDefault: true),
+            Column(id: "files", title: String(localized: "Files"), width: 60, alignRight: true, hiddenByDefault: true),
         ]
 
         var model: ArchiveViewModel
         weak var table: NSTableView?
         var settingsObserver: NSObjectProtocol?
         private var shownItems: [ArchiveNode] = []
-        /// Settings › List: a ".." row above the items (not in the archive's root).
-        private var parentRow = false
-        private var rowOffset: Int { parentRow ? 1 : 0 }
 
-        /// The node shown in `row` (nil for the ".." row).
         func node(atRow row: Int) -> ArchiveNode? {
-            let i = row - rowOffset
-            return i >= 0 && i < shownItems.count ? shownItems[i] : nil
+            row >= 0 && row < shownItems.count ? shownItems[row] : nil
         }
 
         func row(of node: ArchiveNode) -> Int? {
-            shownItems.firstIndex(of: node).map { $0 + rowOffset }
+            shownItems.firstIndex(of: node)
         }
 
-        /// Settings › List and View menu options.
+        /// Settings › List options.
         func applySettings() {
             guard let table else { return }
-            table.gridStyleMask = AppSettings.showGridLines ? [.solidHorizontalGridLineMask, .solidVerticalGridLineMask] : []
-            table.usesAlternatingRowBackgroundColors = !AppSettings.showGridLines
-            table.rowSizeStyle = AppSettings.largeIcons ? .large : .default
-            if AppSettings.largeIcons { table.rowHeight = 36 }
             Self.iconCache.removeAll()
             shownItems = []
             sync()
@@ -126,22 +119,17 @@ struct ArchiveTableView: NSViewRepresentable {
             return q
         }()
         private static var iconCache: [String: NSImage] = [:]
-        private static var dateFormatters: [String: DateFormatter] = [:]
 
         init(model: ArchiveViewModel) { self.model = model }
 
         func sync() {
             guard let table else { return }
-            let wantParent = AppSettings.showParentItem && model.listing != nil
-                && (model.currentFolder?.parent != nil || model.isNested)
-            if shownItems.map(\.path) != model.items.map(\.path) || shownItems != model.items || wantParent != parentRow
-                || lastFlat != model.flatView {
+            if shownItems.map(\.path) != model.items.map(\.path) || shownItems != model.items || lastFlat != model.flatView {
                 shownItems = model.items
-                parentRow = wantParent
                 lastFlat = model.flatView
                 table.reloadData()
             }
-            let wanted = IndexSet(shownItems.enumerated().filter { model.selection.contains($0.element.path) }.map { $0.offset + rowOffset })
+            let wanted = IndexSet(shownItems.enumerated().filter { model.selection.contains($0.element.path) }.map(\.offset))
             if wanted != table.selectedRowIndexes {
                 isSyncingSelection = true
                 table.selectRowIndexes(wanted, byExtendingSelection: false)
@@ -158,10 +146,10 @@ struct ArchiveTableView: NSViewRepresentable {
 
         // MARK: Data source
 
-        func numberOfRows(in tableView: NSTableView) -> Int { shownItems.count + rowOffset }
+        func numberOfRows(in tableView: NSTableView) -> Int { shownItems.count }
 
         func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-            guard let col = tableColumn, row < shownItems.count + rowOffset else { return nil }
+            guard let col = tableColumn, row < shownItems.count else { return nil }
             let id = col.identifier
             let cell: NSTableCellView
             if let reused = tableView.makeView(withIdentifier: id, owner: nil) as? NSTableCellView {
@@ -198,13 +186,7 @@ struct ArchiveTableView: NSViewRepresentable {
                 }
             }
             let tf = cell.textField!
-            guard let node = node(atRow: row) else {
-                // ".." row
-                tf.stringValue = id.rawValue == "name" ? ".." : ""
-                tf.alignment = .left
-                cell.imageView?.image = id.rawValue == "name" ? Self.parentIcon : nil
-                return cell
-            }
+            guard let node = node(atRow: row) else { return cell }
             tf.alignment = Self.columns.first { $0.id == id.rawValue }?.alignRight == true ? .right : .left
             tf.font = ["size", "packedSize", "crc", "block", "folders", "files"].contains(id.rawValue)
                 ? .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular) : .systemFont(ofSize: NSFont.systemFontSize)
@@ -259,38 +241,22 @@ struct ArchiveTableView: NSViewRepresentable {
             if let cached = iconCache[key] { return cached }
             let type: UTType = node.isDirectory ? .folder : (real ? (UTType(filenameExtension: key) ?? .data) : .data)
             let img = NSWorkspace.shared.icon(for: type)
-            let side: CGFloat = AppSettings.largeIcons ? 32 : 16
-            img.size = NSSize(width: side, height: side)
+            img.size = NSSize(width: 16, height: 16)
             iconCache[key] = img
             return img
         }
 
-        static var parentIcon: NSImage? {
-            NSImage(systemSymbolName: "arrow.turn.left.up", accessibilityDescription: "..")
-        }
+        /// Modified column as in Finder: "Today at 10:22", "3 Dec 2026 at 10:22".
+        private static let dateFormatter: DateFormatter = {
+            let f = DateFormatter()
+            f.dateStyle = .medium
+            f.timeStyle = .short
+            f.doesRelativeDateFormatting = true
+            return f
+        }()
 
-        /// Modified column per View › Time (date / minutes / seconds / 7 digits, local or UTC).
         static func formatDate(_ node: ArchiveNode) -> String {
-            let format = AppSettings.dateFormat
-            if format == .full, !AppSettings.dateUTC, let raw = node.entry?.modifiedText, !raw.isEmpty { return raw }
-            guard let date = node.modified else { return "" }
-            let pattern: String
-            switch format {
-            case .date: pattern = "yyyy-MM-dd"
-            case .minutes: pattern = "yyyy-MM-dd HH:mm"
-            case .seconds: pattern = "yyyy-MM-dd HH:mm:ss"
-            case .full: pattern = "yyyy-MM-dd HH:mm:ss.SSS"
-            }
-            let key = pattern + (AppSettings.dateUTC ? "Z" : "")
-            let f = dateFormatters[key] ?? {
-                let f = DateFormatter()
-                f.locale = Locale(identifier: "en_US_POSIX")
-                f.timeZone = AppSettings.dateUTC ? TimeZone(identifier: "UTC") : .current
-                f.dateFormat = pattern
-                dateFormatters[key] = f
-                return f
-            }()
-            return f.string(from: date) + (AppSettings.dateUTC ? " UTC" : "")
+            node.modified.map(dateFormatter.string(from:)) ?? ""
         }
 
         // MARK: Selection / sorting
@@ -310,13 +276,7 @@ struct ArchiveTableView: NSViewRepresentable {
         @objc func doubleClicked(_ sender: NSTableView) {
             let row = sender.clickedRow
             guard row >= 0 else { return }
-            if let node = node(atRow: row) { model.open(node) } else if parentRow && row == 0 { model.goUp() }
-        }
-
-        /// Settings › List › Single-click to open an item.
-        @objc func clicked(_ sender: NSTableView) {
-            guard AppSettings.singleClickOpen, NSEvent.modifierFlags.intersection([.command, .shift]).isEmpty else { return }
-            doubleClicked(sender)
+            if let node = node(atRow: row) { model.open(node) }
         }
 
         // MARK: Drag out (file promises)
@@ -399,28 +359,24 @@ struct ArchiveTableView: NSViewRepresentable {
             typealias W = ArchiveWindowController
             let files = sel.filter { !$0.isDirectory }
             add(String(localized: "Open"), #selector(W.openSelected(_:)), enabled: !sel.isEmpty)
-            add(String(localized: "Open Inside"), #selector(W.openInside(_:)), enabled: sel.count == 1)
-            add(String(localized: "Open Inside *"), #selector(W.openInsideAny(_:)), enabled: sel.count == 1)
-            add(String(localized: "Open Inside #"), #selector(W.openInsideParser(_:)), enabled: sel.count == 1)
-            add(String(localized: "Open Outside"), #selector(W.openOutside(_:)), enabled: !files.isEmpty)
-            add(String(localized: "View"), #selector(W.view(_:)), enabled: !files.isEmpty)
-            add(String(localized: "Edit"), #selector(W.edit(_:)), enabled: !files.isEmpty)
-            if files.count == 2 { add(String(localized: "Diff"), #selector(W.diff(_:))) }
+            add(String(localized: "Open Inside"), #selector(W.openInside(_:)), enabled: sel.count == 1 && files.count == 1)
+            let openWith = NSMenuItem(title: String(localized: "Open With"), action: nil, keyEquivalent: "")
+            openWith.submenu = OpenWithMenu.make(for: files)
+            openWith.isEnabled = !files.isEmpty
+            menu.addItem(openWith)
+            add(String(localized: "Quick Look"), #selector(W.quickLook(_:)), enabled: !files.isEmpty)
             menu.addItem(.separator())
             add(String(localized: "Rename"), #selector(W.rename(_:)), enabled: model.canModify && sel.count == 1)
-            add(String(localized: "Copy To…"), #selector(W.copyTo(_:)), enabled: !model.items.isEmpty)
-            add(String(localized: "Move To…"), #selector(W.moveTo(_:)), enabled: model.canModify && !model.items.isEmpty)
             add(String(localized: "Delete"), #selector(W.delete(_:)), enabled: model.canModify && !sel.isEmpty)
             menu.addItem(.separator())
             add(String(localized: "Extract…"), #selector(W.extract(_:)))
             add(String(localized: "Test"), #selector(W.test(_:)))
             menu.addItem(.separator())
-            add(String(localized: "Properties"), #selector(W.info(_:)))
+            add(String(localized: "Get Info"), #selector(W.info(_:)))
             add(String(localized: "Comment…"), #selector(W.comment(_:)))
             menu.addItem(ChecksumMethod.menuItem())
             menu.addItem(.separator())
             add(String(localized: "Create Folder"), #selector(W.newFolder(_:)), enabled: model.canAddFiles)
-            add(String(localized: "Create File"), #selector(W.createFile(_:)), enabled: model.canAddFiles)
         }
 
         func makeHeaderMenu(for table: NSTableView) -> NSMenu {
@@ -450,34 +406,22 @@ final class ArchiveNSTableView: NSTableView, QLPreviewPanelDataSource, QLPreview
 
     private var model: ArchiveViewModel? { coordinator?.model }
 
+    /// Finder keys: Return renames, ⌘↓ opens, ⌘↑ goes up, Space is Quick Look,
+    /// ⌘⌫ deletes. (⌘[ / ⌘] and the rest come from the menus.)
     override func keyDown(with event: NSEvent) {
         guard let model else { return super.keyDown(with: event) }
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
         switch event.keyCode {
-        case 36, 76 where flags.contains(.shift): // Shift-Return: Open Outside
-            model.selectedNodes.filter { !$0.isDirectory }.forEach { model.openOutside($0) }
-        case 36, 76: // Return, Enter (on the ".." row: up)
-            if model.selection.isEmpty, selectedRow == 0, AppSettings.showParentItem { model.goUp() } else { model.openSelection() }
+        case 36, 76 where flags.isEmpty: // Return, Enter
+            if model.canModify && model.selectedNodes.count == 1 { model.renameSelection() } else { NSSound.beep() }
         case 49 where flags.isEmpty: // Space
             toggleQuickLook()
-        case 51 where flags.isEmpty || flags == .command: // Delete / Cmd-Delete
-            if model.canModify && !model.selectedNodes.isEmpty { model.deleteSelection() } else if flags.isEmpty { model.goUp() }
-        case 125 where flags.contains(.command): // Cmd-Down
+        case 51 where flags == .command: // Cmd-Delete
+            if model.canModify && !model.selectedNodes.isEmpty { model.deleteSelection() } else { NSSound.beep() }
+        case 125 where flags == .command: // Cmd-Down
             model.openSelection()
-        case 126 where flags.contains(.command): // Cmd-Up
+        case 126 where flags == .command: // Cmd-Up
             model.goUp()
-        case 120: // F2
-            model.renameSelection()
-        case 99: // F3: View
-            (window?.windowController as? ArchiveWindowController)?.view(nil)
-        case 118: // F4: Edit
-            model.editSelection()
-        case 96: // F5: Copy To
-            model.copyTo(move: false)
-        case 97: // F6: Move To
-            model.copyTo(move: true)
-        case 98: // F7: Create Folder
-            model.createFolder()
         default:
             super.keyDown(with: event)
         }
