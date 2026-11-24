@@ -135,7 +135,28 @@ let sets: [IconSet] = [
             band: { _ in 0xF4F6FA },
             label: { f in luminance(f.colour) > 0.55 ? mix(f.colour, 0x000000, 0.3) : f.colour },
             accentBar: { _ in nil }, tinyTextBar: true),
+    // 5b. Accent Light: white page, light label window.
+    IconSet(id: "accent-light", title: "5b · Accent Light",
+            pageTop: { _ in 0xFFFFFF }, pageBottom: { _ in 0xE9EBEF },
+            fold: { f in (mix(f.colour, 0xFFFFFF, 0.2), mix(f.colour, 0x000000, 0.2)) },
+            edge: { _ in (0x000000, 0.16) },
+            mark: { _ in (0x1C1C1E, 0.88) }, markPanelText: { _ in 0xFFFFFF },
+            band: { _ in 0xE3E6EB },
+            label: { f in luminance(f.colour) > 0.55 ? mix(f.colour, 0x000000, 0.35) : mix(f.colour, 0x000000, 0.08) },
+            accentBar: { _ in nil }, tinyTextBar: true),
+    // 5c. Accent Dark: near-black page, dark label window, brightened family colours.
+    IconSet(id: "accent-dark", title: "5c · Accent Dark",
+            pageTop: { _ in 0x3A3A3E }, pageBottom: { _ in 0x09090A },
+            fold: { f in (mix(f.colour, 0xFFFFFF, 0.3), mix(f.colour, 0x000000, 0.15)) },
+            edge: { _ in (0x6A6A70, 0.8) },
+            mark: { _ in (0xFFFFFF, 0.92) }, markPanelText: { _ in 0x0B0B0D },
+            band: { _ in 0x1E1E21 },
+            label: { f in mix(f.colour, 0xFFFFFF, 0.28) },
+            accentBar: { _ in nil }, tinyTextBar: true),
 ]
+
+/// Sets shown in sheet-all.png (the Accent variants have their own sheet).
+let mainSets = ["graphite", "light", "dark", "classic", "accent"]
 
 // MARK: Drawing
 
@@ -357,6 +378,7 @@ func drawSmallRows(_ ctx: CGContext, _ set: IconSet, origin: CGPoint, cell: CGFl
 
 func preview(_ outDir: URL) {
 let cell: CGFloat = 540
+var sheets: [String: NSBitmapImageRep] = [:]
 for set in sets {
     let dir = outDir.appendingPathComponent(set.id, isDirectory: true)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -382,18 +404,27 @@ for set in sets {
     }
     drawSmallRows(ctx, set, origin: CGPoint(x: 40, y: 340), cell: cell)
     png(rep, outDir.appendingPathComponent("sheet-\(set.id).png"))
-    // A small strip for the README (docs/icon-sets/<set>.png): 128 px icons.
-    let (strip, sctx) = newBitmap(Int(136 * CGFloat(formats.count)), 136)
-    for (k, fmt) in formats.enumerated() {
-        sctx.draw(renderIcon(set, fmt.label, Family.of(fmt.ext), px: 256).cgImage!,
-                  in: CGRect(x: 4 + 136 * CGFloat(k), y: 4, width: 128, height: 128))
-    }
-    png(strip, outDir.appendingPathComponent("strip-\(set.id).png"))
+    sheets[set.id] = rep
     print("wrote sheet-\(set.id).png")
+}
+
+// Accent variants: the three set sheets stacked.
+do {
+    let parts = ["accent", "accent-light", "accent-dark"].compactMap { sheets[$0] }
+    let w = parts.map(\.pixelsWide).max() ?? 0, h = parts.map(\.pixelsHigh).reduce(0, +)
+    let (rep, ctx) = newBitmap(w, h)
+    var y = h
+    for part in parts {
+        y -= part.pixelsHigh
+        ctx.draw(part.cgImage!, in: CGRect(x: 0, y: y, width: part.pixelsWide, height: part.pixelsHigh))
+    }
+    png(rep, outDir.appendingPathComponent("sheet-accent-variants.png"))
+    print("wrote sheet-accent-variants.png")
 }
 
 // Combined sheet: one row per set (256 px icons, then 32 and 16 px).
 do {
+    let sets = sets.filter { mainSets.contains($0.id) }
     let rowH: CGFloat = 330, iconCell: CGFloat = 300
     let w = Int(260 + iconCell * CGFloat(formats.count) + 40), h = Int(rowH * CGFloat(sets.count) + 90)
     let (rep, ctx) = newBitmap(w, h)
