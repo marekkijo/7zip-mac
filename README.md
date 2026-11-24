@@ -88,7 +88,7 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
 | `Sources/FinderExtension` | Finder Sync extension (sandboxed), Finder context menu |
 | `Sources/Shared` | Finder action definitions and URL format, shared by the app and the extension |
 | `Tools/gen_formats.py` | The list of formats: generates `Sources/App/Info-Full.plist`, `Info-Lite.plist` (document types, imported UTIs), `Sources/Shared/ArchiveFormats.swift` and `Tools/doc-icons.txt` |
-| `Tools/make_doc_icons.swift` | Renders the per-format document icons at build time |
+| `Tools/make_doc_icons.swift` | Renders the per-format document icons at build time (set: `DOC_ICON_SET`, default `graphite`) and preview sheets (`--preview`) |
 | `Tools/make_menu_icon.swift` | Renders the monochrome Finder menu icon |
 | `Tools/fetch_7zz.sh`, `Tools/bundle_7zz.sh` | Official 7zz for the Full variant (download; build phase) |
 | `Tools/clean_registrations.sh` | Removes stale LaunchServices / PlugInKit registrations |
@@ -108,8 +108,12 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
   system images, squashfs, cab, msi, chm, arj, lzh/lha, cpio, rpm, deb, jar/war/ear, apk, xpi,
   xar, split volumes `.001` (`.7z.001`, `.zip.001`) and `.z01`, and in Full also rar and
   `.r00`–`.r99`. Formats 7-Zip can update have the *Editor* role, the rest *Viewer*.
-- Each format has its own document icon (graphite page with the 7-Zip mark and the format
-  label). Finder shows it when 7-Zip is the default app for that format (Settings ›
+- Each format has its own document icon: a graphite page with the 7-Zip mark and the format
+  label; the folded corner and a bar under the label show the format family (7z green, zip
+  yellow, rar purple, tar and compressors orange, disk images silver, packages blue, split
+  volumes teal). Other sets can be built with the `DOC_ICON_SET` build setting: `light`,
+  `dark`, `classic`, `accent` (`swift Tools/make_doc_icons.swift --preview build/icon-previews`
+  renders preview sheets of all sets). Finder shows it when 7-Zip is the default app for that format (Settings ›
   Permissions › *Set as Default…*).
 - A table with Name, Size, Packed Size, Modified, CRC, Encrypted, Method and Attributes. You can
   sort, resize and reorder columns, and right-click the header to show or hide them. Folders

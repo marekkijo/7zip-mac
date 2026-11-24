@@ -73,6 +73,9 @@ targets:
         PRODUCT_NAME: "7-Zip"
         PRODUCT_MODULE_NAME: SevenZipManager
         PRODUCT_BUNDLE_IDENTIFIER: com.marekkijo.SevenZipManager
+        # Document icon set: graphite (default), light, dark, classic or accent.
+        # Override per build: xcodebuild … DOC_ICON_SET=accent.
+        DOC_ICON_SET: graphite
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         ENABLE_HARDENED_RUNTIME: YES
