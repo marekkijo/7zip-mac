@@ -95,8 +95,8 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
 | `Tools/l10n/` | Builds `Sources/Shared/Localizable.xcstrings` from 7-Zip's `Lang/*.txt` and the Polish app strings |
 | `Tests/SevenZipKitTests` | Engine and parser tests |
 | `Sources/Shared/Assets.xcassets` | App icon, Graphite (app + Finder extension) and Finder menu icon |
-| `Sources/App/IconVariants.xcassets` | Dark / Graphite / Light Dock icons for Settings › Appearance (runtime only; the bundle icon is unchanged) |
-| `Tools/make_icon.swift` | Vector source of the icons: `swift Tools/make_icon.swift graphite out.png 1024` (dark, graphite, light) |
+| `Sources/App/IconVariants.xcassets` | Dock icons for Settings › Appearance: Graphite (default), Dark, Light, Blue, Green, Orange, Purple, Classic, Glass (runtime only; the bundle icon is unchanged) |
+| `Tools/make_icon.swift` | Vector source of the icons: `swift Tools/make_icon.swift graphite out.png 1024` (graphite, dark, light, blue, green, orange, purple, classic, glass) |
 
 ## Features
 
@@ -112,7 +112,7 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
   label; the folded corner and a bar under the label show the format family (7z green, zip
   yellow, rar purple, tar and compressors orange, disk images silver, packages blue, split
   volumes teal). Other sets can be built with the `DOC_ICON_SET` build setting: `light`,
-  `dark`, `classic`, `accent` (`swift Tools/make_doc_icons.swift --preview build/icon-previews`
+  `dark`, `classic`, `accent`, `accent-light`, `accent-dark` (`swift Tools/make_doc_icons.swift --preview build/icon-previews`
   renders preview sheets of all sets). Finder shows it when 7-Zip is the default app for that format (Settings ›
   Permissions › *Set as Default…*).
 - A table with Name, Size, Packed Size, Modified, CRC, Encrypted, Method and Attributes. You can

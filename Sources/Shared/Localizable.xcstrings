@@ -11841,6 +11841,16 @@
         }
       }
     },
+    "Blue": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niebieska"
+          }
+        }
+      }
+    },
     "Bring All to Front": {
       "localizations": {
         "pl": {
@@ -15515,6 +15525,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wybierz…"
+          }
+        }
+      }
+    },
+    "Classic": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasyczna"
           }
         }
       }
@@ -42801,6 +42821,16 @@
         }
       }
     },
+    "Glass": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szklana"
+          }
+        }
+      }
+    },
     "Go": {
       "localizations": {
         "pl": {
@@ -42827,6 +42857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grafit"
+          }
+        }
+      }
+    },
+    "Green": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zielona"
           }
         }
       }
@@ -53921,6 +53961,16 @@
         }
       }
     },
+    "Orange": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomarańczowa"
+          }
+        }
+      }
+    },
     "Original files:": {
       "localizations": {
         "pl": {
@@ -60833,6 +60883,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "內容(R)"
+          }
+        }
+      }
+    },
+    "Purple": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fioletowa"
           }
         }
       }

@@ -263,7 +263,7 @@ enum AppSettings {
 /// rewriting the signed bundle's icon would break its code signature.
 @MainActor
 enum AppIconStyle: String, CaseIterable, Identifiable {
-    case dark, graphite, light
+    case graphite, dark, light, blue, green, orange, purple, classic, glass
 
     static let key = "AppIconStyle"
     static let defaultStyle: AppIconStyle = .graphite
@@ -274,6 +274,12 @@ enum AppIconStyle: String, CaseIterable, Identifiable {
         case .dark: return String(localized: "Dark")
         case .graphite: return String(localized: "Graphite")
         case .light: return String(localized: "Light")
+        case .blue: return String(localized: "Blue")
+        case .green: return String(localized: "Green")
+        case .orange: return String(localized: "Orange")
+        case .purple: return String(localized: "Purple")
+        case .classic: return String(localized: "Classic")
+        case .glass: return String(localized: "Glass")
         }
     }
 

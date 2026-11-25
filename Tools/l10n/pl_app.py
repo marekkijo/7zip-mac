@@ -346,4 +346,10 @@ PL = {
     "See folders you viewed previously (⌘[)": "Pokaż poprzednio oglądane foldery (⌘[)",
     "Sort By": "Sortuj według",
     "Top Level": "Najwyższy poziom",
+    "Blue": "Niebieska",
+    "Green": "Zielona",
+    "Orange": "Pomarańczowa",
+    "Purple": "Fioletowa",
+    "Classic": "Klasyczna",
+    "Glass": "Szklana",
 }

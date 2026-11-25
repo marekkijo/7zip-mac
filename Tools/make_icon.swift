@@ -1,5 +1,6 @@
 // Renders the 7-Zip app icon as vector drawing (CoreGraphics/AppKit).
-// Usage: swift Tools/make_icon.swift <variant: dark|light|graphite> <out.png> [size]
+// Usage: swift Tools/make_icon.swift <variant> <out.png> [size]
+// Variants: dark, graphite, light, blue, green, orange, purple, classic, glass.
 import AppKit
 
 let args = CommandLine.arguments
@@ -41,12 +42,24 @@ struct Palette {
     var mark: UInt32          // the "7" and the panel
     var panelText: UInt32     // "zip" on the panel
     var rim: UInt32
+    var lightBody = false     // light body: dark outline, lighter shadows
+    var border: CGFloat = 0   // solid outline in the mark colour (classic)
+    var bodyAlpha: CGFloat = 1 // translucent body (glass)
 }
 
 let palettes: [String: Palette] = [
     "dark": Palette(bodyTop: 0x3A3A3E, bodyBottom: 0x050506, glossAlpha: 0.16, mark: 0xFFFFFF, panelText: 0x0B0B0D, rim: 0x6A6A70),
     "graphite": Palette(bodyTop: 0x2E3440, bodyBottom: 0x0B0E14, glossAlpha: 0.14, mark: 0xF4F6FA, panelText: 0x1A1F2A, rim: 0x5B6478),
-    "light": Palette(bodyTop: 0xFFFFFF, bodyBottom: 0xDADDE2, glossAlpha: 0.0, mark: 0x111113, panelText: 0xFFFFFF, rim: 0xFFFFFF),
+    "light": Palette(bodyTop: 0xFFFFFF, bodyBottom: 0xDADDE2, glossAlpha: 0.0, mark: 0x111113, panelText: 0xFFFFFF, rim: 0xFFFFFF,
+                     lightBody: true),
+    "blue": Palette(bodyTop: 0x4C8DF6, bodyBottom: 0x16368A, glossAlpha: 0.14, mark: 0xFFFFFF, panelText: 0x16368A, rim: 0x9CC2FF),
+    "green": Palette(bodyTop: 0x3CCB7F, bodyBottom: 0x0D5A34, glossAlpha: 0.14, mark: 0xFFFFFF, panelText: 0x0D5A34, rim: 0x9BE7BD),
+    "orange": Palette(bodyTop: 0xFFA14A, bodyBottom: 0xB8400C, glossAlpha: 0.14, mark: 0xFFFFFF, panelText: 0x9A3410, rim: 0xFFC79A),
+    "purple": Palette(bodyTop: 0xA766F2, bodyBottom: 0x43198A, glossAlpha: 0.14, mark: 0xFFFFFF, panelText: 0x43198A, rim: 0xD2B2FA),
+    "classic": Palette(bodyTop: 0xFFFFFF, bodyBottom: 0xF2F2F2, glossAlpha: 0.0, mark: 0x000000, panelText: 0xFFFFFF, rim: 0xFFFFFF,
+                       lightBody: true, border: 34),
+    "glass": Palette(bodyTop: 0xBFD2E8, bodyBottom: 0x58779C, glossAlpha: 0.4, mark: 0xFFFFFF, panelText: 0x4A6688, rim: 0xFFFFFF,
+                     bodyAlpha: 0.78),
 ]
 let pal = palettes[variant] ?? palettes["dark"]!
 
@@ -70,15 +83,23 @@ let bodyPath = squircle(body, radius: 185)
 ctx.saveGState()
 ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 28, color: color(0x000000, 0.35))
 ctx.addPath(bodyPath)
-ctx.setFillColor(color(pal.bodyBottom))
+ctx.setFillColor(color(pal.bodyBottom, pal.bodyAlpha))
 ctx.fillPath()
 ctx.restoreGState()
+// Glass: the shadow fill above must not show through the translucent body.
+if pal.bodyAlpha < 1 {
+    ctx.saveGState()
+    ctx.addPath(bodyPath)
+    ctx.setBlendMode(.clear)
+    ctx.fillPath()
+    ctx.restoreGState()
+}
 
 // Body gradient
 ctx.saveGState()
 ctx.addPath(bodyPath)
 ctx.clip()
-let grad = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: [color(pal.bodyTop), color(pal.bodyBottom)] as CFArray, locations: [0, 1])!
+let grad = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: [color(pal.bodyTop, pal.bodyAlpha), color(pal.bodyBottom, pal.bodyAlpha)] as CFArray, locations: [0, 1])!
 ctx.drawLinearGradient(grad, start: CGPoint(x: 0, y: body.maxY), end: CGPoint(x: 0, y: body.minY), options: [])
 
 // Soft gloss: a large curved highlight over the upper half (modern, subtle).
@@ -101,15 +122,24 @@ ctx.restoreGState()
 // Inner rim highlight
 ctx.saveGState()
 ctx.addPath(bodyPath)
-ctx.setStrokeColor(color(pal.rim, variant == "light" ? 0.0 : 0.55))
+ctx.setStrokeColor(color(pal.rim, pal.lightBody ? 0.0 : 0.55))
 ctx.setLineWidth(3)
 ctx.strokePath()
 ctx.restoreGState()
-if variant == "light" {
+if pal.lightBody {
     ctx.saveGState()
     ctx.addPath(bodyPath)
     ctx.setStrokeColor(color(0x000000, 0.10))
     ctx.setLineWidth(2)
+    ctx.strokePath()
+    ctx.restoreGState()
+}
+if pal.border > 0 {
+    // Classic: a solid frame in the mark colour, inside the body edge.
+    ctx.saveGState()
+    ctx.addPath(squircle(body.insetBy(dx: pal.border / 2, dy: pal.border / 2), radius: 185 - pal.border / 2))
+    ctx.setStrokeColor(color(pal.mark))
+    ctx.setLineWidth(pal.border)
     ctx.strokePath()
     ctx.restoreGState()
 }
@@ -160,7 +190,7 @@ let panelRect = CGRect(x: content.minX + content.width * 0.59, y: content.minY,
 
 // Subtle shadow under marks for depth
 ctx.saveGState()
-ctx.setShadow(offset: CGSize(width: 0, height: -6), blur: 14, color: color(0x000000, variant == "light" ? 0.18 : 0.45))
+ctx.setShadow(offset: CGSize(width: 0, height: -6), blur: 14, color: color(0x000000, pal.lightBody ? (pal.border > 0 ? 0.0 : 0.18) : 0.45))
 drawText("7", font: heavy, color: color(pal.mark), in: sevenRect)
 let panel = CGPath(roundedRect: panelRect, cornerWidth: 34, cornerHeight: 34, transform: nil)
 ctx.addPath(panel)
