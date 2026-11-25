@@ -112,7 +112,7 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
   label; the folded corner and a bar under the label show the format family (7z green, zip
   yellow, rar purple, tar and compressors orange, disk images silver, packages blue, split
   volumes teal). Other sets can be built with the `DOC_ICON_SET` build setting: `light`,
-  `dark`, `classic`, `accent`, `accent-light`, `accent-dark` (`swift Tools/make_doc_icons.swift --preview build/icon-previews`
+  `dark`, `classic`, `accent`, `accent-light`, `accent-dark`, `accent-silver`, `accent-midnight` (`swift Tools/make_doc_icons.swift --preview build/icon-previews`
   renders preview sheets of all sets). Finder shows it when 7-Zip is the default app for that format (Settings ›
   Permissions › *Set as Default…*).
 - A table with Name, Size, Packed Size, Modified, CRC, Encrypted, Method and Attributes. You can

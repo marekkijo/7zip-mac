@@ -153,6 +153,24 @@ let sets: [IconSet] = [
             band: { _ in 0x1E1E21 },
             label: { f in mix(f.colour, 0xFFFFFF, 0.28) },
             accentBar: { _ in nil }, tinyTextBar: true),
+    // 5d. Accent Silver: aluminium-grey page, white label window.
+    IconSet(id: "accent-silver", title: "5d · Accent Silver",
+            pageTop: { _ in 0xE4E7EB }, pageBottom: { _ in 0xA9B0BA },
+            fold: { f in (mix(f.colour, 0xFFFFFF, 0.2), mix(f.colour, 0x000000, 0.2)) },
+            edge: { _ in (0x000000, 0.2) },
+            mark: { _ in (0x2A2E35, 0.9) }, markPanelText: { _ in 0xE4E7EB },
+            band: { _ in 0xFFFFFF },
+            label: { f in luminance(f.colour) > 0.55 ? mix(f.colour, 0x000000, 0.35) : mix(f.colour, 0x000000, 0.08) },
+            accentBar: { _ in nil }, tinyTextBar: true),
+    // 5e. Accent Midnight: deep navy page, white label window.
+    IconSet(id: "accent-midnight", title: "5e · Accent Midnight",
+            pageTop: { _ in 0x2A3A5E }, pageBottom: { _ in 0x0B1226 },
+            fold: { f in (mix(f.colour, 0xFFFFFF, 0.2), mix(f.colour, 0x000000, 0.3)) },
+            edge: { _ in (0x5A6C94, 0.7) },
+            mark: { _ in (0xF2F5FB, 1) }, markPanelText: { _ in 0x16203A },
+            band: { _ in 0xF2F5FB },
+            label: { f in luminance(f.colour) > 0.55 ? mix(f.colour, 0x000000, 0.3) : f.colour },
+            accentBar: { _ in nil }, tinyTextBar: true),
 ]
 
 /// Sets shown in sheet-all.png (the Accent variants have their own sheet).
@@ -410,7 +428,7 @@ for set in sets {
 
 // Accent variants: the three set sheets stacked.
 do {
-    let parts = ["accent", "accent-light", "accent-dark"].compactMap { sheets[$0] }
+    let parts = ["accent", "accent-light", "accent-dark", "accent-silver", "accent-midnight"].compactMap { sheets[$0] }
     let w = parts.map(\.pixelsWide).max() ?? 0, h = parts.map(\.pixelsHigh).reduce(0, +)
     let (rep, ctx) = newBitmap(w, h)
     var y = h
