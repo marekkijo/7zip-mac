@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 import SevenZipKit
 
-/// Mirrors the Windows 7-Zip "Add to Archive" dialog.
+/// "Add to Archive" dialog with 7-Zip's options.
 struct AddDialog: View {
     let files: [URL]
     var onCancel: () -> Void
@@ -73,8 +73,11 @@ struct AddDialog: View {
                     TextField("Archive path", text: $archivePath).textFieldStyle(.roundedBorder)
                     Button("…") { browse() }
                 }
-                Text(files.count == 1 ? files[0].path : "\(files.count) items from \(files[0].deletingLastPathComponent().path)")
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                // In an overlay: a long path is truncated instead of widening the window.
+                Color.clear.frame(height: 14).overlay(alignment: .leading) {
+                    Text(files.count == 1 ? files[0].path : "\(files.count) items from \(files[0].deletingLastPathComponent().path)")
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                }
             }
 
             HStack(alignment: .top, spacing: 24) {
@@ -96,14 +99,16 @@ struct AddDialog: View {
             }
         }
         .padding(20)
-        .frame(width: 780)
+        .frame(minWidth: 780, alignment: .leading)
+        .fixedSize()
         .onAppear {
             loadRemembered(for: format)
             archivePath = defaultArchivePath(for: format)
         }
-        .onChange(of: format) { _, newFormat in
+        .onChange(of: format) { oldFormat, newFormat in
             loadRemembered(for: newFormat)
-            archivePath = replacingExtension(archivePath, with: newFormat)
+            archivePath = Self.renamed(archivePath, from: oldFormat, to: newFormat,
+                                       proposed: defaultArchivePath(for: oldFormat), newProposed: defaultArchivePath(for: newFormat))
         }
         .onChange(of: level) { _, _ in resetTuning() }
         .onChange(of: method) { _, _ in resetTuning() }
@@ -166,26 +171,34 @@ struct AddDialog: View {
             }
         }
         .formStyle(.columns)
-        .frame(width: 400)
+        .frame(minWidth: 400)
     }
 
     private var rightColumn: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Form {
+            // Label above the control: long translations never squeeze the pickers.
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Update mode:")
                 Picker("Update mode:", selection: $updateMode) {
                     ForEach(UpdateMode.allCases) { Text($0.title).tag($0) }
                 }
+                .labelsHidden()
+                .fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Path mode:")
                 Picker("Path mode:", selection: $pathMode) {
                     ForEach(AddPathMode.allCases) { Text($0.title).tag($0) }
                 }
+                .labelsHidden()
+                .fixedSize()
             }
-            .formStyle(.columns)
 
             GroupBox("Options") {
                 VStack(alignment: .leading, spacing: 6) {
                     Toggle("Create SFX archive", isOn: .constant(false))
                         .disabled(true)
-                        .help("Self-extracting archives are Windows executables; not supported on macOS.")
+                        .help("Self-extracting archives cannot be created on macOS.")
                     Toggle("Store symbolic links as links", isOn: $storeSymlinks)
                     Toggle("Delete files after compression", isOn: $deleteAfter)
                         .help(AppSettings.deleteAfterCompressionMode == .trash
@@ -220,7 +233,7 @@ struct AddDialog: View {
                 .padding(4)
             }
         }
-        .frame(width: 320)
+        .frame(minWidth: 320)
     }
 
     // MARK: Helpers
@@ -269,23 +282,38 @@ struct AddDialog: View {
     private func defaultArchivePath(for f: ArchiveFormat) -> String {
         guard let first = files.first else { return "" }
         let parent = first.deletingLastPathComponent()
+        return parent.appendingPathComponent(Self.defaultArchiveName(for: files, format: f)).path
+    }
+
+    /// "photos.7z" for a file or folder (several items: the parent folder's name).
+    /// Single-file formats (gzip, bzip2, xz, zstd, lzma…) keep the full name and add
+    /// their extension: "notes.txt" -> "notes.txt.gz", "foo.tar" -> "foo.tar.gz".
+    static func defaultArchiveName(for files: [URL], format f: ArchiveFormat) -> String {
+        guard let first = files.first else { return "Archive." + f.fileExtension }
         let base: String
         if files.count == 1 {
             var isDir: ObjCBool = false
             FileManager.default.fileExists(atPath: first.path, isDirectory: &isDir)
             base = isDir.boolValue || f.isSingleFile ? first.lastPathComponent : first.deletingPathExtension().lastPathComponent
         } else {
-            base = parent.lastPathComponent.isEmpty ? "Archive" : parent.lastPathComponent
+            let parent = first.deletingLastPathComponent().lastPathComponent
+            base = parent.isEmpty || parent == "/" ? "Archive" : parent
         }
-        return parent.appendingPathComponent(base + "." + f.fileExtension).path
+        return base + "." + f.fileExtension
     }
 
-    private func replacingExtension(_ path: String, with f: ArchiveFormat) -> String {
-        guard !path.isEmpty else { return defaultArchivePath(for: f) }
+    /// Archive path after the format changed: the proposed name follows the format
+    /// ("notes.7z" -> "notes.txt.gz"); a name the user typed only gets its last
+    /// extension replaced ("backup.tar.gz" -> "backup.tar.xz").
+    static func renamed(_ path: String, from old: ArchiveFormat, to new: ArchiveFormat,
+                        proposed: String, newProposed: String) -> String {
+        guard !path.isEmpty else { return newProposed }
+        if path == proposed { return newProposed }
         let url = URL(fileURLWithPath: path)
         let known = Set(ArchiveFormat.allCases.map(\.fileExtension))
-        let stem = known.contains(url.pathExtension.lowercased()) ? url.deletingPathExtension() : url
-        return stem.path + "." + f.fileExtension
+        let ext = url.pathExtension.lowercased()
+        let stem = ext == old.fileExtension || known.contains(ext) ? url.deletingPathExtension() : url
+        return stem.path + "." + new.fileExtension
     }
 
     private func browse() {

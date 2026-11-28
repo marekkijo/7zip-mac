@@ -74,6 +74,16 @@ FORMATS = [
 ]
 
 
+# Checksum files (7-Zip's hash handler): double-click verifies the listed files.
+# (icon/label, type name, UTI, extensions)
+CHECKSUMS = [
+    ("SHA256", "SHA-256 checksum file", PREFIX + "checksum-sha256", ["sha256"]),
+    ("SHA1", "SHA-1 checksum file", PREFIX + "checksum-sha1", ["sha1"]),
+    ("SHA512", "SHA-512 checksum file", PREFIX + "checksum-sha512", ["sha512"]),
+    ("MD5", "MD5 checksum file", PREFIX + "checksum-md5", ["md5"]),
+]
+
+
 def icon_name(label):
     return "Doc-" + label
 
@@ -101,6 +111,22 @@ def info_plist(full):
                 "UTTypeIconFile": icon_name(label),
                 "UTTypeTagSpecification": {"public.filename-extension": exts},
             })
+    for label, name, uti, exts in CHECKSUMS:
+        doc_types.append({
+            "CFBundleTypeName": name,
+            "CFBundleTypeRole": "Viewer",
+            "CFBundleTypeIconFile": icon_name(label),
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [uti],
+            "NSDocumentClass": "ArchiveDocument",
+        })
+        imported.append({
+            "UTTypeConformsTo": ["public.plain-text"],
+            "UTTypeDescription": name,
+            "UTTypeIdentifier": uti,
+            "UTTypeIconFile": icon_name(label),
+            "UTTypeTagSpecification": {"public.filename-extension": exts},
+        })
     info["CFBundleDocumentTypes"] = doc_types
     info["UTImportedTypeDeclarations"] = imported
     return info
@@ -151,7 +177,7 @@ enum ArchiveFormats {{
         f.write(swift)
 
     with open(os.path.join(ROOT, "Tools", "doc-icons.txt"), "w") as f:
-        for label, *_ in FORMATS:
+        for label, *_ in FORMATS + CHECKSUMS:
             f.write(f"{icon_name(label)}\t{label}\n")
     print("generated Info-Full.plist, Info-Lite.plist, ArchiveFormats.swift, doc-icons.txt")
 

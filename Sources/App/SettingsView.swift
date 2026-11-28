@@ -37,7 +37,6 @@ struct SettingsView: View {
 
     @State private var location = AppSettings.extractLocation
     @State private var customFolder = AppSettings.customExtractFolder?.path ?? ""
-    @State private var format = AppSettings.defaultFormat
     @State private var exePath = AppSettings.executablePathOverride
     @State private var detected = SevenZipLocator.locate()?.path
     @State private var version: String?
@@ -74,15 +73,37 @@ struct SettingsView: View {
             case .advanced: advanced
             }
         }
-        .frame(width: 680)
+        .frame(width: SettingsWindow.width)
         .fixedSize(horizontal: false, vertical: true)
+        // Rows appear at once; the window then resizes in one smooth step.
+        .transaction { $0.animation = nil }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
-        .onAppear {
-            warnDelete = AppSettings.warnBeforePermanentDelete
-            autoEasy = AppSettings.autoUpdateEasy
-            autoRepack = AppSettings.autoUpdateFullRepack
-            askDrop = AppSettings.askBeforeAddingDropped
-        }
+        .onAppear(perform: reload)
+        // Settings changed elsewhere ("Don't ask again", menus): show them at once.
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in reload() }
+    }
+
+    /// Reads every value again from UserDefaults (the source of truth).
+    private func reload() {
+        func update<T: Equatable>(_ state: inout T, _ value: T) { if state != value { state = value } }
+        update(&location, AppSettings.extractLocation)
+        update(&customFolder, AppSettings.customExtractFolder?.path ?? "")
+        update(&cascaded, FinderMenuSettings.cascaded(.standard))
+        update(&hidden, FinderMenuSettings.hidden(.standard))
+        update(&icons, FinderMenuSettings.icons(.standard))
+        update(&iconStyle, AppIconStyle.current)
+        update(&uniqueFolder, AppSettings.extractToFolderUnique)
+        update(&deleteMode, AppSettings.deleteAfterCompressionMode)
+        update(&warnDelete, AppSettings.warnBeforePermanentDelete)
+        update(&autoEasy, AppSettings.autoUpdateEasy)
+        update(&autoRepack, AppSettings.autoUpdateFullRepack)
+        update(&eliminateRoot, AppSettings.eliminateDuplicateRoot)
+        update(&quarantine, AppSettings.quarantineMode)
+        update(&realIcons, AppSettings.showRealIcons)
+        update(&askDrop, AppSettings.askBeforeAddingDropped)
+        update(&memoryLimit, AppSettings.extractMemoryGB > 0)
+        if AppSettings.extractMemoryGB > 0 { update(&memoryGB, AppSettings.extractMemoryGB) }
+        update(&language, AppLanguage.pickerValue)
     }
 
     private func page<C: View>(@ViewBuilder _ content: () -> C) -> some View {
@@ -127,15 +148,6 @@ struct SettingsView: View {
                 Text("Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section("Compression") {
-                Picker("Default archive format:", selection: $format) {
-                    ForEach(ArchiveFormat.allCases) { Text($0.title).tag($0) }
-                }
-                .onChange(of: format) { _, v in
-                    AppSettings.defaultFormat = v
-                    AppSettings.defaultFormatForAdd = v
-                }
-            }
             Section("7-Zip engine") {
                 LabeledContent("Detected:") {
                     Text(detected ?? String(localized: "Not found — brew install sevenzip")).textSelection(.enabled)
@@ -168,11 +180,11 @@ struct SettingsView: View {
             Section {
                 Toggle("Eliminate duplication of root folder", isOn: $eliminateRoot)
                     .onChange(of: eliminateRoot) { _, v in AppSettings.eliminateDuplicateRoot = v }
-                Picker("Propagate quarantine (Zone.Id):", selection: $quarantine) {
+                Picker("Copy quarantine to extracted files:", selection: $quarantine) {
                     ForEach(QuarantineMode.allCases) { Text($0.title).tag($0) }
                 }
                 .onChange(of: quarantine) { _, v in AppSettings.quarantineMode = v }
-                Text("Files extracted from a downloaded archive get its quarantine attribute (com.apple.quarantine), so macOS checks them before they open, like Archive Utility. 7-Zip on Windows does the same with the Zone.Identifier stream.")
+                Text("Files extracted from a downloaded archive get its quarantine attribute (com.apple.quarantine), so macOS checks them before they open, like Archive Utility.")
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Limit memory usage for extraction", isOn: $memoryLimit)
                     .onChange(of: memoryLimit) { _, v in AppSettings.extractMemoryGB = v ? memoryGB : 0 }
@@ -302,10 +314,13 @@ struct SettingsView: View {
 }
 
 /// Settings window: one toolbar tab per page. The window fits the selected
-/// page (top-aligned), up to 600 pt; taller pages scroll.
+/// page (top-aligned), up to 600 pt; taller pages scroll. The last tab and the
+/// window position are remembered.
 @MainActor
 final class SettingsWindow: NSTabViewController {
     static let maxHeight: CGFloat = 600
+    static let width: CGFloat = 680
+    static let tabKey = "SettingsSelectedTab"
 
     static func make() -> NSWindow {
         let tabs = SettingsWindow()
@@ -318,38 +333,66 @@ final class SettingsWindow: NSTabViewController {
             item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
             tabs.addTabViewItem(item)
         }
+        if let saved = UserDefaults.standard.string(forKey: tabKey),
+           let i = SettingsTab.allCases.firstIndex(where: { $0.rawValue == saved }) {
+            tabs.selectedTabViewItemIndex = i
+        }
         let w = NSWindow(contentViewController: tabs)
         w.styleMask = [.titled, .closable]
         w.toolbarStyle = .preference
         w.isReleasedWhenClosed = false
         tabs.fitWindow(animate: false)
-        w.center()
+        if !w.setFrameUsingName("Settings") { w.center() }
+        w.setFrameAutosaveName("Settings")
+        tabs.fitWindow(animate: false)
         return w
     }
 
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)
+        if let page = tabViewItem?.viewController as? SettingsPage {
+            UserDefaults.standard.set(page.tab.rawValue, forKey: Self.tabKey)
+        }
         fitWindow(animate: view.window?.isVisible == true)
     }
 
-    /// Resizes the window to the selected page, keeping its top edge in place.
+    /// Resizes the window to the selected page in one smooth step, keeping its top edge in place.
     func fitWindow(animate: Bool) {
-        guard let window = view.window, selectedTabViewItemIndex >= 0,
+        guard let window, selectedTabViewItemIndex >= 0,
               let page = tabViewItems[selectedTabViewItemIndex].viewController as? SettingsPage else { return }
-        let content = NSSize(width: 680, height: min(page.contentHeight, Self.maxHeight))
+        let content = NSSize(width: Self.width, height: min(page.contentHeight, Self.maxHeight))
         var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: content))
         frame.origin = NSPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
-        if frame.size != window.frame.size { window.setFrame(frame, display: true, animate: animate) }
+        guard frame != window.frame else { return }
+        if animate {
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.2
+                ctx.allowsImplicitAnimation = true
+                window.animator().setFrame(frame, display: true)
+            }
+        } else {
+            window.setFrame(frame, display: true)
+        }
     }
+
+    private var window: NSWindow? { view.window }
 }
 
-/// A Settings page in a scroll view (scrolls only when taller than the window).
+/// Top-left anchored document view, so the page stays pinned to the top of the window.
+private final class FlippedView: NSView {
+    override var isFlipped: Bool { true }
+}
+
+/// A Settings page in a scroll view; the scroller appears only when the page is
+/// taller than the window can be.
 @MainActor
 final class SettingsPage: NSViewController {
     let tab: SettingsTab
     private let scroll = NSScrollView()
+    private let document = FlippedView()
     private var hosting: NSHostingView<SettingsView>!
     private(set) var contentHeight: CGFloat = 300
+    private var pendingHeight: CGFloat?
 
     init(tab: SettingsTab) {
         self.tab = tab
@@ -363,19 +406,40 @@ final class SettingsPage: NSViewController {
         hosting = NSHostingView(rootView: SettingsView(tab: tab) { [weak self] h in self?.heightChanged(h) })
         hosting.sizingOptions = []
         contentHeight = max(100, hosting.fittingSize.height)
-        hosting.frame = NSRect(x: 0, y: 0, width: 680, height: contentHeight)
-        scroll.documentView = hosting
-        scroll.hasVerticalScroller = true
+        hosting.autoresizingMask = [.width]
+        document.addSubview(hosting)
+        scroll.documentView = document
+        scroll.hasVerticalScroller = contentHeight > SettingsWindow.maxHeight
         scroll.autohidesScrollers = true
         scroll.drawsBackground = false
-        scroll.frame = NSRect(x: 0, y: 0, width: 680, height: min(contentHeight, SettingsWindow.maxHeight))
+        scroll.frame = NSRect(x: 0, y: 0, width: SettingsWindow.width, height: min(contentHeight, SettingsWindow.maxHeight))
+        layoutDocument()
         view = scroll
     }
 
+    private func layoutDocument() {
+        let frame = NSRect(x: 0, y: 0, width: SettingsWindow.width, height: contentHeight)
+        document.frame = frame
+        hosting.frame = frame
+        let scrolls = contentHeight > SettingsWindow.maxHeight
+        scroll.hasVerticalScroller = scrolls
+        if !scrolls { scroll.contentView.scroll(to: .zero) }
+        scroll.reflectScrolledClipView(scroll.contentView)
+    }
+
+    /// Height reports arrive in bursts while SwiftUI lays out; apply the last one once.
     private func heightChanged(_ h: CGFloat) {
-        guard h > 0, abs(h - contentHeight) > 0.5 else { return }
-        contentHeight = h
-        hosting.frame = NSRect(x: 0, y: 0, width: 680, height: h)
-        (parent as? SettingsWindow)?.fitWindow(animate: true)
+        guard h > 0 else { return }
+        let first = pendingHeight == nil
+        pendingHeight = h
+        guard first else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let h = self.pendingHeight else { return }
+            self.pendingHeight = nil
+            guard abs(h - self.contentHeight) > 0.5 else { return }
+            self.contentHeight = h
+            self.layoutDocument()
+            (self.parent as? SettingsWindow)?.fitWindow(animate: self.view.window?.isVisible == true)
+        }
     }
 }

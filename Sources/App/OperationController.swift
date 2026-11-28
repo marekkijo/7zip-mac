@@ -149,6 +149,8 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
     private var showWorkItem: DispatchWorkItem?
     private var closeContinuation: CheckedContinuation<Void, Never>?
     private static var running: Set<OperationController> = []
+    /// Some operation is still running (the app must not quit when its windows close).
+    static var isAnyRunning: Bool { !running.isEmpty }
 
     /// Last password the user typed in a prompt (so callers can remember it).
     private(set) var enteredPassword: String?
@@ -182,6 +184,7 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
         defer {
             c.finish()
             running.remove(c)
+            AppDelegate.shared?.scheduleQuitCheck()
         }
         c.scheduleShow()
         return try await body(c)
@@ -370,9 +373,13 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
         await askOverwrite(request)
     }
 
+    /// Called with every answer to the replace dialog (e.g. to reuse "… to All").
+    var onOverwriteAnswer: ((OverwriteAnswer) -> Void)?
+
     func askOverwrite(_ request: OverwriteRequest) async -> OverwriteAnswer {
         let answer = await Prompts.overwrite(request, window: promptWindow())
         promptClosed()
+        onOverwriteAnswer?(answer)
         return answer
     }
 }

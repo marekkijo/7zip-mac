@@ -131,6 +131,15 @@ enum AppSettings {
         return url
     }
 
+    /// Archives attached to new mail messages: kept after the app quits (the
+    /// message may still be a draft); the system clears its temp folder later.
+    static func makeMailDirectory() -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("7-Zip Mail", isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
     /// On quit: this process's temp folder.
     static func cleanTempRoot() {
         try? FileManager.default.removeItem(at: tempBase.appendingPathComponent("\(getpid())", isDirectory: true))
@@ -157,12 +166,6 @@ enum AppSettings {
                     "EditorProgram", "DiffProgram", "ShowParentItem", "ShowGridLines", "SingleClickOpen", "LargeIcons",
                     "DateColumnFormat", "DateColumnUTC", "ToolbarShowsText", "FolderBookmarks"] {
             d.removeObject(forKey: key)
-        }
-        if let hidden = d.stringArray(forKey: FinderMenuSettings.hiddenKey), hidden.contains("openAs") {
-            d.set(hidden.filter { $0 != "openAs" }, forKey: FinderMenuSettings.hiddenKey)
-        }
-        if let known = d.stringArray(forKey: FinderMenuSettings.hiddenKey + "Known"), known.contains("openAs") {
-            d.set(known.filter { $0 != "openAs" }, forKey: FinderMenuSettings.hiddenKey + "Known")
         }
     }
 

@@ -1,6 +1,7 @@
 import AppKit
 
-/// The "CRC SHA" submenu (File menu, archive context menu), as in 7-Zip.
+/// The "CRC SHA" submenu (File menu, archive context menu), as in 7-Zip, plus
+/// the commands that write a checksum file.
 @MainActor
 enum ChecksumMethod {
     static var methods: [String] { HashMethods.all }
@@ -16,6 +17,14 @@ enum ChecksumMethod {
             item.representedObject = m
             sub.addItem(item)
         }
+        // "SHA-256 -> name.sha256" and siblings: write a checksum file.
+        sub.addItem(.separator())
+        for action in [FinderAction.checksumFile, .checksumFileSHA1, .checksumFileSHA512, .checksumFileMD5] {
+            let item = NSMenuItem(title: action.title(name: "name", multiple: false),
+                                  action: #selector(ChecksumResponder.writeChecksumFile(_:)), keyEquivalent: "")
+            item.representedObject = action.checksumFileExtension
+            sub.addItem(item)
+        }
         let top = NSMenuItem(title: "CRC SHA", action: nil, keyEquivalent: "")
         top.submenu = sub
         return top
@@ -25,4 +34,5 @@ enum ChecksumMethod {
 /// Declares the selector for the responder chain.
 @objc protocol ChecksumResponder {
     func calculateChecksum(_ sender: Any?)
+    func writeChecksumFile(_ sender: Any?)
 }

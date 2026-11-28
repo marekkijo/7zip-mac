@@ -647,12 +647,12 @@
         }
       }
     },
-    "A few macOS settings make 7-Zip work like it does on Windows. You can change them any time in Settings › Permissions.": {
+    "A few macOS settings let 7-Zip open archives from Finder and add its Finder menu. You can change them any time in Settings › Permissions.": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kilka ustawień macOS sprawia, że 7-Zip działa tak jak w Windows. Możesz je zmienić w dowolnej chwili w Ustawieniach › Uprawnienia."
+            "value": "Kilka ustawień macOS pozwala 7-Zip otwierać archiwa z Findera i dodać swoje menu w Finderze. Możesz je zmienić w dowolnej chwili w Ustawieniach › Uprawnienia."
           }
         }
       }
@@ -14975,6 +14975,16 @@
         }
       }
     },
+    "Checksum files": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pliki sum kontrolnych"
+          }
+        }
+      }
+    },
     "Checksum information": {
       "localizations": {
         "an": {
@@ -15465,16 +15475,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wybierz"
-          }
-        }
-      }
-    },
-    "Choose a folder": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wybierz folder"
           }
         }
       }
@@ -20461,16 +20461,6 @@
         }
       }
     },
-    "Compression": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kompresja"
-          }
-        }
-      }
-    },
     "Compression finished with warnings": {
       "localizations": {
         "pl": {
@@ -25261,6 +25251,16 @@
         }
       }
     },
+    "Copy quarantine to extracted files:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj kwarantannę do wypakowanych plików:"
+          }
+        }
+      }
+    },
     "Copying %@…": {
       "localizations": {
         "pl": {
@@ -26455,16 +26455,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Domyślna aplikacja"
-          }
-        }
-      }
-    },
-    "Default archive format:": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Domyślny format archiwum:"
           }
         }
       }
@@ -30679,6 +30669,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gotowe"
+          }
+        }
+      }
+    },
+    "Double-clicking a .sha256, .sha1, .sha512 or .md5 file checks the files it lists and shows the result; nothing is extracted.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dwukrotne kliknięcie pliku .sha256, .sha1, .sha512 lub .md5 sprawdza wymienione w nim pliki i pokazuje wynik; nic nie jest wypakowywane."
           }
         }
       }
@@ -40015,12 +40015,12 @@
         }
       }
     },
-    "Files extracted from a downloaded archive get its quarantine attribute (com.apple.quarantine), so macOS checks them before they open, like Archive Utility. 7-Zip on Windows does the same with the Zone.Identifier stream.": {
+    "Files extracted from a downloaded archive get its quarantine attribute (com.apple.quarantine), so macOS checks them before they open, like Archive Utility.": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pliki wypakowane z pobranego archiwum dostają jego atrybut kwarantanny (com.apple.quarantine), więc macOS sprawdza je przed otwarciem, jak Narzędzie archiwizacji. 7-Zip w Windows robi to samo ze strumieniem Zone.Identifier."
+            "value": "Pliki wypakowane z pobranego archiwum dostają jego atrybut kwarantanny (com.apple.quarantine), więc macOS sprawdza je przed otwarciem, jak Narzędzie archiwizacji."
           }
         }
       }
@@ -52859,6 +52859,26 @@
         }
       }
     },
+    "Open as archive": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz jako archiwum"
+          }
+        }
+      }
+    },
+    "Open as archive ›": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz jako archiwum ›"
+          }
+        }
+      }
+    },
     "Opening %@…": {
       "localizations": {
         "pl": {
@@ -57217,6 +57237,16 @@
         }
       }
     },
+    "Password:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasło:"
+          }
+        }
+      }
+    },
     "Passwords do not match.": {
       "localizations": {
         "an": {
@@ -59847,16 +59877,6 @@
         }
       }
     },
-    "Permissions & Setup…": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uprawnienia i konfiguracja…"
-          }
-        }
-      }
-    },
     "Preparing files…": {
       "localizations": {
         "pl": {
@@ -60329,16 +60349,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已處理:"
-          }
-        }
-      }
-    },
-    "Propagate quarantine (Zone.Id):": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przenoś kwarantannę (Zone.Id):"
           }
         }
       }
@@ -66803,12 +66813,12 @@
         }
       }
     },
-    "Self-extracting archives are Windows executables; not supported on macOS.": {
+    "Self-extracting archives cannot be created on macOS.": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archiwa samorozpakowujące są programami dla Windows; nieobsługiwane w macOS."
+            "value": "W macOS nie można tworzyć archiwów samorozpakowujących."
           }
         }
       }

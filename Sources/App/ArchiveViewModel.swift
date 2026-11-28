@@ -96,13 +96,20 @@ final class ArchiveViewModel: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var isBusy = false
     @Published private(set) var loadError: String?
-    @Published var sortKey: SortKey = .name { didSet { resort() } }
-    @Published var sortAscending = true { didSet { resort() } }
+    // View state shared by all archive windows and remembered between launches.
+    @Published var sortKey: SortKey = SortKey(rawValue: UserDefaults.standard.string(forKey: "ListSortKey") ?? "") ?? .name {
+        didSet { UserDefaults.standard.set(sortKey.rawValue, forKey: "ListSortKey"); resort() }
+    }
+    @Published var sortAscending = UserDefaults.standard.object(forKey: "ListSortAscending") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(sortAscending, forKey: "ListSortAscending"); resort() }
+    }
     @Published var extractRequest: ExtractRequest?
     @Published var showInfo = false
     @Published var filterText = "" { didSet { resort() } }
     /// View › Flat View: all files below the current folder in one list.
-    @Published var flatView = false { didSet { resort() } }
+    @Published var flatView = UserDefaults.standard.bool(forKey: "ListFlatView") {
+        didSet { UserDefaults.standard.set(flatView, forKey: "ListFlatView"); resort() }
+    }
     /// Go › Back / Forward (this window), as in Finder.
     @Published private(set) var backList: [Location] = []
     @Published private(set) var forwardList: [Location] = []
@@ -854,17 +861,30 @@ final class ArchiveViewModel: ObservableObject {
     func extract(_ request: ExtractRequest, settings: ExtractSettings) {
         if let pw = settings.password, !pw.isEmpty { password = pw }
         Task {
-            var dest = settings.destination
+            let dest = settings.destination
             let all = request.selection.isEmpty
-            // Eliminate duplication of root folder: "dest/foo" + archive root "foo/" -> extract into dest's parent.
+            let fm = FileManager.default
+            // Eliminate duplication of root folder: "dest/foo" + archive root "foo/" -> the
+            // archive's "foo" becomes "dest" itself. Compared with the folder's own name
+            // (the base name, before any " 2" is added below).
+            var rootName: String?
             if settings.eliminateDuplicateRoot, settings.pathMode == .fullPaths {
-                let rootName: String? = all ? listing?.singleRootFolderName
+                let candidate: String? = all ? listing?.singleRootFolderName
                     : (request.selection.count == 1 && request.selection[0].isDirectory ? request.selection[0].name : nil)
-                if let rootName, rootName == dest.lastPathComponent {
-                    dest = dest.deletingLastPathComponent()
-                }
+                if let candidate, candidate == dest.lastPathComponent { rootName = candidate }
             }
-            let target = dest
+            // Extract to "name/" (the proposed folder) when it exists: "name 2" if
+            // Settings › Extraction asks for a new folder; otherwise merge (asking per file).
+            let proposed = AppSettings.defaultExtractDestination(for: extractBaseURL)
+            let toNameFolder = AppSettings.extractLocation != .besideArchive
+                && dest.standardizedFileURL.path == proposed.standardizedFileURL.path
+            let finalFolder = toNameFolder && AppSettings.extractToFolderUnique ? AppSettings.uniqueURL(dest) : dest
+            // Where 7zz extracts to: with a root folder to drop, its parent (or, for a new
+            // "name 2", a staging folder whose "foo" is then renamed).
+            let staging = rootName != nil && finalFolder != dest
+                ? dest.deletingLastPathComponent().appendingPathComponent(".7zm-staging-\(UUID().uuidString)", isDirectory: true) : nil
+            let target = staging ?? (rootName != nil ? dest.deletingLastPathComponent() : finalFolder)
+            defer { if let staging { try? fm.removeItem(at: staging) } }
             do {
                 let result = try await withPassword(title: String(localized: "Extracting \(archiveName)…"), kind: .extracting,
                                                     totals: .ofNodes(request.selection, listing: listing)) { pw, c in
@@ -881,14 +901,19 @@ final class ArchiveViewModel: ObservableObject {
                                                              password: pw, job: c.job)
                     }
                 }
-                Quarantine.propagate(from: rootArchiveURL, result: result, destination: target,
-                                     stripPrefix: all || settings.pathMode != .fullPaths ? "" : request.baseFolder)
+                if let staging, let rootName {
+                    try fm.moveItem(at: staging.appendingPathComponent(rootName, isDirectory: true), to: finalFolder)
+                    Quarantine.propagateRecursively(from: rootArchiveURL, to: finalFolder)
+                } else {
+                    Quarantine.propagate(from: rootArchiveURL, result: result, destination: target,
+                                         stripPrefix: all || settings.pathMode != .fullPaths ? "" : request.baseFolder)
+                }
                 if result.hasWarnings {
                     Prompts.showError(SevenZipError.failed(code: 1, message: String(localized: "Completed with warnings:\n") +
                         Self.summary(result)), title: String(localized: "Warnings"), window: window)
                 }
                 if settings.openFolderWhenDone {
-                    NSWorkspace.shared.activateFileViewerSelecting([settings.destination])
+                    NSWorkspace.shared.activateFileViewerSelecting([finalFolder])
                 }
             } catch {
                 Prompts.showError(error, title: String(localized: "Extraction failed"), window: window)
@@ -1035,8 +1060,15 @@ final class ArchiveViewModel: ObservableObject {
                 if alert.suppressionButton?.state == .on { AppSettings.askBeforeAddingDropped = false }
             }
             defer { if !skipped.isEmpty { SelfAdd.showSkipped(skipped, window: self.window) } }
-            var options = AddOptions(format: ArchiveFormat(rawValue: (listing?.type ?? "7z").lowercased()) ?? .sevenZip)
-            options.level = 5
+            // The format's last-used compression settings (as in Add to Archive), minus
+            // switches that make no sense when updating an archive.
+            var options = AppSettings.lastAddOptions(for: ArchiveFormat(rawValue: (listing?.type ?? "7z").lowercased()) ?? .sevenZip)
+            options.password = nil
+            options.encryptFileNames = false
+            options.volumeSize = nil
+            options.deleteAfterCompression = false
+            options.updateMode = .addAndReplace
+            options.pathMode = .relative
             let folder = currentPath
             do {
                 try await withPassword(title: String(localized: "Adding to \(archiveName)…"), kind: .compressing) { pw, c in
@@ -1058,13 +1090,28 @@ final class ArchiveViewModel: ObservableObject {
         }
     }
 
-    /// Used by drag-out file promises: extracts `node` into `folder`.
+    /// Answer "… to All" given in the replace dialog during the current drag: the
+    /// other dragged items use it too. Reset when a new drag starts.
+    var dragOverwriteMode: OverwriteMode?
+
+    /// Used by drag-out file promises: extracts `node` into `folder`. Name conflicts
+    /// are handled as in Extract: the overwrite mode last chosen there (by default,
+    /// ask with Replace / Skip / Auto Rename and "to All").
     func extractForDrag(_ node: ArchiveNode, into folder: URL) async throws {
         let base = node.parent?.path ?? ""
+        let mode = dragOverwriteMode ?? AppSettings.lastOverwriteMode
         let r = try await withPassword(title: String(localized: "Copying \(node.name)…"), kind: .extracting,
                                        totals: .ofNodes([node], listing: listing)) { pw, c in
-            try await self.engine.extractRelative(archive: self.archiveURL, items: self.itemArgs([node]), baseFolder: base, to: folder,
-                                                  overwrite: .renameExtracted, password: pw, job: c.job)
+            c.onOverwriteAnswer = { [weak self] answer in
+                switch answer {
+                case .yesToAll: self?.dragOverwriteMode = .overwrite
+                case .skipAll: self?.dragOverwriteMode = .skip
+                case .autoRenameAll: self?.dragOverwriteMode = .renameExtracted
+                default: break
+                }
+            }
+            return try await self.engine.extractRelative(archive: self.archiveURL, items: self.itemArgs([node]), baseFolder: base,
+                                                         to: folder, overwrite: mode, password: pw, job: c.job)
         }
         Quarantine.propagate(from: rootArchiveURL, result: r, destination: folder, stripPrefix: base)
     }
@@ -1082,6 +1129,36 @@ final class ArchiveViewModel: ObservableObject {
             let base = folder.isEmpty ? root : root.appendingPathComponent(folder, isDirectory: true)
             let files = nodes.map { base.appendingPathComponent($0.name) }
             await QuickActions.showChecksums(files, method: method, engine: engine, parent: window, sourceName: archiveName)
+        }
+    }
+
+    /// Writes a checksum file (.sha256, .sha1, .sha512, .md5) for the selected items
+    /// or the current folder; the user picks where (next to the archive by default).
+    func writeChecksumFile(extension ext: String) {
+        let nodes = selectedNodes.isEmpty ? items : selectedNodes
+        guard !nodes.isEmpty, let window else { return }
+        let folder = currentPath
+        let panel = NSSavePanel()
+        let base = nodes.count == 1 ? nodes[0].name : AppSettings.archiveBaseName(rootArchiveURL)
+        panel.nameFieldStringValue = base + "." + ext
+        panel.directoryURL = rootArchiveURL.deletingLastPathComponent()
+        panel.canCreateDirectories = true
+        panel.beginSheetModal(for: window) { response in
+            guard response == .OK, let out = panel.url else { return }
+            Task { @MainActor in
+                guard let (root, _) = await self.extractToTemp(nodes, title: String(localized: "Preparing files…")) else { return }
+                let base = folder.isEmpty ? root : root.appendingPathComponent(folder, isDirectory: true)
+                let files = nodes.map { base.appendingPathComponent($0.name) }
+                do {
+                    try? FileManager.default.removeItem(at: out)
+                    _ = try await OperationController.run(title: String(localized: "Checksum calculating…"), parent: self.window) { c in
+                        try await self.engine.writeChecksumFile(files: files, to: out, job: c.job)
+                    }
+                    NSWorkspace.shared.activateFileViewerSelecting([out])
+                } catch {
+                    Prompts.showError(error, title: String(localized: "Cannot calculate checksum"), window: self.window)
+                }
+            }
         }
     }
 

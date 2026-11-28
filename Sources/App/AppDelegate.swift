@@ -29,6 +29,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NotificationCenter.default.addObserver(self, selector: #selector(windowWillClose(_:)),
+                                               name: NSWindow.willCloseNotification, object: nil)
         #if DEBUG
         SelfTest.runIfRequested()
         if ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] != nil { return }
@@ -76,7 +78,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
+    /// Closing the last window quits, as in Preview. Checked after any window
+    /// closes (not via applicationShouldTerminateAfterLastWindowClosed): a window
+    /// is often replaced by another one (Add dialog → progress window), and a
+    /// running operation or a minimized progress window keeps the app alive.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    @objc private func windowWillClose(_ note: Notification) {
+        guard let closing = note.object as? NSWindow, !(closing is NSPanel && closing.styleMask.contains(.nonactivatingPanel)) else { return }
+        scheduleQuitCheck()
+    }
+
+    /// Also called when an operation ends (a Finder command may never show a window).
+    func scheduleQuitCheck() {
+        // Let the next window (progress, result, Extract dialog…) appear first.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in self?.quitIfNoWindows() }
+    }
+
+    private func quitIfNoWindows() {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] != nil { return }
+        #endif
+        guard !OperationController.isAnyRunning, NSApp.modalWindow == nil else { return }
+        let open = NSApp.windows.contains { w in
+            (w.isVisible || w.isMiniaturized) && w.canBecomeMain || (w.isVisible && w.styleMask.contains(.titled))
+        }
+        if !open { NSApp.terminate(nil) }
+    }
 
     // MARK: Welcome
 
@@ -107,12 +135,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard ensureEngine() else { return }
         NSDocumentController.shared.beginOpenPanel { urls in
             guard let urls else { return }
-            for url in urls {
-                NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { doc, _, error in
-                    if let error { NSApp.presentError(error) }
-                    if doc != nil { self.closeWelcome() }
-                }
-            }
+            for url in urls { self.openArchive(url) }
         }
     }
 
@@ -259,6 +282,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { await QuickActions.showChecksums(panel.urls, method: method, engine: engine) }
     }
 
+    /// File › CRC SHA › "SHA-256 -> name.sha256" without an archive window: for files chosen on disk.
+    @objc func writeChecksumFile(_ sender: Any?) {
+        guard ensureEngine(), let engine = try? SevenZipEngine.located() else { return }
+        let ext = (sender as? NSMenuItem)?.representedObject as? String ?? "sha256"
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        panel.prompt = String(localized: "Calculate")
+        panel.message = String(localized: "Choose files to calculate checksums for")
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        Task { await QuickActions.writeChecksumFile(panel.urls, extension: ext, engine: engine) }
+    }
+
     /// Returns false (and shows the install hint) when 7zz is missing.
     private func ensureEngine() -> Bool {
         if SevenZipLocator.locate() != nil { return true }
@@ -268,6 +305,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Opening files (Finder double-click / drag on Dock icon)
 
+    /// Double-clicked .sha256 / .sha1 / .sha512 / .md5: verify the listed files
+    /// (as "Test archive : Checksum") and show the result; nothing is extracted.
+    func verifyChecksumFiles(_ urls: [URL]) {
+        guard let engine = try? SevenZipEngine.located() else { _ = ensureEngine(); return }
+        closeWelcome()
+        Task { await QuickActions.test(urls, engine: engine) }
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
         let commands = urls.filter { $0.scheme == FinderMenuSettings.urlScheme }
         if !commands.isEmpty {
@@ -276,11 +321,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let files = urls.filter(\.isFileURL)
         guard !files.isEmpty, ensureEngine() else { return }
-        files.forEach { openArchive($0) }
+        let checksums = files.filter(FinderMenuSettings.isChecksumFile)
+        if !checksums.isEmpty { verifyChecksumFiles(checksums) }
+        files.filter { !FinderMenuSettings.isChecksumFile($0) }.forEach { openArchive($0) }
     }
 
     /// Opens an archive window; optionally shows its Extract dialog once loaded.
-    func openArchive(_ url: URL, thenExtract: Bool = false) {
+    /// `type`: "Open as archive ›" (7zz -t); applies to this file until the app quits.
+    func openArchive(_ url: URL, thenExtract: Bool = false, type: String? = nil) {
+        if FinderMenuSettings.isChecksumFile(url) && type == nil {
+            verifyChecksumFiles([url])
+            return
+        }
+        let typeChanged = SevenZipEngine.openType(for: url) != type
+        SevenZipEngine.setOpenType(type, for: url)
+        if typeChanged, let doc = NSDocumentController.shared.document(for: url) as? ArchiveDocument {
+            doc.model?.reload()
+        }
         NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { doc, _, error in
             if let error { NSApp.presentError(error) }
             guard let doc = doc as? ArchiveDocument else { return }
@@ -313,7 +370,6 @@ enum MainMenu {
         app.addItem(withTitle: String(localized: "About \(appName)"), action: #selector(A.showAbout(_:)), keyEquivalent: "")
         app.addItem(.separator())
         app.addItem(withTitle: String(localized: "Settings…"), action: #selector(A.showSettings(_:)), keyEquivalent: ",")
-        app.addItem(withTitle: String(localized: "Permissions & Setup…"), action: #selector(A.showOnboarding(_:)), keyEquivalent: "")
         app.addItem(.separator())
         let services = NSMenu()
         let servicesItem = app.addItem(withTitle: String(localized: "Services"), action: nil, keyEquivalent: "")

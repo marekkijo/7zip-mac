@@ -12,24 +12,79 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
     init(model: ArchiveViewModel) {
         self.model = model
         let hosting = NSHostingController(rootView: ArchiveBrowserView(model: model))
+        // The window's size is the user's (remembered), not the SwiftUI content's.
+        hosting.sizingOptions = []
         let window = NSWindow(contentViewController: hosting)
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.setContentSize(NSSize(width: 900, height: 560))
         window.minSize = NSSize(width: 560, height: 300)
         window.title = model.windowTitle(displayName: model.archiveName)
         window.toolbarStyle = .unified
-        window.setFrameAutosaveName("ArchiveWindow")
         window.tabbingMode = .automatic
         super.init(window: window)
         model.window = window
-        shouldCascadeWindows = true
+        shouldCascadeWindows = false
         let toolbar = NSToolbar(identifier: "ArchiveToolbar")
         toolbar.delegate = self
         toolbar.displayMode = .iconAndLabel
         toolbar.allowsUserCustomization = true
         toolbar.autosavesConfiguration = true
         window.toolbar = toolbar
+        toolbar.isVisible = UserDefaults.standard.object(forKey: Self.toolbarShownKey) as? Bool ?? true
+        toolbarObservation = toolbar.observe(\.isVisible, options: [.new]) { _, change in
+            if let v = change.newValue { UserDefaults.standard.set(v, forKey: ArchiveWindowController.toolbarShownKey) }
+        }
         window.delegate = self
+        restoreFrame()
+    }
+
+    // MARK: Window size and position (remembered; new windows cascade from open ones)
+
+    static let frameKey = "ArchiveWindowFrame"
+    static let toolbarShownKey = "ArchiveToolbarShown"
+    private var toolbarObservation: NSKeyValueObservation?
+    private var frameRestored = false
+
+    private func restoreFrame() {
+        guard let window, let saved = UserDefaults.standard.string(forKey: Self.frameKey) else { return }
+        var frame = NSRectFromString(saved)
+        guard frame.width >= window.minSize.width, frame.height >= window.minSize.height else { return }
+        // Keep it on a connected screen (a display may have been unplugged).
+        let screen = NSScreen.screens.first { $0.visibleFrame.intersects(frame) } ?? NSScreen.main
+        if let visible = screen?.visibleFrame {
+            frame.size.width = min(frame.width, visible.width)
+            frame.size.height = min(frame.height, visible.height)
+            frame.origin.x = min(max(frame.minX, visible.minX), visible.maxX - frame.width)
+            frame.origin.y = min(max(frame.minY, visible.minY), visible.maxY - frame.height)
+        }
+        window.setFrame(frame, display: false)
+    }
+
+    override func showWindow(_ sender: Any?) {
+        if !frameRestored, let window {
+            frameRestored = true
+            // Don't open exactly on top of another archive window.
+            let others = NSApp.windows.filter { $0 !== window && $0.isVisible && $0.windowController is ArchiveWindowController }
+            var frame = window.frame
+            while others.contains(where: { abs($0.frame.minX - frame.minX) < 4 && abs($0.frame.maxY - frame.maxY) < 4 }) {
+                frame.origin.x += 24
+                frame.origin.y -= 24
+            }
+            if frame != window.frame { window.setFrame(frame, display: false) }
+        }
+        super.showWindow(sender)
+    }
+
+    private func saveFrame() {
+        guard let window, window.isVisible, !window.styleMask.contains(.fullScreen), !window.isMiniaturized else { return }
+        UserDefaults.standard.set(NSStringFromRect(window.frame), forKey: Self.frameKey)
+    }
+
+    func windowDidResize(_ notification: Notification) { saveFrame() }
+    func windowDidMove(_ notification: Notification) { saveFrame() }
+    func windowWillClose(_ notification: Notification) {
+        saveFrame()
+        if let toolbar = window?.toolbar { UserDefaults.standard.set(toolbar.isVisible, forKey: Self.toolbarShownKey) }
     }
 
     /// Closing while inside a modified nested archive: ask (per level) whether to
@@ -133,7 +188,7 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         case #selector(openWith(_:)), #selector(openWithOther(_:)), #selector(quickLook(_:)):
             return loaded && sel.contains { !$0.isDirectory }
         case #selector(refresh(_:)): return !model.isBusy
-        case #selector(calculateChecksum(_:)): return loaded && !model.items.isEmpty
+        case #selector(calculateChecksum(_:)), #selector(writeChecksumFile(_:)): return loaded && !model.items.isEmpty
         case #selector(selectByMask(_:)), #selector(deselectByMask(_:)), #selector(invertSelection(_:)),
              #selector(deselectAll(_:)), #selector(selectByType(_:)), #selector(deselectByType(_:)),
              #selector(comment(_:)), #selector(toggleFlatView(_:)), #selector(sortBy(_:)):
@@ -187,6 +242,11 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
     }
 
     /// CRC SHA of the selected items (or the whole current folder when nothing is selected).
+    /// CRC SHA › "SHA-256 -> name.sha256": checksum file of the selected items (or the current folder).
+    @objc func writeChecksumFile(_ sender: Any?) {
+        model.writeChecksumFile(extension: (sender as? NSMenuItem)?.representedObject as? String ?? "sha256")
+    }
+
     @objc func calculateChecksum(_ sender: Any?) {
         let method = (sender as? NSMenuItem)?.representedObject as? String ?? "CRC32"
         model.calculateChecksum(method: method)

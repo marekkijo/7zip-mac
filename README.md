@@ -273,8 +273,8 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
     items in a collapsible group)
   - **Permissions:** Finder extension, default app per format, Files & Folders; each with its
     status, a button to the exact System Settings pane and instructions. Pane names follow the
-    macOS system language (EN/PL), not the app's language. Shown once on first run, and from
-    the app menu (*Permissions & Setup…*). Mail (*Compress and email*) uses the Share service
+    macOS system language (EN/PL), not the app's language. Shown once on first run; afterwards in
+    Settings › Permissions (also *Checksum files* › Set as Default). Mail (*Compress and email*) uses the Share service
     and needs no Automation permission; Full Disk Access and notifications are not used
   - **List:** real file icons; *Ask before adding dropped files*
   - **Advanced:** editing files in archives (auto-update); *Delete files after compression*

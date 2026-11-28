@@ -37,7 +37,7 @@ func luminance(_ hex: UInt32) -> CGFloat {
 // MARK: Format families
 
 enum Family: CaseIterable {
-    case sevenZip, zip, rar, tar, disk, package, split, other
+    case sevenZip, zip, rar, tar, disk, package, split, other, checksum
 
     /// Classic associations: zip yellow, rar purple, 7z green, tar & compressors
     /// brown/orange, disk images silver, cab/packages blue, split & others teal/slate.
@@ -51,6 +51,7 @@ enum Family: CaseIterable {
         case .package: return 0x2F7DE1
         case .split: return 0x13A39C
         case .other: return 0x587B8C
+        case .checksum: return 0xD6336C   // not an archive: raspberry, unlike every archive family
         }
     }
 
@@ -65,6 +66,7 @@ enum Family: CaseIterable {
              "udf", "img": return .disk
         case "cab", "msi", "rpm", "deb", "xar", "pkg", "jar", "war", "ear", "apk", "xpi": return .package
         case "001", "z01": return .split
+        case "sha256", "sha1", "sha512", "md5": return .checksum
         default: return .other
         }
     }
@@ -295,6 +297,30 @@ func drawIcon(_ ctx: CGContext, set: IconSet, label: String, family f: Family, p
     ctx.strokePath()
     ctx.restoreGState()
 
+    // Checksum files: a check-mark badge in the family colour instead of the app's mark.
+    if f == .checksum {
+        let badge = CGRect(x: page.minX + 120, y: 480, width: 340, height: 340)
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: -6), blur: small ? 0 : 14, color: rgb(0x000000, 0.25))
+        ctx.addEllipse(in: badge)
+        ctx.setFillColor(rgb(f.colour))
+        ctx.fillPath()
+        ctx.restoreGState()
+        let check = CGMutablePath()
+        check.move(to: CGPoint(x: badge.minX + badge.width * 0.25, y: badge.minY + badge.height * 0.52))
+        check.addLine(to: CGPoint(x: badge.minX + badge.width * 0.43, y: badge.minY + badge.height * 0.32))
+        check.addLine(to: CGPoint(x: badge.minX + badge.width * 0.76, y: badge.minY + badge.height * 0.70))
+        ctx.addPath(check)
+        ctx.setStrokeColor(rgb(0xFFFFFF))
+        ctx.setLineWidth(small ? 70 : 48)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        ctx.strokePath()
+        drawLabel(ctx, set: set, label: label, family: f, page: page, px: px, small: small)
+        ctx.restoreGState()
+        return
+    }
+
     // The app's "7 | zip" mark, top-left area.
     let (mc, ma) = set.mark(f)
     let markArea = CGRect(x: page.minX + 120, y: 520, width: 340, height: 300)
@@ -310,7 +336,12 @@ func drawIcon(_ ctx: CGContext, set: IconSet, label: String, family f: Family, p
                  in: panel.insetBy(dx: panel.width * 0.14, dy: panel.height * 0.1), rotate: .pi / 2)
     }
 
-    // Label band and text (small sizes: a solid band only, the text would be unreadable).
+    drawLabel(ctx, set: set, label: label, family: f, page: page, px: px, small: small)
+    ctx.restoreGState()
+}
+
+/// Label band and text (small sizes: a solid band only, the text would be unreadable).
+func drawLabel(_ ctx: CGContext, set: IconSet, label: String, family f: Family, page: CGRect, px: CGFloat, small: Bool) {
     let bandRect = CGRect(x: page.minX + 64, y: 150, width: page.width - 128, height: small ? 230 : 210)
     if let band = set.band(f) {
         ctx.addPath(CGPath(roundedRect: bandRect, cornerWidth: 36, cornerHeight: 36, transform: nil))
@@ -333,7 +364,6 @@ func drawIcon(_ ctx: CGContext, set: IconSet, label: String, family f: Family, p
         ctx.setFillColor(rgb(bar))
         ctx.fillPath()
     }
-    ctx.restoreGState()
 }
 
 func png(_ rep: NSBitmapImageRep, _ url: URL) {
@@ -352,6 +382,7 @@ func renderIcon(_ set: IconSet, _ label: String, _ f: Family, px: Int) -> NSBitm
 
 let formats: [(ext: String, label: String)] = [
     ("7z", "7Z"), ("zip", "ZIP"), ("rar", "RAR"), ("tar.gz", "TAR.GZ"), ("dmg", "DMG"), ("cab", "CAB"), ("001", "001"),
+    ("sha256", "SHA256"),
 ]
 
 func caption(_ ctx: CGContext, _ s: String, at p: CGPoint, size: CGFloat, color: UInt32, bold: Bool = false) {

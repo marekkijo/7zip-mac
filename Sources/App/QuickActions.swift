@@ -16,7 +16,7 @@ enum QuickActions {
     }
 
     static func handle(_ url: URL) {
-        guard let (action, tok, paths) = FinderMenuSettings.parse(url) else { return }
+        guard let (action, tok, paths, type) = FinderMenuSettings.parse(url) else { return }
         guard tok == token else {
             NSLog("7-Zip: ignoring %@ with an invalid token", url.scheme ?? "")
             return
@@ -30,6 +30,8 @@ enum QuickActions {
         switch action {
         case .open:
             files.forEach { AppDelegate.shared?.openArchive($0) }
+        case .openAs:
+            files.forEach { AppDelegate.shared?.openArchive($0, type: type ?? "*") }
         case .extractFiles:
             for f in files { AppDelegate.shared?.openArchive(f, thenExtract: true) }
         case .extractHere:
@@ -46,8 +48,8 @@ enum QuickActions {
             let format: ArchiveFormat = (action == .addTo7z || action == .email7z) ? .sevenZip : .zip
             let email = action == .email7z || action == .emailZip
             Task { await quickAdd(files, format: format, email: email, engine: engine) }
-        case .checksumFile:
-            Task { await writeChecksumFile(files, engine: engine) }
+        case .checksumFile, .checksumFileSHA1, .checksumFileSHA512, .checksumFileMD5:
+            Task { await writeChecksumFile(files, extension: action.checksumFileExtension ?? "sha256", engine: engine) }
         case .testChecksum:
             Task { await test(files.filter(FinderMenuSettings.isChecksumFile), engine: engine) }
         default:
@@ -194,7 +196,7 @@ enum QuickActions {
         // "Add to name.7z" never targets an existing file (name_2.7z, …), so it can't be a source.
         let archive: URL
         if email {
-            archive = AppSettings.makeTempDirectory().appendingPathComponent(quickArchiveURL(for: files, format: format).lastPathComponent)
+            archive = AppSettings.makeMailDirectory().appendingPathComponent(quickArchiveURL(for: files, format: format).lastPathComponent)
         } else {
             archive = quickArchiveURL(for: files, format: format)
         }
@@ -258,11 +260,12 @@ enum QuickActions {
         }
     }
 
-    /// "SHA-256 -> name.sha256": writes a checksum file next to the files.
-    static func writeChecksumFile(_ files: [URL], engine: SevenZipEngine) async {
+    /// "SHA-256 -> name.sha256" (also .sha1, .sha512, .md5): writes a checksum file
+    /// next to the files; 7zz takes the hash method from the extension.
+    static func writeChecksumFile(_ files: [URL], extension ext: String, engine: SevenZipEngine) async {
         let folder = files[0].deletingLastPathComponent()
         let name = files.count == 1 ? files[0].lastPathComponent : FinderMenuSettings.addBaseName(files)
-        let out = folder.appendingPathComponent(name + ".sha256")
+        let out = folder.appendingPathComponent(name + "." + ext)
         do {
             try? FileManager.default.removeItem(at: out)
             _ = try await OperationController.run(title: String(localized: "Checksum calculating…"), parent: nil) { c in

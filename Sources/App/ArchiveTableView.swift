@@ -20,8 +20,6 @@ struct ArchiveTableView: NSViewRepresentable {
         table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         table.style = .fullWidth
         table.rowSizeStyle = .default
-        table.autosaveName = "ArchiveTable"
-        table.autosaveTableColumns = true
 
         for col in Coordinator.columns {
             let c = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(col.id))
@@ -34,6 +32,8 @@ struct ArchiveTableView: NSViewRepresentable {
             c.isHidden = col.hiddenByDefault
             table.addTableColumn(c)
         }
+        // Column order, widths and visibility of the last window (all windows share them).
+        Coordinator.restoreColumns(table)
         table.headerView?.menu = context.coordinator.makeHeaderMenu(for: table)
 
         table.dataSource = context.coordinator
@@ -119,6 +119,7 @@ struct ArchiveTableView: NSViewRepresentable {
             return q
         }()
         private static var iconCache: [String: NSImage] = [:]
+        private var dragTail: Task<Void, Never>?
 
         init(model: ArchiveViewModel) { self.model = model }
 
@@ -289,6 +290,11 @@ struct ArchiveTableView: NSViewRepresentable {
             return provider
         }
 
+        func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession, willBeginAt screenPoint: NSPoint,
+                       forRowIndexes rowIndexes: IndexSet) {
+            model.dragOverwriteMode = nil
+        }
+
         nonisolated func filePromiseProvider(_ provider: NSFilePromiseProvider, fileNameForType fileType: String) -> String {
             let path = provider.userInfo as? String ?? "item"
             return (path as NSString).lastPathComponent
@@ -298,17 +304,23 @@ struct ArchiveTableView: NSViewRepresentable {
                                              completionHandler: @escaping (Error?) -> Void) {
             let path = provider.userInfo as? String ?? ""
             Task { @MainActor in
-                guard let node = self.model.listing?.node(at: path) else {
-                    completionHandler(SevenZipError.failed(code: 0, message: String(localized: "Item not found")))
-                    return
+                // One item at a time, so an answer "to All" in the replace dialog applies to the rest.
+                let previous = self.dragTail
+                let task = Task { @MainActor in
+                    await previous?.value
+                    guard let node = self.model.listing?.node(at: path) else {
+                        completionHandler(SevenZipError.failed(code: 0, message: String(localized: "Item not found")))
+                        return
+                    }
+                    do {
+                        try await self.model.extractForDrag(node, into: url.deletingLastPathComponent())
+                        completionHandler(nil)
+                    } catch {
+                        completionHandler(error)
+                        Prompts.showError(error, title: String(localized: "Cannot copy \(node.name)"), window: self.model.window)
+                    }
                 }
-                do {
-                    try await self.model.extractForDrag(node, into: url.deletingLastPathComponent())
-                    completionHandler(nil)
-                } catch {
-                    completionHandler(error)
-                    Prompts.showError(error, title: String(localized: "Cannot copy \(node.name)"), window: self.model.window)
-                }
+                self.dragTail = task
             }
         }
 
@@ -395,6 +407,38 @@ struct ArchiveTableView: NSViewRepresentable {
             guard let col = sender.representedObject as? NSTableColumn else { return }
             col.isHidden.toggle()
             sender.state = col.isHidden ? .off : .on
+            if let table { Self.saveColumns(table) }
+        }
+
+        // MARK: Column layout memory
+
+        static let columnsKey = "ArchiveTableColumns"
+
+        static func saveColumns(_ table: NSTableView) {
+            let layout: [[String: Any]] = table.tableColumns.map {
+                ["id": $0.identifier.rawValue, "width": Double($0.width), "hidden": $0.isHidden]
+            }
+            UserDefaults.standard.set(layout, forKey: columnsKey)
+        }
+
+        static func restoreColumns(_ table: NSTableView) {
+            guard let layout = UserDefaults.standard.array(forKey: columnsKey) as? [[String: Any]] else { return }
+            for (target, entry) in layout.enumerated() {
+                guard let id = entry["id"] as? String,
+                      let from = table.tableColumns.firstIndex(where: { $0.identifier.rawValue == id }) else { continue }
+                let col = table.tableColumns[from]
+                if let w = entry["width"] as? Double { col.width = max(col.minWidth, CGFloat(w)) }
+                col.isHidden = id != "name" && (entry["hidden"] as? Bool ?? col.isHidden)
+                if from != target, target < table.numberOfColumns { table.moveColumn(from, toColumn: target) }
+            }
+        }
+
+        func tableViewColumnDidMove(_ notification: Notification) {
+            if let table { Self.saveColumns(table) }
+        }
+
+        func tableViewColumnDidResize(_ notification: Notification) {
+            if let table { Self.saveColumns(table) }
         }
     }
 }

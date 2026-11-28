@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 import SevenZipKit
 
-/// Mirrors the Windows 7-Zip "Extract" dialog.
+/// Extract dialog (7-Zip's options in a macOS form).
 struct ExtractDialog: View {
     @ObservedObject var model: ArchiveViewModel
     let request: ExtractRequest
@@ -23,55 +23,84 @@ struct ExtractDialog: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Extract").font(.title2)
-            Text(model.extractBaseURL.path).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Extract to:")
-                HStack {
-                    TextField("Destination folder", text: $destination)
-                        .textFieldStyle(.roundedBorder)
-                    if !recent.isEmpty {
-                        Menu {
-                            ForEach(recent, id: \.self) { r in Button(r) { destination = r } }
-                        } label: { Image(systemName: "clock") }
-                            .menuStyle(.borderlessButton)
-                            .frame(width: 30)
-                            .help("Recent destinations")
-                    }
-                    Button("…") { browse() }.help("Choose a folder")
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Extract").font(.title2)
+                // In an overlay: a long path is truncated instead of widening the dialog.
+                Color.clear.frame(height: 16).overlay(alignment: .leading) {
+                    Text(model.extractBaseURL.path).font(.callout).foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.middle)
                 }
             }
 
-            HStack(alignment: .top, spacing: 24) {
-                Form {
+            // Labels right-aligned in one column, controls left-aligned in the other (macOS forms).
+            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 10) {
+                GridRow {
+                    Text("Extract to:").gridColumnAlignment(.trailing)
+                    HStack(spacing: 6) {
+                        TextField("Destination folder", text: $destination)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 340)
+                        if !recent.isEmpty {
+                            Menu {
+                                ForEach(recent, id: \.self) { r in Button(r) { destination = r } }
+                            } label: { Image(systemName: "clock") }
+                                .menuStyle(.borderlessButton)
+                                .fixedSize()
+                                .help("Recent destinations")
+                        }
+                        Button("Choose…") { browse() }.fixedSize()
+                    }
+                }
+                GridRow {
+                    Text("Path mode:")
                     Picker("Path mode:", selection: $pathMode) {
                         ForEach(PathMode.allCases) { Text($0.title).tag($0) }
                     }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                GridRow {
+                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                     Toggle("Eliminate duplication of root folder", isOn: $eliminateRoot)
                         .disabled(pathMode != .fullPaths)
+                }
+                GridRow {
+                    Text("Overwrite mode:")
                     Picker("Overwrite mode:", selection: $overwrite) {
                         ForEach(OverwriteMode.allCases) { Text($0.title).tag($0) }
                     }
-                    if !request.selection.isEmpty {
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                if !request.selection.isEmpty {
+                    GridRow {
+                        Text("Files:")
                         Picker("Files:", selection: $selectedOnly) {
                             Text("Selected files (\(request.selection.count))").tag(true)
                             Text("All files").tag(false)
                         }
                         .pickerStyle(.radioGroup)
+                        .labelsHidden()
                     }
+                }
+                GridRow {
+                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                     Toggle("Show files in Finder when done", isOn: $openFolder)
                 }
-                .formStyle(.columns)
-
-                GroupBox("Password") {
-                    VStack(alignment: .leading) {
-                        if showPassword {
-                            TextField("Password", text: $password).textFieldStyle(.roundedBorder)
-                        } else {
-                            SecureField("Password", text: $password).textFieldStyle(.roundedBorder)
+                Divider().gridCellColumns(2)
+                GridRow {
+                    Text("Password:")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Group {
+                            if showPassword {
+                                TextField("Password", text: $password)
+                            } else {
+                                SecureField("Password", text: $password)
+                            }
                         }
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 240)
                         Toggle("Show password", isOn: $showPassword)
                         if model.password != nil {
                             Text("Using the password entered for this archive.").font(.caption).foregroundStyle(.secondary)
@@ -79,8 +108,6 @@ struct ExtractDialog: View {
                             Text("Some files are encrypted.").font(.caption).foregroundStyle(.secondary)
                         }
                     }
-                    .frame(width: 200)
-                    .padding(4)
                 }
             }
 
@@ -93,7 +120,8 @@ struct ExtractDialog: View {
             }
         }
         .padding(20)
-        .frame(width: 620)
+        .frame(minWidth: 560, alignment: .leading)
+        .fixedSize()
         .onAppear {
             destination = AppSettings.defaultExtractDestination(for: model.extractBaseURL).path
         }

@@ -31,7 +31,7 @@ Finder's keys are used, not Windows' (F2–F7, Shift+Enter and the like were dro
 | Item | Status |
 |---|---|
 | Open archive | existing |
-| Open archive › (`*`, `#`, 7z, zip, …) | **dropped** (see below) |
+| Open archive › (`*`, `#`, 7z, zip, …) | Finder menu *Open as archive ›* (off by default, Settings › Finder Menu) |
 | Extract files… / Extract Here / Extract to "name/" | existing |
 | Test archive | existing |
 | Add to archive… | existing |
@@ -177,7 +177,7 @@ Marek decided to follow macOS conventions where Windows 7-Zip's way only adds
 options a Mac user does not expect:
 
 - **View / Edit / Open Outside / Diff and Settings › Editor** → **Open With ›** in the File menu and the list's menu: the apps that open the file type (default first) and Other…. Files are extracted to a temp folder like a double-click, and saved changes are offered back to the archive. Quick Look (Space, ⌘Y) replaces View.
-- **Open Inside * / # and Finder "Open archive ›"** → one **Open Inside** (⌥⌘↓) for archives with other extensions (.docx, .jar, .apk…). 7-Zip detects the format itself.
+- **Open Inside * / #** → one **Open Inside** (⌥⌘↓) for archives with other extensions (.docx, .jar, .apk…). 7-Zip detects the format itself. The Finder submenu *Open as archive ›* (forced type) is back as an option, off by default.
 - **F2–F7, Shift+Enter, Grey +/−, ⌘\\** → Finder keys (table above).
 - **Favorites (Bookmarks 0–9) and Folders History** → Go › Back / Forward / Enclosing Folder and File › Open Recent.
 - **Copy To / Move To** (menu and toolbar) → Extract, or drag items to Finder.

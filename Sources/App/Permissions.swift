@@ -63,18 +63,27 @@ final class PermissionsModel: ObservableObject {
         }
     }
 
+    /// Checksum files (.sha256 …) are listed apart from the archive formats.
+    @Published var checksumTypes: [(type: String, name: String, isDefault: Bool)] = []
+
+    static func isChecksumType(_ uti: String) -> Bool { uti.hasPrefix("com.marekkijo.sevenzipmanager.checksum-") }
+
     var defaultCount: Int { defaultTypes.filter(\.isDefault).count }
     var isDefaultForAll: Bool { !defaultTypes.isEmpty && defaultCount == defaultTypes.count }
+    var checksumDefaultCount: Int { checksumTypes.filter(\.isDefault).count }
+    var isDefaultForAllChecksums: Bool { !checksumTypes.isEmpty && checksumDefaultCount == checksumTypes.count }
 
     func refresh() {
         extensionEnabled = FIFinderSyncController.isExtensionEnabled
         let me = Bundle.main.bundleURL.standardizedFileURL
-        defaultTypes = Self.declaredTypes.map { t in
+        let all = Self.declaredTypes.map { t in
             let handler = UTType(t.type).flatMap { NSWorkspace.shared.urlForApplication(toOpen: $0) }
             let mine = handler?.standardizedFileURL == me
                 || handler.flatMap { Bundle(url: $0)?.bundleIdentifier } == Bundle.main.bundleIdentifier
-            return (t.type, t.name, mine)
+            return (type: t.type, name: t.name, isDefault: mine)
         }
+        defaultTypes = all.filter { !Self.isChecksumType($0.type) }
+        checksumTypes = all.filter { Self.isChecksumType($0.type) }
     }
 
     func openExtensionSettings() {
@@ -156,6 +165,15 @@ struct PermissionsView: View {
                         }
                     }
                 }
+                row(ok: model.isDefaultForAllChecksums,
+                    title: "Checksum files",
+                    status: model.checksumTypes.isEmpty ? "" : "Default for \(model.checksumDefaultCount) of \(model.checksumTypes.count) formats") {
+                    Button("Set as Default…") {
+                        model.setDefault(for: model.checksumTypes.filter { !$0.isDefault }.map(\.type))
+                    }
+                    .disabled(model.settingDefault || model.isDefaultForAllChecksums)
+                }
+                instructions("Double-clicking a .sha256, .sha1, .sha512 or .md5 file checks the files it lists and shows the result; nothing is extracted.")
             } header: { Text("Default app") }
 
             Section {
@@ -201,7 +219,7 @@ struct OnboardingView: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Welcome to 7-Zip").font(.title2).bold()
-                    Text("A few macOS settings make 7-Zip work like it does on Windows. You can change them any time in Settings › Permissions.")
+                    Text("A few macOS settings let 7-Zip open archives from Finder and add its Finder menu. You can change them any time in Settings › Permissions.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

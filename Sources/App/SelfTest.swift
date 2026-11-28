@@ -6,8 +6,23 @@ import SevenZipKit
 /// archive through NSDocumentController, drives the view model and prints results.
 @MainActor
 enum SelfTest {
+    /// View state the test changes; put back afterwards so the user's choices survive.
+    private static let viewKeys = ["ListSortKey", "ListSortAscending", "ListFlatView", ArchiveWindowController.frameKey,
+                                   ArchiveTableView.Coordinator.columnsKey, ArchiveWindowController.toolbarShownKey,
+                                   SettingsWindow.tabKey, "NSWindow Frame Settings"]
+    private static var savedDefaults: [String: Any] = [:]
+
+    private static func saveDefaults() {
+        for k in viewKeys { savedDefaults[k] = UserDefaults.standard.object(forKey: k) }
+    }
+
+    private static func restoreDefaults() {
+        for k in viewKeys { UserDefaults.standard.set(savedDefaults[k], forKey: k) }
+    }
+
     static func runIfRequested() {
         guard let path = ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] else { return }
+        saveDefaults()
         Task { @MainActor in
             func out(_ s: String) { FileHandle.standardError.write(Data(("SELFTEST " + s + "\n").utf8)) }
             let url = URL(fileURLWithPath: path)
@@ -125,6 +140,24 @@ enum SelfTest {
                 out("split size 10M=\(SplitFiles.parseSize("10M") ?? 0)")
             }
             out("quick name: \(QuickActions.quickArchiveURL(for: [url], format: .sevenZip).lastPathComponent)")
+            // Retest fixes: names, Open as archive URL, menus, remembered view state.
+            let notes = FileManager.default.temporaryDirectory.appendingPathComponent("notes.txt")
+            try? "x".write(to: notes, atomically: true, encoding: .utf8)
+            out("gzip name=\(AddDialog.defaultArchiveName(for: [notes], format: .gzip)) 7z name=\(AddDialog.defaultArchiveName(for: [notes], format: .sevenZip))")
+            out("rename 7z->gz proposed=\(AddDialog.renamed("/t/notes.7z", from: .sevenZip, to: .gzip, proposed: "/t/notes.7z", newProposed: "/t/notes.txt.gz")) typed=\(AddDialog.renamed("/t/backup.tar.gz", from: .gzip, to: .xz, proposed: "/t/x.gz", newProposed: "/t/x.xz"))")
+            if let u = FinderMenuSettings.makeURL(action: .openAs, paths: [url], token: "t", type: "#"), let p = FinderMenuSettings.parse(u) {
+                out("openAs url action=\(p.action) type=\(p.type ?? "-") hiddenByDefault=\(FinderMenuSettings.defaultHidden.contains(.openAs))")
+            }
+            let appMenu = NSApp.mainMenu?.items.first?.submenu
+            out("app menu=\(appMenu?.items.map { $0.isSeparatorItem ? "-" : $0.title } ?? [])")
+            let crc = fileMenu?.items.first { $0.title == "CRC SHA" }?.submenu
+            out("crc sha menu tail=\(crc?.items.suffix(4).map(\.title) ?? [])")
+            out("checksum hidden defaults: sha1=\(FinderMenuSettings.defaultHidden.contains(.checksumFileSHA1)) sha256=\(FinderMenuSettings.defaultHidden.contains(.checksumFile))")
+            model.flatView = true
+            out("flat view stored=\(UserDefaults.standard.bool(forKey: "ListFlatView")) sort stored=\(UserDefaults.standard.string(forKey: "ListSortKey") ?? "-")")
+            model.flatView = false
+            await Snapshots.run(model: model, archive: url)
+            restoreDefaults()
             out("OK")
             NSApp.terminate(nil)
         }

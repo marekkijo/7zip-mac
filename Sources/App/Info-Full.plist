@@ -749,6 +749,70 @@
 			<key>NSDocumentClass</key>
 			<string>ArchiveDocument</string>
 		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>SHA-256 checksum file</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-SHA256</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.marekkijo.sevenzipmanager.checksum-sha256</string>
+			</array>
+			<key>NSDocumentClass</key>
+			<string>ArchiveDocument</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>SHA-1 checksum file</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-SHA1</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.marekkijo.sevenzipmanager.checksum-sha1</string>
+			</array>
+			<key>NSDocumentClass</key>
+			<string>ArchiveDocument</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>SHA-512 checksum file</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-SHA512</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.marekkijo.sevenzipmanager.checksum-sha512</string>
+			</array>
+			<key>NSDocumentClass</key>
+			<string>ArchiveDocument</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>MD5 checksum file</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleTypeIconFile</key>
+			<string>Doc-MD5</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.marekkijo.sevenzipmanager.checksum-md5</string>
+			</array>
+			<key>NSDocumentClass</key>
+			<string>ArchiveDocument</string>
+		</dict>
 	</array>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
@@ -1507,6 +1571,82 @@
 					<string>r97</string>
 					<string>r98</string>
 					<string>r99</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>SHA-256 checksum file</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.marekkijo.sevenzipmanager.checksum-sha256</string>
+			<key>UTTypeIconFile</key>
+			<string>Doc-SHA256</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>sha256</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>SHA-1 checksum file</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.marekkijo.sevenzipmanager.checksum-sha1</string>
+			<key>UTTypeIconFile</key>
+			<string>Doc-SHA1</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>sha1</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>SHA-512 checksum file</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.marekkijo.sevenzipmanager.checksum-sha512</string>
+			<key>UTTypeIconFile</key>
+			<string>Doc-SHA512</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>sha512</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>MD5 checksum file</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.marekkijo.sevenzipmanager.checksum-md5</string>
+			<key>UTTypeIconFile</key>
+			<string>Doc-MD5</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>md5</string>
 				</array>
 			</dict>
 		</dict>

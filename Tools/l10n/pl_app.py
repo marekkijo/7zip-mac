@@ -352,4 +352,13 @@ PL = {
     "Purple": "Fioletowa",
     "Classic": "Klasyczna",
     "Glass": "Szklana",
+    "Checksum files": "Pliki sum kontrolnych",
+    "Double-clicking a .sha256, .sha1, .sha512 or .md5 file checks the files it lists and shows the result; nothing is extracted.": "Dwukrotne kliknięcie pliku .sha256, .sha1, .sha512 lub .md5 sprawdza wymienione w nim pliki i pokazuje wynik; nic nie jest wypakowywane.",
+    "Open as archive": "Otwórz jako archiwum",
+    "Open as archive ›": "Otwórz jako archiwum ›",
+    "Password:": "Hasło:",
+    "Self-extracting archives cannot be created on macOS.": "W macOS nie można tworzyć archiwów samorozpakowujących.",
+    "Copy quarantine to extracted files:": "Kopiuj kwarantannę do wypakowanych plików:",
+    "Files extracted from a downloaded archive get its quarantine attribute (com.apple.quarantine), so macOS checks them before they open, like Archive Utility.": "Pliki wypakowane z pobranego archiwum dostają jego atrybut kwarantanny (com.apple.quarantine), więc macOS sprawdza je przed otwarciem, jak Narzędzie archiwizacji.",
+    "A few macOS settings let 7-Zip open archives from Finder and add its Finder menu. You can change them any time in Settings › Permissions.": "Kilka ustawień macOS pozwala 7-Zip otwierać archiwa z Findera i dodać swoje menu w Finderze. Możesz je zmienić w dowolnej chwili w Ustawieniach › Uprawnienia.",
 }
