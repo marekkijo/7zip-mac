@@ -46,23 +46,23 @@ enum FinderAction: String, CaseIterable, Identifiable {
     /// Menu title; `name` is the archive/file base name used in "Extract to" / "Add to".
     func title(name: String?, multiple: Bool) -> String {
         switch self {
-        case .open: return String(localized: "Open archive")
-        case .openAs: return String(localized: "Open as archive")
-        case .extractFiles: return String(localized: "Extract files…")
-        case .extractHere: return String(localized: "Extract Here")
+        case .open: return String(localized: "Open archive", bundle: MenuLanguage.bundle)
+        case .openAs: return String(localized: "Open as archive", bundle: MenuLanguage.bundle)
+        case .extractFiles: return String(localized: "Extract files…", bundle: MenuLanguage.bundle)
+        case .extractHere: return String(localized: "Extract Here", bundle: MenuLanguage.bundle)
         case .extractToFolder:
-            return multiple ? String(localized: "Extract each archive to separate folder")
-                            : String(localized: "Extract to \"\(name ?? "…")/\"")
-        case .test: return String(localized: "Test archive")
-        case .addToArchive: return String(localized: "Add to archive…")
-        case .emailArchive: return String(localized: "Compress and email…")
-        case .addTo7z: return String(localized: "Add to \"\(name ?? "Archive.7z")\"")
-        case .addToZip: return String(localized: "Add to \"\(name ?? "Archive.zip")\"")
-        case .email7z: return String(localized: "Compress to \"\(name ?? "Archive.7z")\" and email")
-        case .emailZip: return String(localized: "Compress to \"\(name ?? "Archive.zip")\" and email")
+            return multiple ? String(localized: "Extract each archive to separate folder", bundle: MenuLanguage.bundle)
+                            : String(localized: "Extract to \"\(name ?? "…")/\"", bundle: MenuLanguage.bundle)
+        case .test: return String(localized: "Test archive", bundle: MenuLanguage.bundle)
+        case .addToArchive: return String(localized: "Add to archive…", bundle: MenuLanguage.bundle)
+        case .emailArchive: return String(localized: "Compress and email…", bundle: MenuLanguage.bundle)
+        case .addTo7z: return String(localized: "Add to \"\(name ?? "Archive.7z")\"", bundle: MenuLanguage.bundle)
+        case .addToZip: return String(localized: "Add to \"\(name ?? "Archive.zip")\"", bundle: MenuLanguage.bundle)
+        case .email7z: return String(localized: "Compress to \"\(name ?? "Archive.7z")\" and email", bundle: MenuLanguage.bundle)
+        case .emailZip: return String(localized: "Compress to \"\(name ?? "Archive.zip")\" and email", bundle: MenuLanguage.bundle)
         case .checksumFile, .checksumFileSHA1, .checksumFileSHA512, .checksumFileMD5:
             return "\(HashMethods.displayName(checksumFileMethod ?? "")) -> \(name ?? "*").\(checksumFileExtension ?? "")"
-        case .testChecksum: return String(localized: "Test archive : Checksum")
+        case .testChecksum: return String(localized: "Test archive : Checksum", bundle: MenuLanguage.bundle)
         case .checksumAll: return "*"
         default: return HashMethods.displayName(hashMethod ?? "")
         }
@@ -123,6 +123,26 @@ enum FinderAction: String, CaseIterable, Identifiable {
         case .checksumAll: return "*"
         default: return nil
         }
+    }
+}
+
+/// Language of the Finder menu: the app's choice (Settings › Language), shared with
+/// the extension through the app's defaults; "" = the system language.
+enum MenuLanguage {
+    static let key = "FinderMenuLanguage"
+    /// Bundle the menu titles are read from (the extension's chosen .lproj, or main).
+    nonisolated(unsafe) static var bundle: Bundle = .main
+
+    /// Picks the .lproj of `code` in `base` ("" or missing = the system language).
+    static func select(_ code: String?, in base: Bundle = .main) {
+        guard let code, !code.isEmpty,
+              let path = base.path(forResource: code, ofType: "lproj")
+                ?? base.path(forResource: String(code.prefix(2)), ofType: "lproj"),
+              let b = Bundle(path: path) else {
+            bundle = base
+            return
+        }
+        bundle = b
     }
 }
 

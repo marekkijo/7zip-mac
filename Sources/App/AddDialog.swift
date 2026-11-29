@@ -34,7 +34,11 @@ struct AddDialog: View {
                                 "8128M - DVD DL", "23040M - BD"]
     static let cores = ProcessInfo.processInfo.activeProcessorCount
 
-    private var options: AddOptions {
+    private var options: AddOptions { options(for: format) }
+
+    /// The dialog's current values as options of format `f`.
+    private func options(for f: ArchiveFormat) -> AddOptions {
+        let format = f
         var o = AddOptions(format: format)
         o.level = level
         o.method = format.methods.isEmpty ? nil : method
@@ -92,7 +96,11 @@ struct AddDialog: View {
 
             HStack {
                 Spacer()
-                Button("Cancel", action: onCancel).keyboardShortcut(.cancelAction)
+                Button("Cancel") {
+                    AppSettings.saveAddOptions(options)
+                    onCancel()
+                }
+                .keyboardShortcut(.cancelAction)
                 Button("OK") { submit() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(archivePath.isEmpty || singleFileProblem || passwordMismatch)
@@ -106,6 +114,8 @@ struct AddDialog: View {
             archivePath = defaultArchivePath(for: format)
         }
         .onChange(of: format) { oldFormat, newFormat in
+            // Each format keeps its own settings: remember the one being left.
+            AppSettings.saveAddOptions(options(for: oldFormat))
             loadRemembered(for: newFormat)
             archivePath = Self.renamed(archivePath, from: oldFormat, to: newFormat,
                                        proposed: defaultArchivePath(for: oldFormat), newProposed: defaultArchivePath(for: newFormat))

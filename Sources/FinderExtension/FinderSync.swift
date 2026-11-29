@@ -17,6 +17,8 @@ final class FinderSync: FIFinderSync {
         let urls = FIFinderSyncController.default().selectedItemURLs() ?? []
         guard !urls.isEmpty else { return nil }
 
+        // Read on every menu: a language change in the app shows up without restarting Finder.
+        MenuLanguage.select(settings.string(forKey: MenuLanguage.key))
         let hidden = FinderMenuSettings.hidden(settings)
         let cascaded = FinderMenuSettings.cascaded(settings)
         let icons = FinderMenuSettings.icons(settings)

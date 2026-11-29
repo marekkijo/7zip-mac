@@ -289,10 +289,6 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
         return false
     }
 
-    func windowDidDeminiaturize(_ notification: Notification) {
-        if model.isBackground { setBackground(false) }
-    }
-
     func togglePause() {
         if model.isPaused {
             job.resume()
@@ -307,11 +303,11 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
         updateTitle()
     }
 
-    /// Background: lower 7zz's priority, minimize the window, show the percentage in the Dock.
+    /// Background: lower 7zz's priority (and show the percentage in the Dock);
+    /// Foreground restores it. The window stays where it is; minimizing it is
+    /// independent of the priority.
     func toggleBackground() {
-        let on = !model.isBackground
-        setBackground(on)
-        if on { panel?.miniaturize(nil) } else { panel?.deminiaturize(nil) }
+        setBackground(!model.isBackground)
     }
 
     private func setBackground(_ on: Bool) {

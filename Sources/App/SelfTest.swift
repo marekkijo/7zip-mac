@@ -157,6 +157,47 @@ enum SelfTest {
             model.flatView = true
             out("flat view stored=\(UserDefaults.standard.bool(forKey: "ListFlatView")) sort stored=\(UserDefaults.standard.string(forKey: "ListSortKey") ?? "-")")
             model.flatView = false
+            // Checksum file from the archive window, then its verification report rows.
+            if let docs = model.listing?.node(at: "docs/a.txt") {
+                let md5 = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-a.txt.md5")
+                let ok = await model.writeChecksumFile([docs], folder: "docs", to: md5)
+                let line = (try? String(contentsOf: md5, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "-"
+                out("archive md5 file ok=\(ok) line=\(line)")
+                let entries = ChecksumVerify.entries(of: md5)
+                out("md5 entries=\(entries.map(\.name))")
+            }
+            if let engine = try? SevenZipEngine.located() {
+                let dir = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-verify-\(UUID().uuidString)")
+                try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                for n in ["good.txt", "bad.txt", "gone.txt"] { try? n.write(to: dir.appendingPathComponent(n), atomically: true, encoding: .utf8) }
+                let sum = dir.appendingPathComponent("files.sha256")
+                _ = try? await engine.writeChecksumFile(files: ["good.txt", "bad.txt", "gone.txt"].map { dir.appendingPathComponent($0) }, to: sum)
+                try? "changed".write(to: dir.appendingPathComponent("bad.txt"), atomically: true, encoding: .utf8)
+                try? FileManager.default.removeItem(at: dir.appendingPathComponent("gone.txt"))
+                if let r = try? await engine.testReport(archive: sum) {
+                    let rows = ChecksumVerify.classify(ChecksumVerify.entries(of: sum), result: r)
+                    out("verify rows=\(rows.map { "\($0.name):\($0.status.title)" })")
+                }
+            }
+            // Open as archive: a file without extension, and a file that is no archive.
+            let noExt = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-noext-\(UUID().uuidString.prefix(4))")
+            try? FileManager.default.copyItem(at: url, to: noExt)
+            let plain = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-plain-\(UUID().uuidString.prefix(4))")
+            try? "not an archive".write(to: plain, atomically: true, encoding: .utf8)
+            for (f, t) in [(noExt, "*"), (plain, "*")] {
+                SevenZipEngine.setOpenType(t, for: f)
+                let d: NSDocument? = await withCheckedContinuation { c in
+                    NSDocumentController.shared.openDocument(withContentsOf: f, display: true) { d, _, e in
+                        if let e { out("open \(f.lastPathComponent) error=\(e.localizedDescription)") }
+                        c.resume(returning: d)
+                    }
+                }
+                if let m = (d as? ArchiveDocument)?.model {
+                    for _ in 0..<50 where m.listing == nil && m.loadError == nil { try? await Task.sleep(nanoseconds: 100_000_000) }
+                    out("open as archive \(f.lastPathComponent.prefix(15)): entries=\(m.listing?.entries.count ?? -1) error=\(m.loadError ?? "-")")
+                }
+                d?.close()
+            }
             await Snapshots.run(model: model, archive: url)
             restoreDefaults()
             out("OK")

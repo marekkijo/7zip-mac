@@ -361,4 +361,10 @@ PL = {
     "Copy quarantine to extracted files:": "Kopiuj kwarantannę do wypakowanych plików:",
     "Files extracted from a downloaded archive get its quarantine attribute (com.apple.quarantine), so macOS checks them before they open, like Archive Utility.": "Pliki wypakowane z pobranego archiwum dostają jego atrybut kwarantanny (com.apple.quarantine), więc macOS sprawdza je przed otwarciem, jak Narzędzie archiwizacji.",
     "A few macOS settings let 7-Zip open archives from Finder and add its Finder menu. You can change them any time in Settings › Permissions.": "Kilka ustawień macOS pozwala 7-Zip otwierać archiwa z Findera i dodać swoje menu w Finderze. Możesz je zmienić w dowolnej chwili w Ustawieniach › Uprawnienia.",
+    "%lld of %lld files failed": "%lld z %lld plików nie przeszło weryfikacji",
+    "All files are OK": "Wszystkie pliki są poprawne",
+    "Checksum does not match": "Suma kontrolna się nie zgadza",
+    "File not found": "Nie znaleziono pliku",
+    "The checksum file could not be checked.": "Nie można sprawdzić pliku sum kontrolnych.",
+    "Open Archive": "Otwórz archiwum",
 }

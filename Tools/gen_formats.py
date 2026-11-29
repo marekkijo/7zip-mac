@@ -121,12 +121,22 @@ def info_plist(full):
             "NSDocumentClass": "ArchiveDocument",
         })
         imported.append({
-            "UTTypeConformsTo": ["public.plain-text"],
+            # Not public.text: Finder would draw a text thumbnail instead of our icon.
+            "UTTypeConformsTo": ["public.data", "public.content"],
             "UTTypeDescription": name,
             "UTTypeIdentifier": uti,
             "UTTypeIconFile": icon_name(label),
             "UTTypeTagSpecification": {"public.filename-extension": exts},
         })
+    # Any file (rank None: never the default app, only opened on request) for
+    # "Open as archive ›" and File › Open… of files with other extensions.
+    doc_types.append({
+        "CFBundleTypeName": "Any file",
+        "CFBundleTypeRole": "Viewer",
+        "LSHandlerRank": "None",
+        "LSItemContentTypes": ["public.data", "public.item"],
+        "NSDocumentClass": "ArchiveDocument",
+    })
     info["CFBundleDocumentTypes"] = doc_types
     info["UTImportedTypeDeclarations"] = imported
     return info

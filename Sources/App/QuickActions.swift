@@ -51,7 +51,7 @@ enum QuickActions {
         case .checksumFile, .checksumFileSHA1, .checksumFileSHA512, .checksumFileMD5:
             Task { await writeChecksumFile(files, extension: action.checksumFileExtension ?? "sha256", engine: engine) }
         case .testChecksum:
-            Task { await test(files.filter(FinderMenuSettings.isChecksumFile), engine: engine) }
+            Task { await ChecksumVerify.verify(files.filter(FinderMenuSettings.isChecksumFile), engine: engine) }
         default:
             if let method = action.hashMethod {
                 Task { await showChecksums(files, method: method, engine: engine) }

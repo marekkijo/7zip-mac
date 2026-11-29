@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.build()
         AppSettings.migrateObsoleteSettings()
+        AppLanguage.syncFinderMenuLanguage()
         AppSettings.cleanStaleTemp()
         AppSettings.applyEngineOptions()
         AppIconStyle.current.apply()
@@ -310,7 +311,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func verifyChecksumFiles(_ urls: [URL]) {
         guard let engine = try? SevenZipEngine.located() else { _ = ensureEngine(); return }
         closeWelcome()
-        Task { await QuickActions.test(urls, engine: engine) }
+        Task { await ChecksumVerify.verify(urls, engine: engine) }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

@@ -1146,19 +1146,28 @@ final class ArchiveViewModel: ObservableObject {
         panel.beginSheetModal(for: window) { response in
             guard response == .OK, let out = panel.url else { return }
             Task { @MainActor in
-                guard let (root, _) = await self.extractToTemp(nodes, title: String(localized: "Preparing files…")) else { return }
-                let base = folder.isEmpty ? root : root.appendingPathComponent(folder, isDirectory: true)
-                let files = nodes.map { base.appendingPathComponent($0.name) }
-                do {
-                    try? FileManager.default.removeItem(at: out)
-                    _ = try await OperationController.run(title: String(localized: "Checksum calculating…"), parent: self.window) { c in
-                        try await self.engine.writeChecksumFile(files: files, to: out, job: c.job)
-                    }
+                if await self.writeChecksumFile(nodes, folder: folder, to: out) {
                     NSWorkspace.shared.activateFileViewerSelecting([out])
-                } catch {
-                    Prompts.showError(error, title: String(localized: "Cannot calculate checksum"), window: self.window)
                 }
             }
+        }
+    }
+
+    /// Extracts `nodes` (in archive folder `folder`) to a temp folder and writes their checksum file to `out`.
+    @discardableResult
+    func writeChecksumFile(_ nodes: [ArchiveNode], folder: String, to out: URL) async -> Bool {
+        guard let (root, _) = await extractToTemp(nodes, title: String(localized: "Preparing files…")) else { return false }
+        let base = folder.isEmpty ? root : root.appendingPathComponent(folder, isDirectory: true)
+        let files = nodes.map { base.appendingPathComponent($0.name) }
+        do {
+            try? FileManager.default.removeItem(at: out)
+            _ = try await OperationController.run(title: String(localized: "Checksum calculating…"), parent: window) { c in
+                try await self.engine.writeChecksumFile(files: files, to: out, job: c.job)
+            }
+            return true
+        } catch {
+            Prompts.showError(error, title: String(localized: "Cannot calculate checksum"), window: window)
+            return false
         }
     }
 

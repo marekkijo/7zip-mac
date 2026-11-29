@@ -58,7 +58,9 @@ final class PermissionsModel: ObservableObject {
     static var declaredTypes: [(type: String, name: String)] {
         let docs = Bundle.main.object(forInfoDictionaryKey: "CFBundleDocumentTypes") as? [[String: Any]] ?? []
         return docs.compactMap { d in
-            guard let t = (d["LSItemContentTypes"] as? [String])?.first else { return nil }
+            // Rank None ("Any file"): only for Open as archive, never offered as default.
+            guard d["LSHandlerRank"] as? String != "None",
+                  let t = (d["LSItemContentTypes"] as? [String])?.first else { return nil }
             return (t, d["CFBundleTypeName"] as? String ?? t)
         }
     }
@@ -165,13 +167,21 @@ struct PermissionsView: View {
                         }
                     }
                 }
-                row(ok: model.isDefaultForAllChecksums,
-                    title: "Checksum files",
-                    status: model.checksumTypes.isEmpty ? "" : "Default for \(model.checksumDefaultCount) of \(model.checksumTypes.count) formats") {
-                    Button("Set as Default…") {
-                        model.setDefault(for: model.checksumTypes.filter { !$0.isDefault }.map(\.type))
+                Text("Checksum files").padding(.top, 4)
+                // One row per extension: each one is associated on its own.
+                ForEach(model.checksumTypes, id: \.type) { t in
+                    HStack {
+                        Image(systemName: t.isDefault ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(t.isDefault ? .green : .secondary)
+                        Text(verbatim: "." + (UTType(t.type)?.preferredFilenameExtension ?? t.name))
+                        Spacer()
+                        if t.isDefault {
+                            Text("Default").foregroundStyle(.secondary)
+                        } else {
+                            Button("Set as Default…") { model.setDefault(for: [t.type]) }
+                                .disabled(model.settingDefault)
+                        }
                     }
-                    .disabled(model.settingDefault || model.isDefaultForAllChecksums)
                 }
                 instructions("Double-clicking a .sha256, .sha1, .sha512 or .md5 file checks the files it lists and shows the result; nothing is extracted.")
             } header: { Text("Default app") }
@@ -280,6 +290,15 @@ enum AppLanguage {
             } else {
                 UserDefaults.standard.removeObject(forKey: "AppleLanguages")
             }
+            syncFinderMenuLanguage()
+        }
+    }
+
+    /// The Finder extension reads this key (its own language is Finder's, i.e. the system's).
+    static func syncFinderMenuLanguage() {
+        let value = override ?? ""
+        if UserDefaults.standard.string(forKey: MenuLanguage.key) != value {
+            UserDefaults.standard.set(value, forKey: MenuLanguage.key)
         }
     }
 
