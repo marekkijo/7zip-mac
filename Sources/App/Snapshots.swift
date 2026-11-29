@@ -58,8 +58,8 @@ enum Snapshots {
         let settings = SettingsWindow.make()
         settings.orderFront(nil)
         if let tabs = settings.contentViewController as? SettingsWindow {
-            for (i, tab) in SettingsTab.allCases.enumerated() {
-                tabs.selectedTabViewItemIndex = i
+            for tab in SettingsTab.allCases {
+                tabs.select(tab, animate: false)
                 try? await Task.sleep(nanoseconds: 500_000_000)
                 save(settings.contentView?.superview, name: "settings-\(tab.rawValue)")
             }

@@ -30,10 +30,9 @@ enum SettingsTab: String, CaseIterable {
     }
 }
 
-/// One Settings tab. Reports its natural height so the window can fit it.
+/// One Settings tab. Its ideal height is read by SettingsPage (intrinsic size).
 struct SettingsView: View {
     let tab: SettingsTab
-    var onHeight: (CGFloat) -> Void = { _ in }
 
     @State private var location = AppSettings.extractLocation
     @State private var customFolder = AppSettings.customExtractFolder?.path ?? ""
@@ -75,9 +74,11 @@ struct SettingsView: View {
         }
         .frame(width: SettingsWindow.width)
         .fixedSize(horizontal: false, vertical: true)
+        // Pinned to the top: if the hosting view is ever taller or shorter than the
+        // page, the rows stay put instead of being centred (the one-frame "jump").
+        .frame(maxHeight: .infinity, alignment: .top)
         // Rows appear at once; the window then resizes in one smooth step.
         .transaction { $0.animation = nil }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
         .onAppear(perform: reload)
         // Settings changed elsewhere ("Don't ask again", menus): show them at once.
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in reload() }
@@ -314,60 +315,73 @@ struct SettingsView: View {
 }
 
 /// Settings window: one toolbar tab per page. The window fits the selected
-/// page (top-aligned), up to 600 pt; taller pages scroll. The last tab and the
-/// window position are remembered.
+/// page (top edge fixed), up to 600 pt; taller pages scroll. The last tab and
+/// the window position are remembered.
+///
+/// The toolbar and page switching are done here, not by NSTabViewController:
+/// in toolbar mode it resizes the window on its own (to the page view's stale
+/// frame), which fought with our resize and could leave the window a few rows tall.
 @MainActor
-final class SettingsWindow: NSTabViewController {
+final class SettingsWindow: NSViewController, NSToolbarDelegate {
     static let maxHeight: CGFloat = 600
     static let width: CGFloat = 680
     static let tabKey = "SettingsSelectedTab"
 
+    let pages: [SettingsPage] = SettingsTab.allCases.map { SettingsPage(tab: $0) }
+    private(set) var selected: SettingsPage?
+
     static func make() -> NSWindow {
-        let tabs = SettingsWindow()
-        tabs.tabStyle = .toolbar
-        tabs.transitionOptions = []
-        for tab in SettingsTab.allCases {
-            let page = SettingsPage(tab: tab)
-            let item = NSTabViewItem(viewController: page)
-            item.label = tab.title
-            item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
-            tabs.addTabViewItem(item)
-        }
-        if let saved = UserDefaults.standard.string(forKey: tabKey),
-           let i = SettingsTab.allCases.firstIndex(where: { $0.rawValue == saved }) {
-            tabs.selectedTabViewItemIndex = i
-        }
-        let w = NSWindow(contentViewController: tabs)
+        let c = SettingsWindow()
+        let w = NSWindow(contentViewController: c)
         w.styleMask = [.titled, .closable]
+        let toolbar = NSToolbar(identifier: "SettingsToolbar")
+        toolbar.delegate = c
+        toolbar.displayMode = .iconAndLabel
+        toolbar.allowsUserCustomization = false
+        w.toolbar = toolbar
         w.toolbarStyle = .preference
         w.isReleasedWhenClosed = false
-        tabs.fitWindow(animate: false)
+        let saved = UserDefaults.standard.string(forKey: tabKey).flatMap(SettingsTab.init(rawValue:))
+        c.select(saved ?? .general, animate: false)
         if !w.setFrameUsingName("Settings") { w.center() }
         w.setFrameAutosaveName("Settings")
-        tabs.fitWindow(animate: false)
+        c.fitWindow(animate: false)
         return w
     }
 
-    override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
-        super.tabView(tabView, didSelect: tabViewItem)
-        if let page = tabViewItem?.viewController as? SettingsPage {
-            UserDefaults.standard.set(page.tab.rawValue, forKey: Self.tabKey)
-        }
-        fitWindow(animate: view.window?.isVisible == true)
+    override func loadView() {
+        view = NSView(frame: NSRect(x: 0, y: 0, width: Self.width, height: 300))
     }
 
-    /// Resizes the window to the selected page in one smooth step, keeping its top edge in place.
+    /// Shows a page and resizes the window for it in the same pass.
+    func select(_ tab: SettingsTab, animate: Bool) {
+        guard let page = pages.first(where: { $0.tab == tab }), page !== selected else { return }
+        selected?.view.removeFromSuperview()
+        selected = page
+        page.onHeightChange = { [weak self, weak page] in
+            guard let self, page === self.selected else { return }
+            self.fitWindow(animate: self.view.window?.isVisible == true)
+        }
+        page.view.frame = view.bounds
+        page.view.autoresizingMask = [.width, .height]
+        view.addSubview(page.view)
+        page.measure()
+        view.window?.title = tab.title
+        view.window?.toolbar?.selectedItemIdentifier = NSToolbarItem.Identifier(tab.rawValue)
+        UserDefaults.standard.set(tab.rawValue, forKey: Self.tabKey)
+        fitWindow(animate: animate)
+    }
+
+    /// Resizes the window to the selected page, keeping its top edge in place.
     func fitWindow(animate: Bool) {
-        guard let window, selectedTabViewItemIndex >= 0,
-              let page = tabViewItems[selectedTabViewItemIndex].viewController as? SettingsPage else { return }
-        let content = NSSize(width: Self.width, height: min(page.contentHeight, Self.maxHeight))
-        var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: content))
+        guard let window = view.window, let page = selected else { return }
+        let height = min(max(page.contentHeight, 100), Self.maxHeight)
+        var frame = window.frameRect(forContentRect: NSRect(x: 0, y: 0, width: Self.width, height: height))
         frame.origin = NSPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
         guard frame != window.frame else { return }
         if animate {
             NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.2
-                ctx.allowsImplicitAnimation = true
+                ctx.duration = 0.18
                 window.animator().setFrame(frame, display: true)
             }
         } else {
@@ -375,7 +389,31 @@ final class SettingsWindow: NSTabViewController {
         }
     }
 
-    private var window: NSWindow? { view.window }
+    // MARK: Toolbar
+
+    private var identifiers: [NSToolbarItem.Identifier] {
+        SettingsTab.allCases.map { NSToolbarItem.Identifier($0.rawValue) }
+    }
+
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { identifiers }
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { identifiers }
+    func toolbarSelectableItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { identifiers }
+
+    func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
+                 willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+        guard let tab = SettingsTab(rawValue: id.rawValue) else { return nil }
+        let item = NSToolbarItem(itemIdentifier: id)
+        item.label = tab.title
+        item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
+        item.target = self
+        item.action = #selector(toolbarItemClicked(_:))
+        return item
+    }
+
+    @objc private func toolbarItemClicked(_ sender: NSToolbarItem) {
+        guard let tab = SettingsTab(rawValue: sender.itemIdentifier.rawValue) else { return }
+        select(tab, animate: true)
+    }
 }
 
 /// Top-left anchored document view, so the page stays pinned to the top of the window.
@@ -383,16 +421,31 @@ private final class FlippedView: NSView {
     override var isFlipped: Bool { true }
 }
 
+/// Hosting view that reports a change of the page's ideal size at once, while
+/// SwiftUI updates the view, so the new frame is set before anything is drawn.
+private final class SettingsHostingView: NSHostingView<SettingsView> {
+    var onInvalidate: (() -> Void)?
+    private var reporting = false
+
+    override func invalidateIntrinsicContentSize() {
+        super.invalidateIntrinsicContentSize()
+        guard !reporting else { return }
+        reporting = true
+        defer { reporting = false }
+        onInvalidate?()
+    }
+}
+
 /// A Settings page in a scroll view; the scroller appears only when the page is
 /// taller than the window can be.
 @MainActor
 final class SettingsPage: NSViewController {
     let tab: SettingsTab
+    var onHeightChange: (() -> Void)?
     private let scroll = NSScrollView()
     private let document = FlippedView()
-    private var hosting: NSHostingView<SettingsView>!
-    private(set) var contentHeight: CGFloat = 300
-    private var pendingHeight: CGFloat?
+    private var hosting: SettingsHostingView!
+    private(set) var contentHeight: CGFloat = 0
 
     init(tab: SettingsTab) {
         self.tab = tab
@@ -403,43 +456,33 @@ final class SettingsPage: NSViewController {
     required init?(coder: NSCoder) { fatalError() }
 
     override func loadView() {
-        hosting = NSHostingView(rootView: SettingsView(tab: tab) { [weak self] h in self?.heightChanged(h) })
-        hosting.sizingOptions = []
-        contentHeight = max(100, hosting.fittingSize.height)
-        hosting.autoresizingMask = [.width]
+        hosting = SettingsHostingView(rootView: SettingsView(tab: tab))
+        hosting.sizingOptions = [.intrinsicContentSize]
         document.addSubview(hosting)
         scroll.documentView = document
-        scroll.hasVerticalScroller = contentHeight > SettingsWindow.maxHeight
         scroll.autohidesScrollers = true
         scroll.drawsBackground = false
-        scroll.frame = NSRect(x: 0, y: 0, width: SettingsWindow.width, height: min(contentHeight, SettingsWindow.maxHeight))
-        layoutDocument()
+        scroll.frame = NSRect(x: 0, y: 0, width: SettingsWindow.width, height: 300)
         view = scroll
+        measure()
+        hosting.onInvalidate = { [weak self] in self?.measure() }
     }
 
-    private func layoutDocument() {
-        let frame = NSRect(x: 0, y: 0, width: SettingsWindow.width, height: contentHeight)
+    /// Reads the page's ideal height and, if it changed, resizes the page and the window.
+    func measure() {
+        guard let hosting else { return }
+        var h = hosting.intrinsicContentSize.height
+        if h <= 0 || h == NSView.noIntrinsicMetric { h = hosting.fittingSize.height }
+        h = ceil(h)
+        guard h > 0, abs(h - contentHeight) > 0.5 else { return }
+        contentHeight = h
+        let frame = NSRect(x: 0, y: 0, width: SettingsWindow.width, height: h)
         document.frame = frame
         hosting.frame = frame
-        let scrolls = contentHeight > SettingsWindow.maxHeight
+        let scrolls = h > SettingsWindow.maxHeight
         scroll.hasVerticalScroller = scrolls
         if !scrolls { scroll.contentView.scroll(to: .zero) }
         scroll.reflectScrolledClipView(scroll.contentView)
-    }
-
-    /// Height reports arrive in bursts while SwiftUI lays out; apply the last one once.
-    private func heightChanged(_ h: CGFloat) {
-        guard h > 0 else { return }
-        let first = pendingHeight == nil
-        pendingHeight = h
-        guard first else { return }
-        DispatchQueue.main.async { [weak self] in
-            guard let self, let h = self.pendingHeight else { return }
-            self.pendingHeight = nil
-            guard abs(h - self.contentHeight) > 0.5 else { return }
-            self.contentHeight = h
-            self.layoutDocument()
-            (self.parent as? SettingsWindow)?.fitWindow(animate: self.view.window?.isVisible == true)
-        }
+        onHeightChange?()
     }
 }

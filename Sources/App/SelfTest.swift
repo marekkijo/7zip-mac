@@ -103,12 +103,13 @@ enum SelfTest {
             let settings = SettingsWindow.make()
             if let tabs = settings.contentViewController as? SettingsWindow {
                 var heights: [String] = []
-                for (i, item) in tabs.tabViewItems.enumerated() {
-                    tabs.selectedTabViewItemIndex = i
+                for page in tabs.pages {
+                    tabs.select(page.tab, animate: false)
                     try? await Task.sleep(nanoseconds: 300_000_000)
-                    heights.append("\(item.label)=\(Int(settings.contentRect(forFrameRect: settings.frame).height))")
-                    if let sv = item.view as? NSScrollView, let doc = sv.documentView, doc.frame.height > sv.frame.height {
-                        heights.append("(\(item.label) scrolls: doc=\(Int(doc.frame.height)) flipped=\(doc.isFlipped) visibleTop=\(Int(sv.documentVisibleRect.minY)))")
+                    let label = page.tab.title
+                    heights.append("\(label)=\(Int(settings.contentRect(forFrameRect: settings.frame).height))")
+                    if let sv = page.view as? NSScrollView, let doc = sv.documentView, doc.frame.height > sv.frame.height {
+                        heights.append("(\(label) scrolls: doc=\(Int(doc.frame.height)) flipped=\(doc.isFlipped) visibleTop=\(Int(sv.documentVisibleRect.minY)))")
                     }
                 }
                 out("language picker=\(AppLanguage.pickerValue) override=\(AppLanguage.override ?? "nil") available=\(AppLanguage.available.prefix(3))")
