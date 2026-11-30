@@ -33,6 +33,8 @@ enum SettingsTab: String, CaseIterable {
 /// One Settings tab. Its ideal height is read by SettingsPage (intrinsic size).
 struct SettingsView: View {
     let tab: SettingsTab
+    /// Called with the page's natural height while SwiftUI lays it out (synchronously).
+    var onHeight: (CGFloat) -> Void = { _ in }
 
     @State private var location = AppSettings.extractLocation
     @State private var customFolder = AppSettings.customExtractFolder?.path ?? ""
@@ -74,6 +76,7 @@ struct SettingsView: View {
         }
         .frame(width: SettingsWindow.width)
         .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
         // Pinned to the top: if the hosting view is ever taller or shorter than the
         // page, the rows stay put instead of being centred (the one-frame "jump").
         .frame(maxHeight: .infinity, alignment: .top)
@@ -456,7 +459,7 @@ final class SettingsPage: NSViewController {
     required init?(coder: NSCoder) { fatalError() }
 
     override func loadView() {
-        hosting = SettingsHostingView(rootView: SettingsView(tab: tab))
+        hosting = SettingsHostingView(rootView: SettingsView(tab: tab) { [weak self] h in self?.apply(height: h) })
         hosting.sizingOptions = [.intrinsicContentSize]
         document.addSubview(hosting)
         scroll.documentView = document
@@ -465,7 +468,6 @@ final class SettingsPage: NSViewController {
         scroll.frame = NSRect(x: 0, y: 0, width: SettingsWindow.width, height: 300)
         view = scroll
         measure()
-        hosting.onInvalidate = { [weak self] in self?.measure() }
     }
 
     /// Reads the page's ideal height and, if it changed, resizes the page and the window.
@@ -473,7 +475,12 @@ final class SettingsPage: NSViewController {
         guard let hosting else { return }
         var h = hosting.intrinsicContentSize.height
         if h <= 0 || h == NSView.noIntrinsicMetric { h = hosting.fittingSize.height }
-        h = ceil(h)
+        apply(height: h)
+    }
+
+    /// Resizes the page and the window to a new natural height, at once (no async hop).
+    func apply(height: CGFloat) {
+        let h = ceil(height)
         guard h > 0, abs(h - contentHeight) > 0.5 else { return }
         contentHeight = h
         let frame = NSRect(x: 0, y: 0, width: SettingsWindow.width, height: h)
