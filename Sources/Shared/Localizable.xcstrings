@@ -51771,6 +51771,16 @@
         }
       }
     },
+    "Open Anyway": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz mimo to"
+          }
+        }
+      }
+    },
     "Open Archive": {
       "localizations": {
         "af": {
@@ -52311,16 +52321,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "開啟壓縮檔"
-          }
-        }
-      }
-    },
-    "Open Archive Anyway": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otwórz archiwum mimo to"
           }
         }
       }

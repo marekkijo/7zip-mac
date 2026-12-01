@@ -374,5 +374,5 @@ PL = {
     "invalid argument": "nieprawidłowy argument",
     "cancelled": "anulowano",
     "unspecified error": "nieokreślony błąd",
-    "Open Archive Anyway": "Otwórz archiwum mimo to",
+    "Open Anyway": "Otwórz mimo to",
 }

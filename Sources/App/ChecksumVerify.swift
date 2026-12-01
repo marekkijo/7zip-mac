@@ -74,6 +74,7 @@ enum ChecksumVerify {
                     let extra = result.errors.isEmpty && !result.isOK ? [String(localized: "The checksum file could not be checked.")] : result.errors
                     rows += extra.enumerated().map { Entry(id: rows.count + $0.offset, name: file.lastPathComponent, url: file, status: .error($0.element)) }
                 }
+                NSDocumentController.shared.noteNewRecentDocumentURL(file)
                 ChecksumReportWindow.show(checksumFile: file, rows: rows)
             } catch SevenZipError.cancelled {
             } catch {
@@ -86,9 +87,11 @@ enum ChecksumVerify {
 /// The verification report: one row per listed file. "Open Archive" is offered
 /// only for verified files that are archives: one → a bottom button; several →
 /// a button on each row and "Open Archives" at the bottom. An archive whose
-/// checksum does not match gets an orange "Open Archive Anyway" on its row;
-/// missing files get nothing.
+/// checksum does not match gets an orange "Open Anyway" on its row;
+/// missing files get nothing. The window size is remembered between openings.
 enum ChecksumReportWindow {
+    private static let sizeKey = "ChecksumReportSize"
+
     @MainActor static func show(checksumFile: URL, rows: [ChecksumVerify.Entry]) {
         var w: NSWindow!
         let view = ChecksumReportView(checksumFile: checksumFile, rows: rows,
@@ -97,11 +100,34 @@ enum ChecksumReportWindow {
                                           w.close()
                                           urls.forEach { AppDelegate.shared?.openArchive($0) }
                                       })
-        w = NSWindow(contentViewController: NSHostingController(rootView: view))
+        let hosting = NSHostingController(rootView: view)
+        hosting.sizingOptions = [.minSize]
+        w = NSWindow(contentViewController: hosting)
         w.title = checksumFile.lastPathComponent
         w.styleMask = [.titled, .closable, .resizable]
         w.isReleasedWhenClosed = false
+        if let saved = UserDefaults.standard.string(forKey: sizeKey).map(NSSizeFromString),
+           saved.width > 0, saved.height > 0 {
+            let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame.size ?? saved
+            let size = NSSize(width: min(max(saved.width, 520), visible.width),
+                              height: min(max(saved.height, 260), visible.height))
+            w.setFrame(NSRect(origin: w.frame.origin, size: size), display: false)
+        } else {
+            w.setContentSize(NSSize(width: 600, height: CGFloat(min(520, 220 + rows.count * 26))))
+        }
         w.center()
+        let window = w!
+        var tokens: [NSObjectProtocol] = []
+        let save: (Notification) -> Void = { _ in
+            UserDefaults.standard.set(NSStringFromSize(window.frame.size), forKey: sizeKey)
+        }
+        tokens.append(NotificationCenter.default.addObserver(forName: NSWindow.didEndLiveResizeNotification,
+                                                             object: window, queue: .main, using: save))
+        tokens.append(NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification,
+                                                             object: window, queue: .main) { n in
+            save(n)
+            tokens.forEach(NotificationCenter.default.removeObserver)
+        })
         w.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         if view.problems > 0 { NSApp.requestUserAttention(.informationalRequest) }
@@ -144,10 +170,13 @@ struct ChecksumReportView: View {
                         .lineLimit(1).truncationMode(.middle)
                     if FinderMenuSettings.isArchive(r.url) {
                         if r.status == .ok && archives.count > 1 {
-                            Button("Open Archive") { onOpen([r.url]) }.controlSize(.small)
+                            Button("Open Archive") { onOpen([r.url]) }
+                                .controlSize(.small)
+                                .tint(.accentColor)
+                                .buttonStyle(.borderedProminent)
                         } else if r.status == .mismatch {
                             // The file is there but differs from the checksum: allowed, with a warning colour.
-                            Button("Open Archive Anyway") { onOpen([r.url]) }
+                            Button("Open Anyway") { onOpen([r.url]) }
                                 .controlSize(.small)
                                 .tint(.orange)
                                 .buttonStyle(.borderedProminent)
