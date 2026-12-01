@@ -35,7 +35,7 @@ public struct ArchiveTestResult: Sendable, Equatable {
                        ("Unsupported Method", "Unsupported method"), ("Wrong password", "Wrong password")] {
             if t.hasPrefix(a) { t = b + t.dropFirst(a.count) }
         }
-        return t
+        return SevenZipError.readable(t)
     }
 
     static func parse(_ r: CommandResult, archive: String) -> ArchiveTestResult {

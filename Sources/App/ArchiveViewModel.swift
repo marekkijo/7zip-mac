@@ -312,7 +312,7 @@ final class ArchiveViewModel: ObservableObject {
             setFolder(folder, keepSelection: true)
             hasLoadedOnce = true
             if !listing.warnings.isEmpty, listing.entries.isEmpty {
-                loadError = listing.warnings.joined(separator: "\n")
+                loadError = SevenZipError.readable(listing.warnings.joined(separator: "\n"))
             }
         } catch SevenZipError.cancelled {
             if !hasLoadedOnce {
@@ -924,8 +924,8 @@ final class ArchiveViewModel: ObservableObject {
     static func summary(_ r: CommandResult) -> String {
         let lines = (r.errorOutput + "\n" + r.output).split(whereSeparator: \.isNewline).map(String.init)
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-        return lines.filter { $0.contains("WARNING") || $0.contains("ERROR") || $0.hasPrefix("Warnings") }.prefix(20)
-            .joined(separator: "\n")
+        return SevenZipError.readable(lines.filter { $0.contains("WARNING") || $0.contains("ERROR") || $0.hasPrefix("Warnings") }
+            .prefix(20).joined(separator: "\n"))
     }
 
     /// Tests the archive (or the selection). No errors: the "Testing" dialog;

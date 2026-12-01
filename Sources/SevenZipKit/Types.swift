@@ -12,7 +12,28 @@ public enum SevenZipError: Error, LocalizedError, Equatable {
     case outOfMemory
     case failed(code: Int32, message: String)
 
+    /// 7-Zip prints Windows error names (E_NOTIMPL, …); users see plain words instead.
+    public static func readable(_ message: String) -> String {
+        let names: [(String, String)] = [
+            ("E_NOTIMPL", String(localized: "not supported for this file type")),
+            ("E_NOINTERFACE", String(localized: "not supported for this file type")),
+            ("E_OUTOFMEMORY", String(localized: "out of memory")),
+            ("E_INVALIDARG", String(localized: "invalid argument")),
+            ("E_ABORT", String(localized: "cancelled")),
+            ("E_FAIL", String(localized: "unspecified error")),
+        ]
+        var m = message
+        for (name, words) in names { m = m.replacingOccurrences(of: name, with: words) }
+        // "0x80004001" style codes add nothing for the user.
+        m = m.replacingOccurrences(of: #"\s*\(?0x8[0-9A-Fa-f]{7}\)?"#, with: "", options: .regularExpression)
+        return m
+    }
+
     public var errorDescription: String? {
+        rawDescription.map(Self.readable)
+    }
+
+    private var rawDescription: String? {
         switch self {
         case .executableNotFound:
             return String(localized: "The 7-Zip command line tool (7zz) was not found. Install it with: brew install sevenzip")

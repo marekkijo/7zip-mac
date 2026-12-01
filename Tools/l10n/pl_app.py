@@ -367,4 +367,12 @@ PL = {
     "File not found": "Nie znaleziono pliku",
     "The checksum file could not be checked.": "Nie można sprawdzić pliku sum kontrolnych.",
     "Open Archive": "Otwórz archiwum",
+    "Open Archives": "Otwórz archiwa",
+    "Files not found. If this checksum file describes the contents of an archive, extract it here first.": "Nie znaleziono plików. Jeśli ten plik sum kontrolnych opisuje zawartość archiwum, najpierw wypakuj je tutaj.",
+    "not supported for this file type": "nieobsługiwane dla tego typu pliku",
+    "out of memory": "brak pamięci",
+    "invalid argument": "nieprawidłowy argument",
+    "cancelled": "anulowano",
+    "unspecified error": "nieokreślony błąd",
+    "Open Archive Anyway": "Otwórz archiwum mimo to",
 }

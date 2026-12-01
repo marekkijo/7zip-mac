@@ -73,3 +73,18 @@ final class ArchiveDocument: NSDocument {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: item)
     }
 }
+
+/// Every way of opening a file (Finder, File › Open…, Open Recent, Dock) ends up
+/// here: checksum files go to the verification report, never to an archive window.
+@MainActor
+final class ArchiveDocumentController: NSDocumentController {
+    override func openDocument(withContentsOf url: URL, display displayDocument: Bool,
+                               completionHandler: @escaping (NSDocument?, Bool, Error?) -> Void) {
+        if FinderMenuSettings.isChecksumFile(url), SevenZipEngine.openType(for: url) == nil {
+            AppDelegate.shared?.verifyChecksumFiles([url])
+            completionHandler(nil, false, nil)
+            return
+        }
+        super.openDocument(withContentsOf: url, display: displayDocument, completionHandler: completionHandler)
+    }
+}

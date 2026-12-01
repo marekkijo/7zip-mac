@@ -40075,6 +40075,16 @@
         }
       }
     },
+    "Files not found. If this checksum file describes the contents of an archive, extract it here first.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie znaleziono plików. Jeśli ten plik sum kontrolnych opisuje zawartość archiwum, najpierw wypakuj je tutaj."
+          }
+        }
+      }
+    },
     "Files:": {
       "localizations": {
         "pl": {
@@ -52301,6 +52311,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "開啟壓縮檔"
+          }
+        }
+      }
+    },
+    "Open Archive Anyway": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz archiwum mimo to"
+          }
+        }
+      }
+    },
+    "Open Archives": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz archiwa"
           }
         }
       }
@@ -83059,6 +83089,16 @@
         }
       }
     },
+    "cancelled": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "anulowano"
+          }
+        }
+      }
+    },
     "e.g. -mf=off": {
       "localizations": {
         "pl": {
@@ -83079,12 +83119,52 @@
         }
       }
     },
+    "invalid argument": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nieprawidłowy argument"
+          }
+        }
+      }
+    },
     "macOS asks you to confirm each format. You can also do it in Finder: select an archive, choose File › Get Info, pick 7-Zip under “Open with” and click “Change All…”.": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "macOS poprosi o potwierdzenie dla każdego formatu. Możesz to też zrobić w Finderze: zaznacz archiwum, wybierz Plik › Pokaż info, w sekcji „Otwórz za pomocą” wybierz 7-Zip i kliknij „Zmień wszystkie…”."
+          }
+        }
+      }
+    },
+    "not supported for this file type": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nieobsługiwane dla tego typu pliku"
+          }
+        }
+      }
+    },
+    "out of memory": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brak pamięci"
+          }
+        }
+      }
+    },
+    "unspecified error": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nieokreślony błąd"
           }
         }
       }

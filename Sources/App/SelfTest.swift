@@ -198,6 +198,14 @@ enum SelfTest {
                 }
                 d?.close()
             }
+            // Checksum files never open in an archive window (any open path).
+            out("doc controller=\(type(of: NSDocumentController.shared)) readable=\(SevenZipError.readable("ERROR: E_NOTIMPL"))")
+            let sumFile = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-route.sha256")
+            try? "0000000000000000000000000000000000000000000000000000000000000000  x.txt\n".write(to: sumFile, atomically: true, encoding: .utf8)
+            let routed: NSDocument? = await withCheckedContinuation { c in
+                NSDocumentController.shared.openDocument(withContentsOf: sumFile, display: true) { d, _, _ in c.resume(returning: d) }
+            }
+            out("checksum via document controller: document=\(routed == nil ? "none (report)" : "OPENED")")
             await Snapshots.run(model: model, archive: url)
             restoreDefaults()
             out("OK")

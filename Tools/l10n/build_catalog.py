@@ -11,6 +11,8 @@ Other strings fall back to English.
 Usage:
   xcodebuild ... -configuration Debug -derivedDataPath build/dbg build
   python3 Tools/l10n/build_catalog.py <7-Zip Lang dir> [build/dbg]
+  (without a Lang folder, e.g. "-", existing translations are kept and only
+  new keys and pl_app.py are applied)
 
 The Lang folder ships with the Windows 7-Zip installer (7zXXXX-x64.exe opens
 with 7zz: `7zz e 7z2301-x64.exe 'Lang/*' -oLang`).
@@ -99,6 +101,25 @@ def main():
     if not keys:
         sys.exit("no extracted strings found; build Debug with SWIFT_EMIT_LOC_STRINGS=YES first")
 
+    out = os.path.join(ROOT, "Sources/Shared/Localizable.xcstrings")
+    if not os.path.exists(os.path.join(lang_dir, "en.ttt")):
+        # No 7-Zip Lang folder at hand: keep the catalog's existing translations,
+        # add the new keys (Polish from pl_app.py) and drop keys no longer used.
+        old = json.load(open(out, encoding="utf-8"))["strings"]
+        strings = {}
+        for key in keys:
+            loc = dict(old.get(key, {}).get("localizations", {}))
+            if key in PL:
+                loc["pl"] = {"stringUnit": {"state": "translated", "value": PL[key]}}
+            strings[key] = {"localizations": loc} if loc else {}
+        catalog = {"sourceLanguage": "en", "strings": strings, "version": "1.0"}
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(catalog, f, ensure_ascii=False, indent=2, sort_keys=True)
+            f.write("\n")
+        missing_pl = [k for k in keys if "pl" not in strings[k].get("localizations", {})]
+        print(f"{len(keys)} keys (existing translations kept); missing pl: {missing_pl}")
+        return
+
     en = parse_lang(os.path.join(lang_dir, "en.ttt"))
     en_index = {}
     for i, v in sorted(en.items()):
@@ -146,7 +167,6 @@ def main():
             strings[key] = {}
 
     catalog = {"sourceLanguage": "en", "strings": strings, "version": "1.0"}
-    out = os.path.join(ROOT, "Sources/Shared/Localizable.xcstrings")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(catalog, f, ensure_ascii=False, indent=2, sort_keys=True)
         f.write("\n")

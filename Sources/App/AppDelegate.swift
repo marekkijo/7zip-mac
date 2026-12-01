@@ -25,7 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppSettings.cleanStaleTemp()
         AppSettings.applyEngineOptions()
         AppIconStyle.current.apply()
-        _ = NSDocumentController.shared
+        // The first document controller created becomes NSDocumentController.shared.
+        _ = ArchiveDocumentController()
         _ = QuickActions.token  // make sure the Finder extension has a token to read
     }
 

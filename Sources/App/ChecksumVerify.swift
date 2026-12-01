@@ -83,18 +83,19 @@ enum ChecksumVerify {
     }
 }
 
-/// The verification report: one row per listed file. All OK: "OK" and "Open
-/// Archive" (the first listed archive); otherwise only "Close".
+/// The verification report: one row per listed file. "Open Archive" is offered
+/// only for verified files that are archives: one → a bottom button; several →
+/// a button on each row and "Open Archives" at the bottom. An archive whose
+/// checksum does not match gets an orange "Open Archive Anyway" on its row;
+/// missing files get nothing.
 enum ChecksumReportWindow {
     @MainActor static func show(checksumFile: URL, rows: [ChecksumVerify.Entry]) {
-        let problems = rows.filter { $0.status != .ok }.count
-        let archive = rows.first { $0.status == .ok && FinderMenuSettings.isArchive($0.url) }?.url
         var w: NSWindow!
-        let view = ChecksumReportView(checksumFile: checksumFile, rows: rows, problems: problems, archive: archive,
+        let view = ChecksumReportView(checksumFile: checksumFile, rows: rows,
                                       onClose: { w.close() },
-                                      onOpenArchive: {
+                                      onOpen: { urls in
                                           w.close()
-                                          if let archive { AppDelegate.shared?.openArchive(archive) }
+                                          urls.forEach { AppDelegate.shared?.openArchive($0) }
                                       })
         w = NSWindow(contentViewController: NSHostingController(rootView: view))
         w.title = checksumFile.lastPathComponent
@@ -103,7 +104,7 @@ enum ChecksumReportWindow {
         w.center()
         w.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        if problems > 0 { NSApp.requestUserAttention(.informationalRequest) }
+        if view.problems > 0 { NSApp.requestUserAttention(.informationalRequest) }
         QuickActions.retain(w)
     }
 }
@@ -111,10 +112,13 @@ enum ChecksumReportWindow {
 struct ChecksumReportView: View {
     let checksumFile: URL
     let rows: [ChecksumVerify.Entry]
-    let problems: Int
-    let archive: URL?
     var onClose: () -> Void
-    var onOpenArchive: () -> Void
+    var onOpen: ([URL]) -> Void
+
+    var problems: Int { rows.filter { $0.status != .ok }.count }
+    private var missing: Int { rows.filter { $0.status == .missing }.count }
+    /// Verified files that are archives the app opens.
+    private var archives: [URL] { rows.filter { $0.status == .ok && FinderMenuSettings.isArchive($0.url) }.map(\.url) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -138,22 +142,41 @@ struct ChecksumReportView: View {
                     Spacer()
                     Text(r.status.title).foregroundStyle(r.status == .ok ? Color.secondary : Color.red)
                         .lineLimit(1).truncationMode(.middle)
+                    if FinderMenuSettings.isArchive(r.url) {
+                        if r.status == .ok && archives.count > 1 {
+                            Button("Open Archive") { onOpen([r.url]) }.controlSize(.small)
+                        } else if r.status == .mismatch {
+                            // The file is there but differs from the checksum: allowed, with a warning colour.
+                            Button("Open Archive Anyway") { onOpen([r.url]) }
+                                .controlSize(.small)
+                                .tint(.orange)
+                                .buttonStyle(.borderedProminent)
+                        }
+                    }
                 }
             }
             .frame(minHeight: 120)
+            // Typical for a checksum file made inside an archive window: the paths
+            // are the archive's contents, which are not on disk yet.
+            if !rows.isEmpty, missing * 2 >= rows.count {
+                Label("Files not found. If this checksum file describes the contents of an archive, extract it here first.",
+                      systemImage: "info.circle")
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Spacer()
-                if problems == 0 {
-                    Button("OK", action: onClose).keyboardShortcut(.cancelAction)
-                    Button("Open Archive", action: onOpenArchive)
-                        .keyboardShortcut(.defaultAction)
-                        .disabled(archive == nil)
+                // Bottom action: only correctly verified archives; none → just OK / Close.
+                if archives.isEmpty {
+                    Button(problems == 0 ? "OK" : "Close", action: onClose).keyboardShortcut(.defaultAction)
                 } else {
-                    Button("Close", action: onClose).keyboardShortcut(.defaultAction)
+                    Button(problems == 0 ? "OK" : "Close", action: onClose).keyboardShortcut(.cancelAction)
+                    Button(archives.count == 1 ? "Open Archive" : "Open Archives") { onOpen(archives) }
+                        .keyboardShortcut(.defaultAction)
                 }
             }
         }
         .padding(20)
-        .frame(minWidth: 480, idealWidth: 560, minHeight: 260, idealHeight: CGFloat(min(520, 200 + rows.count * 26)))
+        .frame(minWidth: 520, idealWidth: 600, minHeight: 260, idealHeight: CGFloat(min(520, 220 + rows.count * 26)))
     }
 }
