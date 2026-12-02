@@ -6,6 +6,7 @@ Generates:
   Sources/App/Info-Lite.plist        Info.plist of the Lite variant (Homebrew 7zz, no RAR)
   Sources/Shared/ArchiveFormats.swift  extension sets used by the app and the Finder extension
   Tools/doc-icons.txt                icon name + label for Tools/make_doc_icons.swift
+  Tools/doc-icons.xcfilelist         the .icns files the "Document icons" build phase writes
 
 Run after editing FORMATS:  python3 Tools/gen_formats.py
 """
@@ -189,7 +190,11 @@ enum ArchiveFormats {{
     with open(os.path.join(ROOT, "Tools", "doc-icons.txt"), "w") as f:
         for label, *_ in FORMATS + CHECKSUMS:
             f.write(f"{icon_name(label)}\t{label}\n")
-    print("generated Info-Full.plist, Info-Lite.plist, ArchiveFormats.swift, doc-icons.txt")
+    # Declared outputs of the build phase, so Xcode signs the app again when only icons change.
+    with open(os.path.join(ROOT, "Tools", "doc-icons.xcfilelist"), "w") as f:
+        for name in sorted({icon_name(label) for label, *_ in FORMATS + CHECKSUMS}):
+            f.write(f"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/{name}.icns\n")
+    print("generated Info-Full.plist, Info-Lite.plist, ArchiveFormats.swift, doc-icons.txt, doc-icons.xcfilelist")
 
 
 if __name__ == "__main__":

@@ -53,7 +53,14 @@ targets:
     postCompileScripts:
       - name: Document icons
         path: Tools/build_doc_icons.sh
+        # Runs every build (DOC_ICON_SET may change); the declared outputs make Xcode
+        # sign the app again after the icons in the bundle changed.
         basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/Tools/make_doc_icons.swift
+          - $(SRCROOT)/Tools/doc-icons.txt
+        outputFileLists:
+          - $(SRCROOT)/Tools/doc-icons.xcfilelist
       - name: Bundle 7zz (Full)
         path: Tools/bundle_7zz.sh
         basedOnDependencyAnalysis: false

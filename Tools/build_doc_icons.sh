@@ -17,4 +17,7 @@ if [ ! -f "$STAMP" ] || [ "$TOOLS/make_doc_icons.swift" -nt "$STAMP" ] || [ "$TO
 fi
 DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
 mkdir -p "$DEST"
-cp -f "$OUT"/*.icns "$DEST/"
+# Copy only icons that differ, so an unchanged build leaves the signed bundle alone.
+for f in "$OUT"/*.icns; do
+    cmp -s "$f" "$DEST/$(basename "$f")" || cp -f "$f" "$DEST/"
+done
