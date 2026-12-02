@@ -51,7 +51,7 @@ enum Family: CaseIterable {
         case .package: return 0x2F7DE1
         case .split: return 0x13A39C
         case .other: return 0x587B8C
-        case .checksum: return 0x7DBE1E   // not an archive: lime, unlike every archive family
+        case .checksum: return 0x9BC31A   // not an archive: lime, unlike every archive family
         }
     }
 
