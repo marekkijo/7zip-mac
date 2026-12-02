@@ -51,7 +51,7 @@ enum Family: CaseIterable {
         case .package: return 0x2F7DE1
         case .split: return 0x13A39C
         case .other: return 0x587B8C
-        case .checksum: return 0xD6336C   // not an archive: raspberry, unlike every archive family
+        case .checksum: return 0x7DBE1E   // not an archive: lime, unlike every archive family
         }
     }
 
@@ -297,25 +297,37 @@ func drawIcon(_ ctx: CGContext, set: IconSet, label: String, family f: Family, p
     ctx.strokePath()
     ctx.restoreGState()
 
-    // Checksum files: a check-mark badge in the family colour instead of the app's mark.
+    // Checksum files: a seal (scalloped rosette) with a check, in the family colour,
+    // instead of the app's mark.
     if f == .checksum {
         let badge = CGRect(x: page.minX + 120, y: 480, width: 340, height: 340)
         ctx.saveGState()
         ctx.setShadow(offset: CGSize(width: 0, height: -6), blur: small ? 0 : 14, color: rgb(0x000000, 0.25))
-        ctx.addEllipse(in: badge)
+        ctx.addPath(rosettePath(badge.insetBy(dx: -14, dy: -14)))
         ctx.setFillColor(rgb(f.colour))
         ctx.fillPath()
         ctx.restoreGState()
+        if !small {
+            ctx.saveGState()
+            ctx.addEllipse(in: badge.insetBy(dx: 40, dy: 40))
+            ctx.setStrokeColor(rgb(0xFFFFFF, 0.55))
+            ctx.setLineWidth(8)
+            ctx.strokePath()
+            ctx.restoreGState()
+        }
+        let b = badge.insetBy(dx: 30, dy: 30)
         let check = CGMutablePath()
-        check.move(to: CGPoint(x: badge.minX + badge.width * 0.25, y: badge.minY + badge.height * 0.52))
-        check.addLine(to: CGPoint(x: badge.minX + badge.width * 0.43, y: badge.minY + badge.height * 0.32))
-        check.addLine(to: CGPoint(x: badge.minX + badge.width * 0.76, y: badge.minY + badge.height * 0.70))
+        check.move(to: CGPoint(x: b.minX + b.width * 0.25, y: b.minY + b.height * 0.52))
+        check.addLine(to: CGPoint(x: b.minX + b.width * 0.43, y: b.minY + b.height * 0.32))
+        check.addLine(to: CGPoint(x: b.minX + b.width * 0.76, y: b.minY + b.height * 0.70))
+        ctx.saveGState()
         ctx.addPath(check)
         ctx.setStrokeColor(rgb(0xFFFFFF))
         ctx.setLineWidth(small ? 70 : 48)
         ctx.setLineCap(.round)
         ctx.setLineJoin(.round)
         ctx.strokePath()
+        ctx.restoreGState()
         drawLabel(ctx, set: set, label: label, family: f, page: page, px: px, small: small)
         ctx.restoreGState()
         return
@@ -338,6 +350,23 @@ func drawIcon(_ ctx: CGContext, set: IconSet, label: String, family f: Family, p
 
     drawLabel(ctx, set: set, label: label, family: f, page: page, px: px, small: small)
     ctx.restoreGState()
+}
+
+/// A seal outline: `bumps` rounded scallops around the rect's inscribed circle.
+func rosettePath(_ r: CGRect, bumps: Int = 12) -> CGPath {
+    let c = CGPoint(x: r.midX, y: r.midY), R = r.width / 2, ri = R * 0.86
+    var pts: [CGPoint] = []
+    for i in 0..<(bumps * 2) {
+        let a = CGFloat(i) * .pi / CGFloat(bumps) + .pi / 2
+        let rad = i % 2 == 0 ? R : ri
+        pts.append(CGPoint(x: c.x + cos(a) * rad, y: c.y + sin(a) * rad))
+    }
+    func mid(_ a: CGPoint, _ b: CGPoint) -> CGPoint { CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2) }
+    let p = CGMutablePath()
+    p.move(to: mid(pts[pts.count - 1], pts[0]))
+    for i in 0..<pts.count { p.addQuadCurve(to: mid(pts[i], pts[(i + 1) % pts.count]), control: pts[i]) }
+    p.closeSubpath()
+    return p
 }
 
 /// Label band and text (small sizes: a solid band only, the text would be unreadable).
