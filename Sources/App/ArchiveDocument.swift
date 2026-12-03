@@ -80,6 +80,7 @@ final class ArchiveDocument: NSDocument {
 final class ArchiveDocumentController: NSDocumentController {
     override func openDocument(withContentsOf url: URL, display displayDocument: Bool,
                                completionHandler: @escaping (NSDocument?, Bool, Error?) -> Void) {
+        AppDelegate.shared?.openedFiles = true
         if FinderMenuSettings.isChecksumFile(url), SevenZipEngine.openType(for: url) == nil {
             AppDelegate.shared?.verifyChecksumFiles([url])
             completionHandler(nil, false, nil)

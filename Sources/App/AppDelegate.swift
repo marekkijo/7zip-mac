@@ -12,6 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var addWindows: Set<NSWindow> = []
     /// Launched by a Finder menu command: don't show the welcome window.
     private var launchedForCommand = false
+    /// A file was opened (archive or checksum file): don't show the welcome window.
+    /// Set before any window appears, since a checksum report shows only after its test.
+    var openedFiles = false
 
     override init() {
         super.init()
@@ -43,11 +46,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Show the welcome window if launched without documents.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            if NSDocumentController.shared.documents.isEmpty && self.addWindows.isEmpty && !self.launchedForCommand
-                && !NSApp.windows.contains(where: { $0.isVisible && $0.windowController is ArchiveWindowController }) {
-                self.showWelcome()
-            }
+            if self.shouldShowWelcomeAtLaunch { self.showWelcome() }
         }
+    }
+
+    /// Launched with nothing to show: no files, no Finder command, no open window.
+    var shouldShowWelcomeAtLaunch: Bool {
+        !openedFiles && !launchedForCommand && NSDocumentController.shared.documents.isEmpty && addWindows.isEmpty
+            && !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) && $0 !== welcomeWindow })
     }
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { false }
@@ -310,6 +316,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Double-clicked .sha256 / .sha1 / .sha512 / .md5: verify the listed files
     /// (as "Test archive : Checksum") and show the result; nothing is extracted.
     func verifyChecksumFiles(_ urls: [URL]) {
+        openedFiles = true
         guard let engine = try? SevenZipEngine.located() else { _ = ensureEngine(); return }
         closeWelcome()
         Task { await ChecksumVerify.verify(urls, engine: engine) }
@@ -322,6 +329,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             commands.forEach(QuickActions.handle)
         }
         let files = urls.filter(\.isFileURL)
+        if !files.isEmpty { openedFiles = true }
         guard !files.isEmpty, ensureEngine() else { return }
         let checksums = files.filter(FinderMenuSettings.isChecksumFile)
         if !checksums.isEmpty { verifyChecksumFiles(checksums) }
@@ -331,6 +339,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opens an archive window; optionally shows its Extract dialog once loaded.
     /// `type`: "Open as archive ›" (7zz -t); applies to this file until the app quits.
     func openArchive(_ url: URL, thenExtract: Bool = false, type: String? = nil) {
+        openedFiles = true
         if FinderMenuSettings.isChecksumFile(url) && type == nil {
             verifyChecksumFiles([url])
             return

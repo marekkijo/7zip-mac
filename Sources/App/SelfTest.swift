@@ -206,6 +206,7 @@ enum SelfTest {
                 NSDocumentController.shared.openDocument(withContentsOf: sumFile, display: true) { d, _, _ in c.resume(returning: d) }
             }
             out("checksum via document controller: document=\(routed == nil ? "none (report)" : "OPENED")")
+            out("welcome after opening files: \(AppDelegate.shared?.shouldShowWelcomeAtLaunch == false ? "no" : "SHOWN")")
             await Snapshots.run(model: model, archive: url)
             restoreDefaults()
             out("OK")
