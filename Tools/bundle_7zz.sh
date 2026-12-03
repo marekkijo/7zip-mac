@@ -18,4 +18,7 @@ chmod 755 "$DEST"
 if [ -f "${SRCROOT}/Vendor/License.txt" ]; then
     cp -f "${SRCROOT}/Vendor/License.txt" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/7-Zip License.txt"
 fi
-codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" --options runtime --timestamp=none "$DEST"
+# Notarization needs a secure timestamp; ad-hoc builds skip it (works offline).
+ID="${EXPANDED_CODE_SIGN_IDENTITY:--}"
+if [ "$ID" = "-" ]; then TS="--timestamp=none"; else TS="--timestamp"; fi
+codesign --force --sign "$ID" --options runtime "$TS" "$DEST"

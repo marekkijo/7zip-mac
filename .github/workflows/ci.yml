@@ -1,0 +1,22 @@
+# Builds both variants and runs the unit tests on every push and pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scheme: [SevenZipManager, SevenZipManager-Lite]
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen sevenzip
+      - run: xcodegen generate
+      - run: |
+          xcodebuild -project SevenZipManager.xcodeproj -scheme "${{ matrix.scheme }}" \
+            -derivedDataPath build/ci test
