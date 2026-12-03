@@ -498,7 +498,7 @@ final class ArchiveViewModel: ObservableObject {
 
     // MARK: Opening items
 
-    static var archiveExtensions: Set<String> { ArchiveFormats.extensions }
+    static var archiveExtensions: Set<String> { FinderMenuSettings.archiveExtensions }
 
     /// Double-click / Return: enter folders, open nested archives inside, open files with their app.
     func open(_ node: ArchiveNode) {

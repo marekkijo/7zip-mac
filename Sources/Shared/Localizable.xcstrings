@@ -15579,6 +15579,26 @@
         }
       }
     },
+    "Choose the 7zz command line tool": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz narzędzie wiersza poleceń 7zz"
+          }
+        }
+      }
+    },
+    "Choose the 7zz file, for example from the 7-Zip for macOS download on 7-zip.org.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz plik 7zz, na przykład z 7-Zip dla macOS pobranego z 7-zip.org."
+          }
+        }
+      }
+    },
     "Choose…": {
       "localizations": {
         "pl": {
@@ -25321,6 +25341,16 @@
         }
       }
     },
+    "Copy “brew install unar”": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj „brew install unar”"
+          }
+        }
+      }
+    },
     "Copying %@…": {
       "localizations": {
         "pl": {
@@ -26455,6 +26485,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Własna ścieżka 7zz:"
+          }
+        }
+      }
+    },
+    "Custom 7zz:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Własny 7zz:"
           }
         }
       }
@@ -41251,6 +41291,16 @@
         }
       }
     },
+    "For example the official 7-Zip for macOS from 7-zip.org, which also reads RAR archives.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na przykład oficjalny 7-Zip dla macOS z 7-zip.org, który odczytuje też archiwa RAR."
+          }
+        }
+      }
+    },
     "Foreground": {
       "localizations": {
         "af": {
@@ -42927,6 +42977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idź"
+          }
+        }
+      }
+    },
+    "Go to 7-zip.org": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przejdź do 7-zip.org"
           }
         }
       }
@@ -48217,6 +48277,16 @@
         }
       }
     },
+    "Needs an extra tool": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wymaga dodatkowego narzędzia"
+          }
+        }
+      }
+    },
     "New Archive…": {
       "localizations": {
         "pl": {
@@ -51283,6 +51353,16 @@
         }
       }
     },
+    "Official 7-Zip (7zz)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oficjalny 7-Zip (7zz)"
+          }
+        }
+      }
+    },
     "Open": {
       "localizations": {
         "an": {
@@ -52935,6 +53015,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "在內部開啟(I)"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Ustawienia"
           }
         }
       }
@@ -61591,6 +61681,36 @@
         }
       }
     },
+    "RAR archives": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiwa RAR"
+          }
+        }
+      }
+    },
+    "RAR archives are read with unar: open, extract and test. For RAR the official 7-Zip for macOS gives the same results as on Windows.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiwa RAR są odczytywane przez unar: otwieranie, wypakowywanie i testowanie. Oficjalny 7-Zip dla macOS obsługuje RAR tak samo jak w Windows."
+          }
+        }
+      }
+    },
+    "RAR needs an extra tool": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR wymaga dodatkowego narzędzia"
+          }
+        }
+      }
+    },
     "Read-only": {
       "localizations": {
         "ar": {
@@ -61855,6 +61975,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "唯讀"
+          }
+        }
+      }
+    },
+    "Reading RAR archives needs an extra tool. Install the official 7-Zip for macOS from 7-zip.org, or run: brew install unar": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odczyt archiwów RAR wymaga dodatkowego narzędzia. Zainstaluj oficjalny 7-Zip dla macOS z 7-zip.org albo uruchom: brew install unar"
           }
         }
       }
@@ -72973,6 +73103,16 @@
         }
       }
     },
+    "Supported by 7zz": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obsługiwane przez 7zz"
+          }
+        }
+      }
+    },
     "Synchronize files": {
       "localizations": {
         "af": {
@@ -75289,6 +75429,16 @@
         }
       }
     },
+    "The official 7-Zip for macOS (7zz) from 7-zip.org: unpack it into /Applications/7-Zip, /usr/local/bin or ~/bin, or choose it in Settings › General.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oficjalny 7-Zip dla macOS (7zz) z 7-zip.org: rozpakuj go do /Applications/7-Zip, /usr/local/bin lub ~/bin albo wybierz go w Ustawieniach › Ogólne."
+          }
+        }
+      }
+    },
     "The operation was cancelled.": {
       "localizations": {
         "pl": {
@@ -75315,6 +75465,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oryginalne pliki zostaną trwale usunięte (nie trafią do Kosza) po dodaniu ich do archiwum. Tej operacji nie można cofnąć."
+          }
+        }
+      }
+    },
+    "Then open the archive again.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potem otwórz archiwum ponownie."
           }
         }
       }
@@ -75913,6 +76073,16 @@
         }
       }
     },
+    "This is not a 7-Zip command line tool.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie jest narzędzie wiersza poleceń 7-Zip."
+          }
+        }
+      }
+    },
     "This item was skipped:": {
       "localizations": {
         "pl": {
@@ -75929,6 +76099,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ta operacja nie jest obsługiwana dla tego typu archiwum.\n%@"
+          }
+        }
+      }
+    },
+    "This version of 7-Zip does not include the RAR decoder. Install the official 7-Zip for macOS (7zz) from 7-zip.org — unpack it into /Applications/7-Zip, /usr/local/bin or ~/bin, or choose it in Settings › General — or run “brew install unar” in Terminal.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja 7-Zip nie zawiera dekodera RAR. Zainstaluj oficjalny 7-Zip dla macOS (7zz) z 7-zip.org — rozpakuj go do /Applications/7-Zip, /usr/local/bin lub ~/bin albo wybierz go w Ustawieniach › Ogólne — albo uruchom „brew install unar” w Terminalu."
+          }
+        }
+      }
+    },
+    "This version of 7-Zip does not include the RAR decoder. It uses one that you install:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja 7-Zip nie zawiera dekodera RAR. Używa takiego, który zainstalujesz:"
           }
         }
       }
@@ -83279,12 +83469,42 @@
         }
       }
     },
+    "unar (read only)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unar (tylko odczyt)"
+          }
+        }
+      }
+    },
+    "unar, the command line tool of The Unarchiver: run “brew install unar” in Terminal.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unar, narzędzie wiersza poleceń programu The Unarchiver: uruchom „brew install unar” w Terminalu."
+          }
+        }
+      }
+    },
     "unspecified error": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "nieokreślony błąd"
+          }
+        }
+      }
+    },
+    "“%@” is a RAR archive.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” to archiwum RAR."
           }
         }
       }

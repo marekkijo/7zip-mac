@@ -98,11 +98,36 @@ public final class SevenZipEngine: @unchecked Sendable {
         return ["-p\(password)"]
     }
 
+    // MARK: RAR
+
+    /// Where reads of `archive` go: this 7zz, or — for a RAR archive this 7zz
+    /// cannot decode (Homebrew's sevenzip has no RAR codecs) — a tool the user installed.
+    enum ReadRoute {
+        case this
+        case sevenZip(SevenZipEngine)
+        case unar(UnarBackend)
+    }
+
+    func readRoute(_ archive: URL) throws -> ReadRoute {
+        if let t = Self.openType(for: archive), !t.lowercased().hasPrefix("rar") { return .this }
+        guard RarSupport.isRarArchive(archive), !SevenZipProbe.supportsRar(executableURL) else { return .this }
+        switch RarSupport.tool(for: executableURL) {
+        case .sevenZip(let url)?: return .sevenZip(SevenZipEngine(executableURL: url))
+        case .unar(let unar, let lsar)?: return .unar(UnarBackend(unar: unar, lsar: lsar))
+        case nil: throw SevenZipError.rarToolMissing
+        }
+    }
+
     // MARK: List
 
     /// Lists the archive. If `password` is nil and the archive needs one,
     /// the job's interaction is asked; without interaction `.passwordRequired` is thrown.
     public func list(archive: URL, password: String? = nil, job: JobController? = nil) async throws -> ArchiveListing {
+        switch try readRoute(archive) {
+        case .sevenZip(let e): return try await e.list(archive: archive, password: password, job: job)
+        case .unar(let u): return try await u.list(archive: archive, password: password, job: job)
+        case .this: break
+        }
         var args = ["l", "-slt", "-sccUTF-8", "-bse2"] + typeSwitch(archive)
         args += passwordSwitch(password)
         args += ["--", archive.path]
@@ -119,6 +144,13 @@ public final class SevenZipEngine: @unchecked Sendable {
     // MARK: Test
 
     public func test(archive: URL, items: [String] = [], password: String? = nil, job: JobController? = nil) async throws -> CommandResult {
+        switch try readRoute(archive) {
+        case .sevenZip(let e): return try await e.test(archive: archive, items: items, password: password, job: job)
+        case .unar(let u):
+            let r = try await u.testReport(archive: archive, items: items, password: password, job: job)
+            return CommandResult(exitCode: r.isOK ? 0 : 2, output: "", errorOutput: r.errors.joined(separator: "\n"))
+        case .this: break
+        }
         var args = ["t"] + Self.commonSwitches + ["-spd"] + readSwitches(archive)
         args += passwordSwitch(password)
         args += ["--", archive.path] + items
@@ -129,6 +161,11 @@ public final class SevenZipEngine: @unchecked Sendable {
     /// (Windows 7-Zip lists them in the progress window).
     public func testReport(archive: URL, items: [String] = [], password: String? = nil,
                            job: JobController? = nil) async throws -> ArchiveTestResult {
+        switch try readRoute(archive) {
+        case .sevenZip(let e): return try await e.testReport(archive: archive, items: items, password: password, job: job)
+        case .unar(let u): return try await u.testReport(archive: archive, items: items, password: password, job: job)
+        case .this: break
+        }
         var args = ["t"] + Self.commonSwitches + ["-spd"] + readSwitches(archive)
         args += passwordSwitch(password)
         args += ["--", archive.path] + items
@@ -147,6 +184,15 @@ public final class SevenZipEngine: @unchecked Sendable {
     public func extract(archive: URL, items: [String] = [], to destination: URL,
                         pathMode: PathMode = .fullPaths, overwrite: OverwriteMode = .ask,
                         password: String? = nil, job: JobController? = nil) async throws -> CommandResult {
+        switch try readRoute(archive) {
+        case .sevenZip(let e):
+            return try await e.extract(archive: archive, items: items, to: destination, pathMode: pathMode,
+                                       overwrite: overwrite, password: password, job: job)
+        case .unar(let u):
+            return try await u.extract(archive: archive, items: items, to: destination, pathMode: pathMode,
+                                       overwrite: overwrite, password: password, job: job)
+        case .this: break
+        }
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
         // -bb1 lists the extracted files ("- path"), used to propagate quarantine.
         var args = [pathMode == .fullPaths ? "x" : "e"] + Self.commonSwitches + ["-bb1", "-spd", "-o\(destination.path)"]
@@ -290,13 +336,14 @@ public final class SevenZipEngine: @unchecked Sendable {
 
 /// Locates the 7zz binary.
 public enum SevenZipLocator {
+    /// UserDefaults key of the 7zz chosen in Settings.
+    public static let overrideKey = "SevenZipExecutablePath"
+
     public static var candidatePaths: [String] {
         var paths = ["/opt/homebrew/bin/7zz", "/usr/local/bin/7zz"]
         // Full variant: the official 7zz (with RAR) inside the app bundle.
         if let bundled = bundledPath { paths.insert(bundled, at: 0) }
-        if let override = UserDefaults.standard.string(forKey: "SevenZipExecutablePath"), !override.isEmpty {
-            paths.insert(override, at: 0)
-        }
+        if let override = overridePath { paths.insert(override, at: 0) }
         let envPath = ProcessInfo.processInfo.environment["PATH"] ?? ""
         for dir in envPath.split(separator: ":") {
             paths.append(String(dir) + "/7zz")
@@ -304,16 +351,31 @@ public enum SevenZipLocator {
         return paths
     }
 
+    /// The 7zz chosen in Settings, if any.
+    public static var overridePath: String? {
+        guard let p = UserDefaults.standard.string(forKey: overrideKey), !p.isEmpty else { return nil }
+        return p
+    }
+
     /// Contents/MacOS/7zz of the running app, if present.
     public static var bundledPath: String? {
         Bundle.main.url(forAuxiliaryExecutable: "7zz")?.path
     }
 
+    /// The chosen or bundled 7zz; otherwise the first one found (Homebrew), unless
+    /// the user installed the official 7zz (with RAR) of the same or a newer
+    /// version: that one then does everything.
     public static func locate() -> URL? {
         let fm = FileManager.default
-        for p in candidatePaths where fm.isExecutableFile(atPath: p) {
-            return URL(fileURLWithPath: p)
+        if let p = overridePath, fm.isExecutableFile(atPath: p) { return URL(fileURLWithPath: p) }
+        if let p = bundledPath, fm.isExecutableFile(atPath: p) { return URL(fileURLWithPath: p) }
+        let first = candidatePaths.first { fm.isExecutableFile(atPath: $0) }.map { URL(fileURLWithPath: $0) }
+        if let first, SevenZipProbe.supportsRar(first) { return first }
+        if let rar = RarSupport.findRarCapableSevenZip(excluding: first) {
+            guard let first else { return rar.url }
+            let firstVersion = SevenZipProbe.info(for: first)?.version
+            if SevenZipInfo.compare(rar.info.version, firstVersion) != .orderedAscending { return rar.url }
         }
-        return nil
+        return first
     }
 }

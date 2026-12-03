@@ -14,6 +14,8 @@ final class ProcessRunner: @unchecked Sendable {
     /// Exit code 2 (data errors) is returned as a result instead of thrown
     /// (wrong password, cancel and missing password still throw).
     var acceptsDataErrors = false
+    /// Called on the runner's queue with every complete stdout line (tools without -bsp1 progress).
+    var onLine: ((String) -> Void)?
 
     private let process = Process()
     private let stdinPipe = Pipe()
@@ -286,6 +288,7 @@ final class ProcessRunner: @unchecked Sendable {
         let trimmed = token.trimmingCharacters(in: .whitespaces)
         if terminatedByNewline {
             cleanLines.append(token)
+            onLine?(token)
         } else if !trimmed.isEmpty {
             // Text overwritten by backspaces (e.g. scanning status); drop it.
         }

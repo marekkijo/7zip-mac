@@ -1,0 +1,54 @@
+{
+  "lsarFormatVersion": 2,
+  "lsarContents": [
+    {
+      "XADFileName": "docs",
+      "XADIsDirectory": true,
+      "XADLastModificationDate": "2024-05-01 08:20:30 +0000",
+      "XADPosixPermissions": 493,
+      "XADIndex": 0
+    },
+    {
+      "XADFileName": "docs/readme.txt",
+      "XADFileSize": 10,
+      "XADCompressedSize": 8,
+      "XADLastModificationDate": "2024-05-01 08:20:30 +0000",
+      "XADCompressionName": "Normal",
+      "XADIsDirectory": false,
+      "XADIsEncrypted": false,
+      "XADPosixPermissions": 420,
+      "XADIsSolid": true,
+      "XADIndex": 1
+    },
+    {
+      "XADFileName": "docs/readme.txt",
+      "XADIsResourceFork": true,
+      "XADFileSize": 3,
+      "XADIndex": 2
+    },
+    {
+      "XADFileName": "secret/zażółć.bin",
+      "XADFileSize": 4096,
+      "XADCompressedSize": 1024,
+      "XADLastModificationDate": "2023-12-31 23:59:58 +0000",
+      "XADCompressionName": "Best",
+      "XADIsEncrypted": 1,
+      "XADIndex": 3,
+      "XADSolidObject": "\u0001\u0002"
+    },
+    {
+      "XADFileName": "top.txt",
+      "XADFileSize": 10,
+      "XADCompressedSize": 10,
+      "XADIndex": 4,
+      "lsarTestResult": "wrong_checksum"
+    }
+  ],
+  "lsarEncoding": "utf-8",
+  "lsarConfidence": 1,
+  "lsarFormatName": "RAR 5",
+  "lsarProperties": {
+    "XADArchiveName": "/tmp/test.rar",
+    "XADVolumes": ["/tmp/test.part1.rar", "/tmp/test.part2.rar"]
+  }
+}

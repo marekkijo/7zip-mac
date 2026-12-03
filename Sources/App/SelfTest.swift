@@ -207,6 +207,33 @@ enum SelfTest {
             }
             out("checksum via document controller: document=\(routed == nil ? "none (report)" : "OPENED")")
             out("welcome after opening files: \(AppDelegate.shared?.shouldShowWelcomeAtLaunch == false ? "no" : "SHOWN")")
+            // RAR: the Lite variant uses a tool the user installed (skipped without one).
+            let rarStatus = RarSupport.status()
+            out("rar status=\(rarStatus)")
+            let rar = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-\(UUID().uuidString.prefix(4)).rar")
+            try? RarFixture.make([("docs", nil), ("docs/readme.txt", "hello rar\n"), ("top.txt", "top\n")]).write(to: rar)
+            defer { try? FileManager.default.removeItem(at: rar) }
+            if rarStatus != .missing {
+                let d: NSDocument? = await withCheckedContinuation { c in
+                    NSDocumentController.shared.openDocument(withContentsOf: rar, display: true) { d, _, e in
+                        if let e { out("open rar error=\(e.localizedDescription)") }
+                        c.resume(returning: d)
+                    }
+                }
+                if let m = (d as? ArchiveDocument)?.model {
+                    for _ in 0..<50 where m.listing == nil && m.loadError == nil { try? await Task.sleep(nanoseconds: 100_000_000) }
+                    out("rar: type=\(m.listing?.type ?? "-") items=\(m.items.map(\.name)) error=\(m.loadError ?? "-")")
+                    if let node = m.listing?.node(at: "docs/readme.txt"), let (_, urls) = await m.extractToTemp([node]), let u = urls.first {
+                        out("rar temp extract=\((try? String(contentsOf: u, encoding: .utf8)) == "hello rar\n" ? "ok" : "WRONG")")
+                    }
+                    if let engine = try? SevenZipEngine.located(), let r = try? await engine.testReport(archive: rar) {
+                        out("rar test ok=\(r.isOK) files=\(r.files ?? -1)")
+                    }
+                }
+                d?.close()
+            } else {
+                out("rar: skipped (no RAR tool; needsTool=\(RarHelp.needsTool(for: rar)) for7z=\(RarHelp.needsTool(for: url)))")
+            }
             await Snapshots.run(model: model, archive: url)
             restoreDefaults()
             out("OK")

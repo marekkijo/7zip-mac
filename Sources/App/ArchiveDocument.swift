@@ -87,6 +87,12 @@ final class ArchiveDocumentController: NSDocumentController {
             completionHandler(nil, false, nil)
             return
         }
+        // Lite: RAR needs a tool the user installs; explain instead of a cryptic error.
+        if RarHelp.needsTool(for: url) {
+            RarHelp.showMissingAlert(for: url, window: nil)
+            completionHandler(nil, false, nil)
+            return
+        }
         super.openDocument(withContentsOf: url, display: displayDocument, completionHandler: completionHandler)
     }
 }

@@ -197,7 +197,17 @@ enum FinderMenuSettings {
         .checksumBLAKE2sp, .checksumAll,
     ]
 
-    static var archiveExtensions: Set<String> { ArchiveFormats.extensions }
+    /// Set by the app when a RAR tool the user installed was found (Lite: the
+    /// Finder menu then offers its items for .rar files too).
+    static let rarToolKey = "RarToolAvailable"
+
+    static var archiveExtensions: Set<String> {
+        #if LITE
+        let d = Bundle.main.bundleIdentifier == appDomain ? .standard : (UserDefaults(suiteName: appDomain) ?? .standard)
+        if d.bool(forKey: rarToolKey) { return ArchiveFormats.extensions.union(ArchiveFormats.rarExtensions) }
+        #endif
+        return ArchiveFormats.extensions
+    }
 
     static func isArchive(_ url: URL) -> Bool {
         archiveExtensions.contains(url.pathExtension.lowercased())

@@ -3,6 +3,8 @@ import Foundation
 /// Errors reported by the 7-Zip engine layer.
 public enum SevenZipError: Error, LocalizedError, Equatable {
     case executableNotFound
+    /// A RAR archive, and no installed tool reads RAR (Lite variant).
+    case rarToolMissing
     case wrongPassword(String)
     case passwordRequired
     case cancelled
@@ -37,6 +39,8 @@ public enum SevenZipError: Error, LocalizedError, Equatable {
         switch self {
         case .executableNotFound:
             return String(localized: "The 7-Zip command line tool (7zz) was not found. Install it with: brew install sevenzip")
+        case .rarToolMissing:
+            return String(localized: "Reading RAR archives needs an extra tool. Install the official 7-Zip for macOS from 7-zip.org, or run: brew install unar")
         case .wrongPassword(let msg):
             return msg.isEmpty ? String(localized: "Wrong password.") : String(localized: "Wrong password.\n\(msg)")
         case .passwordRequired:

@@ -36,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NotificationCenter.default.addObserver(self, selector: #selector(windowWillClose(_:)),
                                                name: NSWindow.willCloseNotification, object: nil)
+        RarHelp.refreshAvailability()
         #if DEBUG
         SelfTest.runIfRequested()
         if ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] != nil { return }
@@ -257,10 +258,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func showSettings(_ sender: Any?) {
+        showSettings(tab: nil)
+    }
+
+    /// Opens Settings, on `tab` if given (else the last tab shown).
+    func showSettings(tab: SettingsTab?) {
         if let w = settingsWindow {
+            if let tab { (w.contentViewController as? SettingsWindow)?.select(tab, animate: true) }
             w.makeKeyAndOrderFront(nil)
             return
         }
+        if let tab { UserDefaults.standard.set(tab.rawValue, forKey: SettingsWindow.tabKey) }
         let w = SettingsWindow.make()
         w.makeKeyAndOrderFront(nil)
         settingsWindow = w

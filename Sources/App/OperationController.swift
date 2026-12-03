@@ -588,6 +588,10 @@ enum Prompts {
 
     static func showError(_ error: Error, title: String = String(localized: "Error"), window: NSWindow?) {
         if let e = error as? SevenZipError, e == .cancelled { return }
+        if let e = error as? SevenZipError, e == .rarToolMissing {
+            RarHelp.showMissingAlert(for: nil, window: window)
+            return
+        }
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = title

@@ -19,7 +19,11 @@ separate process.
   Its complete license text, `License.txt` from the same archive, is included
   in the app as `Contents/Resources/7-Zip License.txt`.
 - **Lite variant:** bundles no 7-Zip code; it uses a separately installed
-  `7zz` (Homebrew formula `sevenzip`).
+  `7zz` (Homebrew formula `sevenzip`). It contains no RAR code either: to read
+  RAR archives it runs a tool the user installed, if found — the official `7zz`
+  from 7-zip.org, or `unar`/`lsar` (The Unarchiver's command line tools,
+  Homebrew formula `unar`, GNU LGPL 2.1 or later, https://github.com/MacPaw/XADMaster).
+  Neither is distributed with the app.
 
 Licenses of `7zz`:
 

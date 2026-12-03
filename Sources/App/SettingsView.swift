@@ -157,9 +157,18 @@ struct SettingsView: View {
                     Text(detected ?? String(localized: "Not found — brew install sevenzip")).textSelection(.enabled)
                 }
                 if let version { LabeledContent("Version:") { Text(version) } }
-                TextField("Custom 7zz path:", text: $exePath, prompt: Text("Automatic"))
-                    .onSubmit(applyExe)
-                    .onChange(of: exePath) { _, _ in applyExe() }
+                LabeledContent("Custom 7zz:") {
+                    HStack {
+                        TextField("Custom 7zz path:", text: $exePath, prompt: Text("Automatic"))
+                            .labelsHidden()
+                            .onSubmit(applyExe)
+                            .onChange(of: exePath) { _, _ in applyExe() }
+                        Button("Choose…") { chooseExe() }
+                        if !exePath.isEmpty { Button("Reset") { exePath = "" } }
+                    }
+                }
+                Text("For example the official 7-Zip for macOS from 7-zip.org, which also reads RAR archives.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section("Support") {
                 Text("7-Zip for macOS is free. If it is useful to you, you can support its development.")
@@ -288,7 +297,27 @@ struct SettingsView: View {
     private func applyExe() {
         AppSettings.executablePathOverride = exePath.trimmingCharacters(in: .whitespaces)
         detected = SevenZipLocator.locate()?.path
+        RarHelp.refreshAvailability()
         Task { await loadVersion() }
+    }
+
+    private func chooseExe() {
+        let p = NSOpenPanel()
+        p.canChooseFiles = true
+        p.canChooseDirectories = false
+        p.showsHiddenFiles = true
+        p.treatsFilePackagesAsDirectories = true
+        p.message = String(localized: "Choose the 7zz command line tool")
+        if !exePath.isEmpty { p.directoryURL = URL(fileURLWithPath: exePath).deletingLastPathComponent() }
+        guard p.runModal() == .OK, let url = p.url else { return }
+        guard FileManager.default.isExecutableFile(atPath: url.path), SevenZipProbe.info(for: url) != nil else {
+            let a = NSAlert()
+            a.messageText = String(localized: "This is not a 7-Zip command line tool.")
+            a.informativeText = String(localized: "Choose the 7zz file, for example from the 7-Zip for macOS download on 7-zip.org.")
+            a.runModal()
+            return
+        }
+        exePath = url.path
     }
 
     private func loadVersion() async {
