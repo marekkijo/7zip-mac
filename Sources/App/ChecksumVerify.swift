@@ -88,9 +88,9 @@ enum ChecksumVerify {
 /// only for verified files that are archives: one → a bottom button; several →
 /// a button on each row and "Open Archives" at the bottom. An archive whose
 /// checksum does not match gets an orange "Open Anyway" on its row;
-/// missing files get nothing. The window size is remembered between openings.
+/// missing files get nothing. The window width is remembered between openings.
 enum ChecksumReportWindow {
-    private static let sizeKey = "ChecksumReportSize"
+    private static let widthKey = "ChecksumReportWidth"
 
     @MainActor static func show(checksumFile: URL, rows: [ChecksumVerify.Entry]) {
         var w: NSWindow!
@@ -106,20 +106,20 @@ enum ChecksumReportWindow {
         w.title = checksumFile.lastPathComponent
         w.styleMask = [.titled, .closable, .resizable]
         w.isReleasedWhenClosed = false
-        if let saved = UserDefaults.standard.string(forKey: sizeKey).map(NSSizeFromString),
-           saved.width > 0, saved.height > 0 {
-            let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame.size ?? saved
-            let size = NSSize(width: min(max(saved.width, 520), visible.width),
-                              height: min(max(saved.height, 260), visible.height))
-            w.setFrame(NSRect(origin: w.frame.origin, size: size), display: false)
-        } else {
-            w.setContentSize(NSSize(width: 600, height: CGFloat(min(520, 220 + rows.count * 26))))
-        }
+        // Width is remembered; height always fits the rows (the list scrolls past the cap).
+        UserDefaults.standard.removeObject(forKey: "ChecksumReportSize")  // old width + height
+        let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame.size ?? NSSize(width: 1440, height: 900)
+        let missing = rows.filter { $0.status == .missing }.count
+        let hint: CGFloat = !rows.isEmpty && missing * 2 >= rows.count ? 44 : 0
+        let saved = UserDefaults.standard.double(forKey: widthKey)
+        let width = min(max(saved > 0 ? saved : 600, 520), visible.width)
+        let height = min(max(CGFloat(min(520, 220 + rows.count * 26)) + hint, 260), visible.height - 40)
+        w.setContentSize(NSSize(width: width, height: height))
         w.center()
         let window = w!
         var tokens: [NSObjectProtocol] = []
         let save: (Notification) -> Void = { _ in
-            UserDefaults.standard.set(NSStringFromSize(window.frame.size), forKey: sizeKey)
+            UserDefaults.standard.set(Double(window.contentLayoutRect.width), forKey: widthKey)
         }
         tokens.append(NotificationCenter.default.addObserver(forName: NSWindow.didEndLiveResizeNotification,
                                                              object: window, queue: .main, using: save))
