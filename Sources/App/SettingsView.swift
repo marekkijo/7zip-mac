@@ -161,6 +161,16 @@ struct SettingsView: View {
                     .onSubmit(applyExe)
                     .onChange(of: exePath) { _, _ in applyExe() }
             }
+            Section("Support") {
+                Text("7-Zip for macOS is free. If it is useful to you, you can support its development.")
+                    .font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Button("Sponsor on GitHub") { Support.openSponsors(nil) }
+                    Button("Buy Me a Coffee (Ko-fi)") { Support.openKofi(nil) }
+                    Spacer()
+                    Link("Support 7-Zip", destination: Support.sevenZipURL)
+                }
+            }
         }
     }
 

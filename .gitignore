@@ -5,3 +5,4 @@ DerivedData/
 xcuserdata/
 Vendor/
 dist/
+__pycache__/

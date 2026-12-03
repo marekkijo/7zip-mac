@@ -269,10 +269,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func showWelcomeWindow(_ sender: Any?) { showWelcome() }
 
     @objc func showAbout(_ sender: Any?) {
-        let credits = NSAttributedString(
-            string: String(localized: "Unofficial macOS front-end using the 7-Zip engine by Igor Pavlov."),
-            attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
-                         .foregroundColor: NSColor.secondaryLabelColor])
+        let credits = Support.aboutCredits(font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+                                           color: NSColor.secondaryLabelColor)
         NSApp.orderFrontStandardAboutPanel(options: [.credits: credits, .applicationName: "7-Zip"])
     }
 
@@ -498,6 +496,10 @@ enum MainMenu {
         // Help
         let help = NSMenu(title: String(localized: "Help"))
         help.addItem(withTitle: String(localized: "Contents…"), action: #selector(HelpLinks.openDocs(_:)), keyEquivalent: "?").target = HelpLinks.shared
+        help.addItem(.separator())
+        help.addItem(withTitle: String(localized: "Sponsor on GitHub…"), action: #selector(SupportLinks.openSponsors(_:)), keyEquivalent: "").target = SupportLinks.shared
+        help.addItem(withTitle: String(localized: "Buy Me a Coffee (Ko-fi)…"), action: #selector(SupportLinks.openKofi(_:)), keyEquivalent: "").target = SupportLinks.shared
+        help.addItem(.separator())
         help.addItem(withTitle: String(localized: "About \(appName)"), action: #selector(A.showAbout(_:)), keyEquivalent: "")
         add(help, title: String(localized: "Help"), to: main)
         NSApp.helpMenu = help

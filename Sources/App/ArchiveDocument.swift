@@ -34,6 +34,7 @@ final class ArchiveDocument: NSDocument {
         addWindowController(wc)
         AppDelegate.shared?.closeWelcome()
         model.reload()
+        Support.archiveOpened()
     }
 
     override func close() {

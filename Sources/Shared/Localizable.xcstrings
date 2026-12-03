@@ -637,6 +637,16 @@
         }
       }
     },
+    "7-Zip for macOS is free. If it is useful to you, you can support its development.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip dla macOS jest darmowy. Jeśli ci się przydaje, możesz wesprzeć jego rozwój."
+          }
+        }
+      }
+    },
     "7-Zip ran out of memory.": {
       "localizations": {
         "pl": {
@@ -11877,6 +11887,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wszystko na wierzch"
+          }
+        }
+      }
+    },
+    "Buy Me a Coffee (Ko-fi)": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postaw kawę (Ko-fi)"
+          }
+        }
+      }
+    },
+    "Buy Me a Coffee (Ko-fi)…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postaw kawę (Ko-fi)…"
           }
         }
       }
@@ -34093,6 +34123,16 @@
         }
       }
     },
+    "Enjoying 7-Zip?": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podoba ci się 7-Zip?"
+          }
+        }
+      }
+    },
     "Enter password": {
       "localizations": {
         "af": {
@@ -49279,6 +49319,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nie zaznaczono plików"
+          }
+        }
+      }
+    },
+    "No Thanks": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie, dziękuję"
           }
         }
       }
@@ -72853,12 +72903,72 @@
         }
       }
     },
+    "Sponsor on GitHub": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wesprzyj na GitHubie"
+          }
+        }
+      }
+    },
+    "Sponsor on GitHub…": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wesprzyj na GitHubie…"
+          }
+        }
+      }
+    },
     "Store symbolic links as links": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Zapisuj dowiązania symboliczne jako dowiązania"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wsparcie"
+          }
+        }
+      }
+    },
+    "Support 7-Zip": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wesprzyj 7-Zip"
+          }
+        }
+      }
+    },
+    "Support 7-Zip:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wesprzyj 7-Zip:"
+          }
+        }
+      }
+    },
+    "Support this app:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wesprzyj tę aplikację:"
           }
         }
       }
@@ -75759,6 +75869,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brak komentarza."
+          }
+        }
+      }
+    },
+    "This app is free and made in spare time. If it saves you time, you can support its development with a tip. This message is shown only once.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta aplikacja jest darmowa i powstaje po godzinach. Jeśli oszczędza ci czas, możesz wesprzeć jej rozwój napiwkiem. Ten komunikat pojawia się tylko raz."
           }
         }
       }

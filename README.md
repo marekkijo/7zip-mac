@@ -333,6 +333,18 @@ python3 Tools/l10n/build_catalog.py /path/to/7-Zip/Lang
 - The memory estimate is approximate (LZMA/LZMA2/PPMd formulas), not 7-Zip's exact numbers.
 - The app isn't signed or notarised; that is planned for distribution as a Homebrew cask.
 
+## Support
+
+7-Zip for macOS is free. If it is useful to you, you can support its development:
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/marekkijo)
+[![Ko-fi](https://img.shields.io/badge/Buy%20me%20a%20coffee-Ko--fi-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/marekkijo)
+
+The engine is 7-Zip by Igor Pavlov; please consider supporting [7-Zip](https://www.7-zip.org/) too.
+
+In the app the same links are in **Help**, **About 7-Zip** and **Settings › General › Support**.
+After 20 opened archives the app asks once, in a dialog that is never shown again.
+
 ## License note
 
 7-Zip is © Igor Pavlov and licensed under the GNU LGPL (with the unRAR restriction).
