@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 env:
-  SEVENZIP_VERSION: "2501"
+  SEVENZIP_VERSION: "2606"
 
 jobs:
   build:
@@ -89,11 +89,14 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      # The Full DMGs contain 7zz (GNU LGPL): ship the matching 7-Zip source with them.
+      - name: 7-Zip source
+        run: curl -fL --proto '=https' -o "dist/7z${SEVENZIP_VERSION}-src.tar.xz" "https://github.com/ip7z/7zip/releases/download/${SEVENZIP_VERSION%??}.${SEVENZIP_VERSION#??}/7z${SEVENZIP_VERSION}-src.tar.xz"
       - name: Checksums
-        run: cd dist && shasum -a 256 *.dmg > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: cd dist && shasum -a 256 *.dmg *.tar.xz > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.tar.xz dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --draft --title "7-Zip for macOS ${GITHUB_REF_NAME#v}" --generate-notes

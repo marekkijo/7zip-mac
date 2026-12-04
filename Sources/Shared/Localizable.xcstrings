@@ -41865,6 +41865,16 @@
         }
       }
     },
+    "Free software under the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wolne oprogramowanie na licencji GNU General Public License w wersji 3 lub późniejszej. Jest dostarczane BEZ JAKIEJKOLWIEK GWARANCJI."
+          }
+        }
+      }
+    },
     "Freshen existing files": {
       "localizations": {
         "af": {
@@ -70869,6 +70879,16 @@
         }
       }
     },
+    "Source code and licenses:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod źródłowy i licencje:"
+          }
+        }
+      }
+    },
     "Speed:": {
       "localizations": {
         "af": {
@@ -75439,7 +75459,7 @@
         }
       }
     },
-    "The operation was cancelled.": {
+    "The operation was canceled.": {
       "localizations": {
         "pl": {
           "stringUnit": {
@@ -83399,7 +83419,7 @@
         }
       }
     },
-    "cancelled": {
+    "canceled": {
       "localizations": {
         "pl": {
           "stringUnit": {

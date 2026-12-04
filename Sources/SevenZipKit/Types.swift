@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Foundation
 
 /// Errors reported by the 7-Zip engine layer.
@@ -21,7 +23,7 @@ public enum SevenZipError: Error, LocalizedError, Equatable {
             ("E_NOINTERFACE", String(localized: "not supported for this file type")),
             ("E_OUTOFMEMORY", String(localized: "out of memory")),
             ("E_INVALIDARG", String(localized: "invalid argument")),
-            ("E_ABORT", String(localized: "cancelled")),
+            ("E_ABORT", String(localized: "canceled")),
             ("E_FAIL", String(localized: "unspecified error")),
         ]
         var m = message
@@ -46,7 +48,7 @@ public enum SevenZipError: Error, LocalizedError, Equatable {
         case .passwordRequired:
             return String(localized: "This archive is encrypted. A password is required.")
         case .cancelled:
-            return String(localized: "The operation was cancelled.")
+            return String(localized: "The operation was canceled.")
         case .cannotOpenArchive(let msg):
             return String(localized: "Cannot open the file as an archive.\n\(msg)")
         case .unsupportedOperation(let msg):

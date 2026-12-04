@@ -1,16 +1,19 @@
 #!/bin/sh
-# Downloads the official 7-Zip console build for macOS from 7-zip.org (it
-# includes the RAR codec, unlike Homebrew's "sevenzip") into Vendor/, where the
-# Full variant's build phase picks it up.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Downloads the official 7-Zip console build for macOS (from Igor Pavlov's
+# GitHub releases, ip7z/7zip, which the 7-zip.org download page links to; it
+# includes the RAR codec, unlike Homebrew's "sevenzip") into Vendor/, where
+# the Full variant's build phase picks it up.
 #
 #   Tools/fetch_7zz.sh            # default version below
-#   Tools/fetch_7zz.sh 2501       # a specific version (7-Zip 25.01)
+#   Tools/fetch_7zz.sh 2606       # a specific version (7-Zip 26.06)
 #
 # The archive's SHA-256 is printed; compare it with the one on 7-zip.org.
 set -e
-VERSION="${1:-2501}"
+VERSION="${1:-2606}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-URL="https://www.7-zip.org/a/7z${VERSION}-mac.tar.xz"
+TAG="$(echo "$VERSION" | sed -E 's/^([0-9]{2})([0-9]{2})$/\1.\2/')"
+URL="https://github.com/ip7z/7zip/releases/download/${TAG}/7z${VERSION}-mac.tar.xz"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 echo "Downloading $URL"

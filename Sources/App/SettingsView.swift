@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import SwiftUI
 import AppKit
 import SevenZipKit
@@ -78,7 +80,7 @@ struct SettingsView: View {
         .fixedSize(horizontal: false, vertical: true)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
         // Pinned to the top: if the hosting view is ever taller or shorter than the
-        // page, the rows stay put instead of being centred (the one-frame "jump").
+        // page, the rows stay put instead of being centered (the one-frame "jump").
         .frame(maxHeight: .infinity, alignment: .top)
         // Rows appear at once; the window then resizes in one smooth step.
         .transaction { $0.animation = nil }

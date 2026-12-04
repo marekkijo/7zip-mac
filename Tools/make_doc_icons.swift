@@ -1,6 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Renders the per-format document icons (.icns) in one of five sets, or preview sheets.
 // Each set: a macOS document page with a folded corner, the 7-Zip mark and the
-// format label, coloured per format family.
+// format label, colored per format family.
 // Usage:
 //   swift Tools/make_doc_icons.swift <list> <out dir> [set]   (set: graphite|light|dark|classic|accent; default graphite)
 //   swift Tools/make_doc_icons.swift --preview <out dir>       (PNGs and sheets of all sets)
@@ -41,7 +42,7 @@ enum Family: CaseIterable {
 
     /// Classic associations: zip yellow, rar purple, 7z green, tar & compressors
     /// brown/orange, disk images silver, cab/packages blue, split & others teal/slate.
-    var colour: UInt32 {
+    var color: UInt32 {
         switch self {
         case .sevenZip: return 0x2E9E4F
         case .zip: return 0xF2B33D
@@ -80,98 +81,98 @@ struct IconSet {
     let pageTop: (Family) -> UInt32
     let pageBottom: (Family) -> UInt32
     let fold: (Family) -> (UInt32, UInt32)       // fold gradient (light, dark)
-    let edge: (Family) -> (UInt32, CGFloat)      // page outline colour, alpha
-    let mark: (Family) -> (UInt32, CGFloat)      // "7 | zip" mark colour, alpha
+    let edge: (Family) -> (UInt32, CGFloat)      // page outline color, alpha
+    let mark: (Family) -> (UInt32, CGFloat)      // "7 | zip" mark color, alpha
     let markPanelText: (Family) -> UInt32
     let band: (Family) -> UInt32?                // label band fill (nil = none)
     let label: (Family) -> UInt32
     let accentBar: (Family) -> UInt32?           // thin bar under the label
-    var tinyTextBar = false                       // 16 px: the label as a coloured bar in the band
+    var tinyTextBar = false                       // 16 px: the label as a colored bar in the band
 }
 
 let sets: [IconSet] = [
-    // 1. Graphite: matches the Graphite app icon; family colour only in the fold and a thin bar.
+    // 1. Graphite: matches the Graphite app icon; family color only in the fold and a thin bar.
     IconSet(id: "graphite", title: "1 · Graphite",
             pageTop: { _ in 0x3A414F }, pageBottom: { _ in 0x12161E },
-            fold: { f in (mix(f.colour, 0xFFFFFF, 0.25), mix(f.colour, 0x000000, 0.25)) },
+            fold: { f in (mix(f.color, 0xFFFFFF, 0.25), mix(f.color, 0x000000, 0.25)) },
             edge: { _ in (0x6B7487, 0.9) },
             mark: { _ in (0xF4F6FA, 0.92) }, markPanelText: { _ in 0x1A1F2A },
             band: { _ in nil },
             label: { _ in 0xF4F6FA },
-            accentBar: { f in f.colour }),
+            accentBar: { f in f.color }),
     // 2. Light: matches the Light app icon; white page, pastel family band.
     IconSet(id: "light", title: "2 · Light",
             pageTop: { _ in 0xFFFFFF }, pageBottom: { _ in 0xE9EBEF },
-            fold: { f in (0xFFFFFF, mix(f.colour, 0xD8DBE1, 0.6)) },
+            fold: { f in (0xFFFFFF, mix(f.color, 0xD8DBE1, 0.6)) },
             edge: { _ in (0x000000, 0.16) },
             mark: { _ in (0x1C1C1E, 0.85) }, markPanelText: { _ in 0xFFFFFF },
-            band: { f in mix(f.colour, 0xFFFFFF, 0.55) },
-            label: { f in mix(f.colour, 0x000000, 0.62) },
+            band: { f in mix(f.color, 0xFFFFFF, 0.55) },
+            label: { f in mix(f.color, 0x000000, 0.62) },
             accentBar: { _ in nil }),
     // 3. Dark: matches the Dark app icon; near-black page, saturated family accents.
     IconSet(id: "dark", title: "3 · Dark",
             pageTop: { _ in 0x3A3A3E }, pageBottom: { _ in 0x09090A },
-            fold: { f in (mix(f.colour, 0xFFFFFF, 0.15), mix(f.colour, 0x000000, 0.35)) },
+            fold: { f in (mix(f.color, 0xFFFFFF, 0.15), mix(f.color, 0x000000, 0.35)) },
             edge: { _ in (0x6A6A70, 0.8) },
             mark: { _ in (0xFFFFFF, 0.9) }, markPanelText: { _ in 0x0B0B0D },
-            band: { f in mix(f.colour, 0x000000, 0.1) },
-            label: { f in luminance(f.colour) > 0.55 ? 0x111113 : 0xFFFFFF },
+            band: { f in mix(f.color, 0x000000, 0.1) },
+            label: { f in luminance(f.color) > 0.55 ? 0x111113 : 0xFFFFFF },
             accentBar: { _ in nil }),
-    // 4. Classic colours: full-colour pages in familiar associations.
-    IconSet(id: "classic", title: "4 · Classic colours",
-            pageTop: { f in mix(f.colour, 0xFFFFFF, 0.22) }, pageBottom: { f in mix(f.colour, 0x000000, 0.12) },
-            fold: { f in (mix(f.colour, 0xFFFFFF, 0.6), mix(f.colour, 0xFFFFFF, 0.25)) },
-            edge: { f in (mix(f.colour, 0x000000, 0.35), 0.55) },
-            mark: { f in luminance(f.colour) > 0.55 ? (0x1C1C1E, 0.8) : (0xFFFFFF, 0.92) },
-            markPanelText: { f in luminance(f.colour) > 0.55 ? 0xF7F7F7 : mix(f.colour, 0x000000, 0.3) },
-            band: { f in luminance(f.colour) > 0.55 ? 0x1C1C1E : 0xFFFFFF },
-            label: { f in luminance(f.colour) > 0.55 ? mix(f.colour, 0xFFFFFF, 0.1) : mix(f.colour, 0x000000, 0.25) },
+    // 4. Classic colors: full-color pages in familiar associations.
+    IconSet(id: "classic", title: "4 · Classic colors",
+            pageTop: { f in mix(f.color, 0xFFFFFF, 0.22) }, pageBottom: { f in mix(f.color, 0x000000, 0.12) },
+            fold: { f in (mix(f.color, 0xFFFFFF, 0.6), mix(f.color, 0xFFFFFF, 0.25)) },
+            edge: { f in (mix(f.color, 0x000000, 0.35), 0.55) },
+            mark: { f in luminance(f.color) > 0.55 ? (0x1C1C1E, 0.8) : (0xFFFFFF, 0.92) },
+            markPanelText: { f in luminance(f.color) > 0.55 ? 0xF7F7F7 : mix(f.color, 0x000000, 0.3) },
+            band: { f in luminance(f.color) > 0.55 ? 0x1C1C1E : 0xFFFFFF },
+            label: { f in luminance(f.color) > 0.55 ? mix(f.color, 0xFFFFFF, 0.1) : mix(f.color, 0x000000, 0.25) },
             accentBar: { _ in nil }),
     // 5. Accent: the light label window of the earlier icons on a graphite page; the
     // page and window never change, only the label text and the folded corner do.
     IconSet(id: "accent", title: "5 · Accent",
             pageTop: { _ in 0x353C4A }, pageBottom: { _ in 0x0B0E14 },
-            fold: { f in (mix(f.colour, 0xFFFFFF, 0.2), mix(f.colour, 0x000000, 0.3)) },
+            fold: { f in (mix(f.color, 0xFFFFFF, 0.2), mix(f.color, 0x000000, 0.3)) },
             edge: { _ in (0x5B6478, 0.6) },
             mark: { _ in (0xF4F6FA, 1) }, markPanelText: { _ in 0x1A1F2A },
             band: { _ in 0xF4F6FA },
-            label: { f in luminance(f.colour) > 0.55 ? mix(f.colour, 0x000000, 0.3) : f.colour },
+            label: { f in luminance(f.color) > 0.55 ? mix(f.color, 0x000000, 0.3) : f.color },
             accentBar: { _ in nil }, tinyTextBar: true),
     // 5b. Accent Light: white page, light label window.
     IconSet(id: "accent-light", title: "5b · Accent Light",
             pageTop: { _ in 0xFFFFFF }, pageBottom: { _ in 0xE9EBEF },
-            fold: { f in (mix(f.colour, 0xFFFFFF, 0.2), mix(f.colour, 0x000000, 0.2)) },
+            fold: { f in (mix(f.color, 0xFFFFFF, 0.2), mix(f.color, 0x000000, 0.2)) },
             edge: { _ in (0x000000, 0.16) },
             mark: { _ in (0x1C1C1E, 0.88) }, markPanelText: { _ in 0xFFFFFF },
             band: { _ in 0xE3E6EB },
-            label: { f in luminance(f.colour) > 0.55 ? mix(f.colour, 0x000000, 0.35) : mix(f.colour, 0x000000, 0.08) },
+            label: { f in luminance(f.color) > 0.55 ? mix(f.color, 0x000000, 0.35) : mix(f.color, 0x000000, 0.08) },
             accentBar: { _ in nil }, tinyTextBar: true),
-    // 5c. Accent Dark: near-black page, dark label window, brightened family colours.
+    // 5c. Accent Dark: near-black page, dark label window, brightened family colors.
     IconSet(id: "accent-dark", title: "5c · Accent Dark",
             pageTop: { _ in 0x3A3A3E }, pageBottom: { _ in 0x09090A },
-            fold: { f in (mix(f.colour, 0xFFFFFF, 0.3), mix(f.colour, 0x000000, 0.15)) },
+            fold: { f in (mix(f.color, 0xFFFFFF, 0.3), mix(f.color, 0x000000, 0.15)) },
             edge: { _ in (0x6A6A70, 0.8) },
             mark: { _ in (0xFFFFFF, 0.92) }, markPanelText: { _ in 0x0B0B0D },
             band: { _ in 0x1E1E21 },
-            label: { f in mix(f.colour, 0xFFFFFF, 0.28) },
+            label: { f in mix(f.color, 0xFFFFFF, 0.28) },
             accentBar: { _ in nil }, tinyTextBar: true),
-    // 5d. Accent Silver: aluminium-grey page, white label window.
+    // 5d. Accent Silver: aluminum-gray page, white label window.
     IconSet(id: "accent-silver", title: "5d · Accent Silver",
             pageTop: { _ in 0xE4E7EB }, pageBottom: { _ in 0xA9B0BA },
-            fold: { f in (mix(f.colour, 0xFFFFFF, 0.2), mix(f.colour, 0x000000, 0.2)) },
+            fold: { f in (mix(f.color, 0xFFFFFF, 0.2), mix(f.color, 0x000000, 0.2)) },
             edge: { _ in (0x000000, 0.2) },
             mark: { _ in (0x2A2E35, 0.9) }, markPanelText: { _ in 0xE4E7EB },
             band: { _ in 0xFFFFFF },
-            label: { f in luminance(f.colour) > 0.55 ? mix(f.colour, 0x000000, 0.35) : mix(f.colour, 0x000000, 0.08) },
+            label: { f in luminance(f.color) > 0.55 ? mix(f.color, 0x000000, 0.35) : mix(f.color, 0x000000, 0.08) },
             accentBar: { _ in nil }, tinyTextBar: true),
     // 5e. Accent Midnight: deep navy page, white label window.
     IconSet(id: "accent-midnight", title: "5e · Accent Midnight",
             pageTop: { _ in 0x2A3A5E }, pageBottom: { _ in 0x0B1226 },
-            fold: { f in (mix(f.colour, 0xFFFFFF, 0.2), mix(f.colour, 0x000000, 0.3)) },
+            fold: { f in (mix(f.color, 0xFFFFFF, 0.2), mix(f.color, 0x000000, 0.3)) },
             edge: { _ in (0x5A6C94, 0.7) },
             mark: { _ in (0xF2F5FB, 1) }, markPanelText: { _ in 0x16203A },
             band: { _ in 0xF2F5FB },
-            label: { f in luminance(f.colour) > 0.55 ? mix(f.colour, 0x000000, 0.3) : f.colour },
+            label: { f in luminance(f.color) > 0.55 ? mix(f.color, 0x000000, 0.3) : f.color },
             accentBar: { _ in nil }, tinyTextBar: true),
 ]
 
@@ -297,14 +298,14 @@ func drawIcon(_ ctx: CGContext, set: IconSet, label: String, family f: Family, p
     ctx.strokePath()
     ctx.restoreGState()
 
-    // Checksum files: a seal (scalloped rosette) with a check, in the family colour,
+    // Checksum files: a seal (scalloped rosette) with a check, in the family color,
     // instead of the app's mark.
     if f == .checksum {
         let badge = CGRect(x: page.minX + 120, y: 480, width: 340, height: 340)
         ctx.saveGState()
         ctx.setShadow(offset: CGSize(width: 0, height: -6), blur: small ? 0 : 14, color: rgb(0x000000, 0.25))
         ctx.addPath(rosettePath(badge.insetBy(dx: -14, dy: -14)))
-        ctx.setFillColor(rgb(f.colour))
+        ctx.setFillColor(rgb(f.color))
         ctx.fillPath()
         ctx.restoreGState()
         if !small {

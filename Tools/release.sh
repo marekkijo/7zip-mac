@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Builds one release variant of 7-Zip.app and packs it into a DMG.
 #
 #   Tools/release.sh <full|lite> <icon-set> [version]

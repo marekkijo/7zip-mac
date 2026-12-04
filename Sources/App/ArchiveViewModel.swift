@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
@@ -562,7 +564,7 @@ final class ArchiveViewModel: ObservableObject {
     #endif
 
     /// Leaves the nested archive shown now. If it was modified, asks whether to
-    /// write it back into its parent archive. Returns false if cancelled.
+    /// write it back into its parent archive. Returns false if canceled.
     @discardableResult
     func leaveNested(allowCancel: Bool = false) async -> Bool {
         guard isNested, let parent = parents.last else { return true }

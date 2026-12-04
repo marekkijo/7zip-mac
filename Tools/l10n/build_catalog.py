@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Builds Sources/Shared/Localizable.xcstrings.
 
 Keys: every localizable string the compiler extracted (SWIFT_EMIT_LOC_STRINGS)

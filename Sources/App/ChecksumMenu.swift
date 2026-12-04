@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import AppKit
 
 /// The "CRC SHA" submenu (File menu, archive context menu), as in 7-Zip, plus

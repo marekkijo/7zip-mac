@@ -1,7 +1,8 @@
 # Third-party notices
 
-7-Zip for Mac (this repository) is © 2026 Marek Kijo and licensed under the
-GNU General Public License v3.0, see [LICENSE](LICENSE).
+7-Zip for macOS (this repository) is © 2026 Marek Kijo and licensed under the
+GNU General Public License, version 3 or (at your option) any later version
+(GPL-3.0-or-later), see [LICENSE](LICENSE).
 
 This is an **unofficial** project. It is not affiliated with or endorsed by
 7-zip.org or Igor Pavlov. "7-Zip" is the name of Igor Pavlov's software; the
@@ -9,7 +10,7 @@ license of this repository grants no rights to that name.
 
 ## 7-Zip (engine)
 
-7-Zip Copyright (C) 1999-2025 Igor Pavlov. https://www.7-zip.org/
+7-Zip Copyright (C) 1999-2026 Igor Pavlov. https://www.7-zip.org/
 
 The app does not link 7-Zip code. It runs the `7zz` console program as a
 separate process.
@@ -31,12 +32,13 @@ Licenses of `7zz`:
 - GNU LGPL with the unRAR license restriction, for the RAR decompression code
 - BSD 3-clause, for LZFSE and ZSTD decompression
   (Copyright (c) 2015-2016 Apple Inc., Copyright (c) Facebook, Inc.,
-  Copyright (c) 2023-2024 Igor Pavlov)
+  Copyright (c) 2023-2026 Igor Pavlov)
 - BSD 2-clause, for XXH64
-  (Copyright (c) 2012-2021 Yann Collet, Copyright (c) 2023-2024 Igor Pavlov)
+  (Copyright (c) 2012-2021 Yann Collet, Copyright (c) 2023-2026 Igor Pavlov)
 
 **Source code:** the corresponding 7-Zip source (`7zXXXX-src.tar.xz` for the
-bundled version) is available at https://www.7-zip.org/download.html.
+bundled version) is attached to every GitHub release that contains the Full
+variant, and is also available at https://www.7-zip.org/download.html.
 
 ### unRAR license restriction
 
@@ -55,3 +57,14 @@ Roshal. The license for original unRAR code has the following restriction:
 Some UI strings are taken from 7-Zip's `Lang/*.txt` files (Copyright (C)
 Igor Pavlov and the 7-Zip translators). They remain under the GNU LGPL 2.1 or
 later.
+
+## License texts
+
+- [LICENSE](LICENSE): GNU General Public License, version 3
+- [licenses/LGPL-2.1.txt](licenses/LGPL-2.1.txt): GNU Lesser General Public
+  License, version 2.1 (7-Zip, its translations, `unar`)
+- `7-Zip License.txt` (Full variant only): 7-Zip's own license file, with the
+  BSD and unRAR terms
+
+The app includes `LICENSE`, `THIRD_PARTY_NOTICES.md` and `LGPL-2.1.txt` in
+`Contents/Resources`.

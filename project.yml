@@ -46,6 +46,13 @@ targets:
     sources:
       - Sources/App
       - Sources/Shared
+      # License texts, shipped in Contents/Resources (both variants).
+      - path: LICENSE
+        buildPhase: resources
+      - path: THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+      - path: licenses/LGPL-2.1.txt
+        buildPhase: resources
     dependencies:
       - target: SevenZipKit
       - target: FinderExtension

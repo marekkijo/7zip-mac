@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Xcode build phase: renders the per-format document icons of the chosen set
 # (build setting DOC_ICON_SET, default graphite) into the app's Resources. They
 # are rendered again only when Tools/make_doc_icons.swift or the icon list changed.

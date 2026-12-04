@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Foundation
 
 /// Runs one 7zz invocation in the background, streaming stdout/stderr,

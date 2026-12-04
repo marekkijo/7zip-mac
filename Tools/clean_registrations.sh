@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Removes stale LaunchServices / PlugInKit registrations of this app and its
 # Finder extension left by old build folders (e.g. "7-Zip Manager.app"), so
 # Finder uses the current build's extension and menu icon.

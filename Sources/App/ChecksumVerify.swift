@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import AppKit
 import SwiftUI
 import SevenZipKit
@@ -175,7 +177,7 @@ struct ChecksumReportView: View {
                                 .tint(.accentColor)
                                 .buttonStyle(.borderedProminent)
                         } else if r.status == .mismatch {
-                            // The file is there but differs from the checksum: allowed, with a warning colour.
+                            // The file is there but differs from the checksum: allowed, with a warning color.
                             Button("Open Anyway") { onOpen([r.url]) }
                                 .controlSize(.small)
                                 .tint(.orange)

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Foundation
 import AppKit
 import SevenZipKit
@@ -65,7 +67,7 @@ enum AppSettings {
     }
 
     /// Extract to "name/": when the folder exists, extract into "name 2" (like
-    /// Archive Utility / Keka) instead of merging into it (7-Zip's behaviour).
+    /// Archive Utility / Keka) instead of merging into it (7-Zip's behavior).
     static var extractToFolderUnique: Bool {
         get { d.bool(forKey: Key.extractToFolderUnique) }
         set { d.set(newValue, forKey: Key.extractToFolderUnique) }
@@ -155,7 +157,7 @@ enum AppSettings {
         }
     }
 
-    /// Removes settings of features dropped in favour of macOS behaviour
+    /// Removes settings of features dropped in favor of macOS behavior
     /// (Windows 7-Zip's Folders and Editor tabs, list options, Favorites).
     static func migrateObsoleteSettings() {
         let d = UserDefaults.standard

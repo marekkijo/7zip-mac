@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Foundation
 
 /// What `7zz i` says about a 7zz binary.
@@ -90,7 +92,7 @@ public enum SevenZipProbe {
 }
 
 /// A tool installed by the user that reads RAR archives. The Lite variant never
-/// ships RAR code (unRAR licence); it uses one of these instead.
+/// ships RAR code (unRAR license); it uses one of these instead.
 public enum RarTool: Sendable, Equatable {
     /// The official 7zz from 7-zip.org (it has the RAR codecs).
     case sevenZip(URL)

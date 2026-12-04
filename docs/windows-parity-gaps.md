@@ -178,11 +178,11 @@ options a Mac user does not expect:
 
 - **View / Edit / Open Outside / Diff and Settings › Editor** → **Open With ›** in the File menu and the list's menu: the apps that open the file type (default first) and Other…. Files are extracted to a temp folder like a double-click, and saved changes are offered back to the archive. Quick Look (Space, ⌘Y) replaces View.
 - **Open Inside * / #** → one **Open Inside** (⌥⌘↓) for archives with other extensions (.docx, .jar, .apk…). 7-Zip detects the format itself. The Finder submenu *Open as archive ›* (forced type) is back as an option, off by default.
-- **F2–F7, Shift+Enter, Grey +/−, ⌘\\** → Finder keys (table above).
+- **F2–F7, Shift+Enter, Gray +/−, ⌘\\** → Finder keys (table above).
 - **Favorites (Bookmarks 0–9) and Folders History** → Go › Back / Forward / Enclosing Folder and File › Open Recent.
 - **Copy To / Move To** (menu and toolbar) → Extract, or drag items to Finder.
 - **Create File** → removed; New Folder stays.
 - **Settings › Folders** (working folder, temp folder) and **Tools › Delete Temporary Files** → the system temp folder; each running copy of the app uses its own folder, removed on quit and, if the app did not quit normally, on the next launch.
-- **List options** (".." item, single-click to open, grid lines, Large/Small Icons, date formats) → Finder's list behaviour.
+- **List options** (".." item, single-click to open, grid lines, Large/Small Icons, date formats) → Finder's list behavior.
 
 Old settings of these features are removed from the app's preferences on launch.

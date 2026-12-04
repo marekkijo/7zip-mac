@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Foundation
 
 /// Result of testing one archive, as shown by Windows 7-Zip ("Testing" dialog,

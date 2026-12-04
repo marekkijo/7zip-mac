@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Foundation
 
 /// Controls a (possibly multi-step) engine operation: progress reporting,
@@ -78,7 +80,7 @@ public final class JobController: @unchecked Sendable {
         DispatchQueue.main.async { handler(progress) }
     }
 
-    /// Throws if cancelled; blocks (asynchronously) while paused.
+    /// Throws if canceled; blocks (asynchronously) while paused.
     func checkpoint() async throws {
         while isPaused && !isCancelled {
             try? await Task.sleep(nanoseconds: 100_000_000)

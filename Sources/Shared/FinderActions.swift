@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Foundation
 
 /// Commands offered in the Finder context menu, in Windows 7-Zip's order. The

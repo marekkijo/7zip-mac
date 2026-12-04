@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import AppKit
 
 /// Links for supporting the app (GitHub Sponsors, Ko-fi) and the 7-Zip project,
@@ -7,6 +9,8 @@ enum Support {
     static let kofiURL = URL(string: "https://ko-fi.com/marekkijo")!
     /// 7-Zip's own site, which has Igor Pavlov's donation link.
     static let sevenZipURL = URL(string: "https://www.7-zip.org/")!
+    /// The app's source code, license and third-party notices.
+    static let sourceURL = URL(string: "https://github.com/marekkijo/7zip-mac")!
 
     /// After this many opened archives the request is shown once.
     static let promptAfterArchives = 50
@@ -53,6 +57,13 @@ enum Support {
         func link(_ title: String, _ url: URL) {
             s.append(NSAttributedString(string: title, attributes: base.merging([.link: url]) { $1 }))
         }
+        // GPL "Appropriate Legal Notices": license, no warranty, where the source is.
+        s.append(NSAttributedString(
+            string: String(localized: "Free software under the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY.") + "\n",
+            attributes: base))
+        s.append(NSAttributedString(string: String(localized: "Source code and licenses:") + " ", attributes: base))
+        link("GitHub", sourceURL)
+        s.append(NSAttributedString(string: "\n\n", attributes: base))
         s.append(NSAttributedString(string: String(localized: "Support this app:") + " ", attributes: base))
         link("GitHub Sponsors", sponsorsURL)
         s.append(NSAttributedString(string: " · ", attributes: base))

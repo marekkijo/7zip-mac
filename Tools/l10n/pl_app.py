@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Polish translations of the app's own strings (those not in 7-Zip's Lang/pl.txt,
 # plus a few where the app's wording differs). Used by Tools/l10n/build_catalog.py.
 PL = {
@@ -215,7 +216,7 @@ PL = {
     "The files are moved to the Trash after compression (Settings › Advanced).": "Pliki są przenoszone do Kosza po kompresji (Ustawienia › Zaawansowane).",
     "The name cannot contain “/”.": "Nazwa nie może zawierać „/”.",
     "The new language is used after 7-Zip is restarted.": "Nowy język zostanie użyty po ponownym uruchomieniu 7-Zip.",
-    "The operation was cancelled.": "Operacja została anulowana.",
+    "The operation was canceled.": "Operacja została anulowana.",
     "The original files were kept because compression finished with warnings.": "Oryginalne pliki zostały zachowane, ponieważ kompresja zakończyła się z ostrzeżeniami.",
     "The original files will be deleted permanently (not moved to the Trash) after they have been added to the archive. This cannot be undone.": "Oryginalne pliki zostaną trwale usunięte (nie trafią do Kosza) po dodaniu ich do archiwum. Tej operacji nie można cofnąć.",
     "They will be removed from the archive. This cannot be undone.": "Zostaną usunięte z archiwum. Tej operacji nie można cofnąć.",
@@ -372,7 +373,7 @@ PL = {
     "not supported for this file type": "nieobsługiwane dla tego typu pliku",
     "out of memory": "brak pamięci",
     "invalid argument": "nieprawidłowy argument",
-    "cancelled": "anulowano",
+    "canceled": "anulowano",
     "unspecified error": "nieokreślony błąd",
     "Open Anyway": "Otwórz mimo to",
     "Enjoying 7-Zip?": "Podoba ci się 7-Zip?",
@@ -409,4 +410,6 @@ PL = {
     "Choose the 7zz command line tool": "Wybierz narzędzie wiersza poleceń 7zz",
     "This is not a 7-Zip command line tool.": "To nie jest narzędzie wiersza poleceń 7-Zip.",
     "Choose the 7zz file, for example from the 7-Zip for macOS download on 7-zip.org.": "Wybierz plik 7zz, na przykład z 7-Zip dla macOS pobranego z 7-zip.org.",
+    "Free software under the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY.": "Wolne oprogramowanie na licencji GNU General Public License w wersji 3 lub późniejszej. Jest dostarczane BEZ JAKIEJKOLWIEK GWARANCJI.",
+    "Source code and licenses:": "Kod źródłowy i licencje:",
 }

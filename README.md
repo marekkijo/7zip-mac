@@ -14,7 +14,7 @@
   <img alt="Apple silicon and Intel" src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-555">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white">
   <a href="#install"><img alt="Homebrew" src="https://img.shields.io/badge/brew-marekkijo%2Ftap%2F7zip-FBB040?logo=homebrew&logoColor=white"></a>
-  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
   <a href="#support"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white"></a>
 </p>
 
@@ -162,7 +162,7 @@ teal, checksum files lime.
   current folder, and only when you drop.
 - **Drag in from Finder** → adds files into the current archive folder, after a confirmation.
 - **Delete** (⌘⌫) asks for confirmation. **Rename** (Return). **New Folder** (⇧⌘N).
-- Toolbar (customisable): Back, Forward, Up, Add, Extract, Test, Delete, Info, plus New Folder and Quick Look.
+- Toolbar (customizable): Back, Forward, Up, Add, Extract, Test, Delete, Info, plus New Folder and Quick Look.
 - **Info** (⌘I): archive properties (type, method, solid, blocks, physical size, totals) and
   all raw properties of the selected items.
 - **Passwords:**
@@ -344,19 +344,22 @@ The engine is 7-Zip by Igor Pavlov; please consider supporting [7-Zip](https://w
 ## License
 
 The app's own code is © 2026 Marek Kijo and licensed under the
-[GNU General Public License v3.0](LICENSE).
-Third-party components and their licenses are listed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[GNU General Public License](LICENSE), version 3 or (at your option) any later version
+(`GPL-3.0-or-later`). Third-party components and their licenses are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Contributions are welcome, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 7-Zip is © Igor Pavlov and licensed under the GNU LGPL (with the unRAR restriction).
 The Lite variant does not bundle 7-Zip; it calls the separately installed `7zz`. The Full
 variant bundles the unmodified official `7zz` binary and its `License.txt` (as
-`7-Zip License.txt` in the app's Resources). Translations taken from 7-Zip's `Lang` files are
-under the same license.
+`7-Zip License.txt` in the app's Resources), and every release with the Full variant
+also carries the matching 7-Zip source code (`7zXXXX-src.tar.xz`). Translations taken from
+7-Zip's `Lang` files are under the same license. Both variants include the license texts
+(`LICENSE`, `THIRD_PARTY_NOTICES.md`, `LGPL-2.1.txt`) in the app's Resources.
 
 ## Building from source
 
-A native macOS (Swift, SwiftUI + AppKit) front end for 7-Zip, modelled on the Windows
+A native macOS (Swift, SwiftUI + AppKit) front end for 7-Zip, modeled on the Windows
 **7-Zip File Manager** and its **Add to Archive** / **Extract** dialogs.
 The engine is the official 7-Zip command line tool `7zz`. It runs in the background through
 `Process`, and no terminal window is ever shown.
@@ -375,17 +378,17 @@ Both variants are the same app (`7-Zip.app`, same bundle id); install one of the
 The Full build takes the binary from `Vendor/7zz` (not in git). Get it once with:
 
 ```bash
-Tools/fetch_7zz.sh          # or: Tools/fetch_7zz.sh 2501 for a given version
+Tools/fetch_7zz.sh          # or: Tools/fetch_7zz.sh 2606 for a given version
 ```
 
-It downloads `7zXXXX-mac.tar.xz` from 7-zip.org, prints its SHA-256 (compare it with the site)
+It downloads `7zXXXX-mac.tar.xz` from the official 7-Zip releases (linked from 7-zip.org), prints its SHA-256 (compare it with the site)
 and copies `7zz` and `License.txt` into `Vendor/`. Without `Vendor/7zz` a Full build prints a
 warning and works like Lite at runtime (Homebrew `7zz`, no RAR).
 
 ### Requirements
 
 - macOS 14 or later
-- Xcode 15+ (developed with Xcode 27) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+- Xcode 16+ (developed with Xcode 27) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 - Lite (and Full without `Vendor/7zz`): `brew install sevenzip`, plus `brew install unar`
   for reading RAR (Homebrew's `sevenzip` has no RAR codec)
 

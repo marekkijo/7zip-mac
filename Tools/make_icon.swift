@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Renders the 7-Zip app icon as vector drawing (CoreGraphics/AppKit).
 // Usage: swift Tools/make_icon.swift <variant> <out.png> [size]
 // Variants: dark, graphite, light, blue, green, orange, purple, classic, glass.
@@ -43,7 +44,7 @@ struct Palette {
     var panelText: UInt32     // "zip" on the panel
     var rim: UInt32
     var lightBody = false     // light body: dark outline, lighter shadows
-    var border: CGFloat = 0   // solid outline in the mark colour (classic)
+    var border: CGFloat = 0   // solid outline in the mark color (classic)
     var bodyAlpha: CGFloat = 1 // translucent body (glass)
 }
 
@@ -75,7 +76,7 @@ ctx.scaleBy(x: size / S, y: size / S)
 ctx.setShouldAntialias(true)
 ctx.interpolationQuality = .high
 
-// macOS icon grid: 824×824 body centred in 1024, offset slightly up for the shadow.
+// macOS icon grid: 824×824 body centered in 1024, offset slightly up for the shadow.
 let body = CGRect(x: 100, y: 112, width: 824, height: 824)
 let bodyPath = squircle(body, radius: 185)
 
@@ -135,7 +136,7 @@ if pal.lightBody {
     ctx.restoreGState()
 }
 if pal.border > 0 {
-    // Classic: a solid frame in the mark colour, inside the body edge.
+    // Classic: a solid frame in the mark color, inside the body edge.
     ctx.saveGState()
     ctx.addPath(squircle(body.insetBy(dx: pal.border / 2, dy: pal.border / 2), radius: 185 - pal.border / 2))
     ctx.setStrokeColor(color(pal.mark))

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Foundation
 
 /// Reads RAR archives with The Unarchiver's command line tools (`lsar`, `unar`;

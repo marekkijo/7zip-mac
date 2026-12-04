@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Renders the Finder context-menu icon: a monochrome template image (rounded
 // square with "7z" knocked out), so macOS tints it like the other menu icons.
 // Usage: swift Tools/make_menu_icon.swift <out.png> <pixels>   (16 and 32)

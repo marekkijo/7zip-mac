@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Renders the icon showcase images used in README.md (transparent, readable on light and dark).
 // Usage:
 //   swift Tools/make_doc_icons.swift --preview build/readme-icons/doc
