@@ -28,9 +28,11 @@
 
 ## Why
 
-On the Mac, double-clicking an archive just dumps its contents next to it. Archive Utility does
-it, and so does Keka. On Windows, 7-Zip opens a window and shows you what's inside first.
-This app brings that to macOS:
+On the Mac, double-clicking an archive usually unpacks it straight away: that is what the
+built-in Archive Utility does, and Keka too. On Windows, the 7-Zip File Manager opens the
+archive first and lets you look inside, pick what you need and change it. Some Mac apps can
+browse archives too, each in its own way. This one is a free, open-source Mac version of
+7-Zip's own File Manager and dialogs, running on the official 7-Zip engine:
 
 - **Look before you extract.** Double-click any archive and browse it like a folder: sizes,
   packed sizes, dates, CRC, method, encryption. Nested archives open in place.
