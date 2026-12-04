@@ -49,13 +49,9 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
 - **Native and lightweight.** Swift, SwiftUI and AppKit, Finder-like menus and keys, dark mode,
   the 7-Zip translations for its languages.
 
-<sub>\* RAR is read-only: you can browse, test and extract RAR archives, but not create or
-change them. 7-Zip itself never writes RAR, a proprietary format; it only unpacks it with the
-unRAR code, whose license forbids using it to build a RAR compressor. The **Full** variant
-bundles the official 7-Zip engine from 7-zip.org, which includes that code, so RAR works out of
-the box. The **Lite** variant ships no RAR code (Homebrew's `sevenzip` leaves it out for the
-same license reason) and reads RAR only through a tool you install yourself: the official
-`7zz` from 7-zip.org, or `brew install unar`.</sub>
+<sub><sup><i>* RAR is read-only, as in 7-Zip: browse, test and extract, but no creating or editing.
+Full has it built in (official 7-Zip engine); Lite needs the official <code>7zz</code> or
+<code>brew install unar</code>, because Homebrew's 7-Zip leaves out the unRAR code for license reasons.</i></sup></sub>
 
 ## Screenshots
 
