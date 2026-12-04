@@ -55,16 +55,21 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/add-to-archive.png" alt="Add to Archive dialog"><br>
-      <sub><b>Add to Archive</b>: the Windows 7-Zip dialog, option for option.</sub></td>
-    <td width="50%"><img src="docs/images/finder-menu.png" alt="7-Zip submenu in Finder's context menu"><br>
-      <sub><b>Finder context menu</b>: extract, compress and hash without opening the app.</sub></td>
+    <td width="50%"><img src="docs/images/finder-menu.png" alt="7-Zip submenu in Finder's context menu for an archive"><br>
+      <sub><b>Finder menu on an archive</b>: open, extract, test and hash without opening the app.</sub></td>
+    <td width="50%"><img src="docs/images/finder-menu-files.png" alt="7-Zip submenu in Finder's context menu for a folder"><br>
+      <sub><b>Finder menu on files and folders</b>: add to 7z or zip, compress and email, CRC SHA.</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/images/add-to-archive.png" alt="Add to Archive dialog"><br>
+      <sub><b>Add to Archive</b>: the Windows 7-Zip dialog, option for option.</sub></td>
     <td width="50%"><img src="docs/images/checksum-report.png" alt="Checksum file verification report"><br>
       <sub><b>Double-click a .sha256 file</b>: every listed archive is checked, mismatches stand out.</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/images/checksum-files.png" alt="Checksum verification of regular files"><br>
       <sub><b>Any files, not just archives</b>: photos, PDFs, audio. A changed file is flagged at once.</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
 
