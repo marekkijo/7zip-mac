@@ -49,9 +49,7 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
 - **Native and lightweight.** Swift, SwiftUI and AppKit, Finder-like menus and keys, dark mode,
   the 7-Zip translations for its languages.
 
-<sub><sup><i>* RAR is read-only, as in 7-Zip: browse, test and extract, but no creating or editing.
-Full has it built in (official 7-Zip engine); Lite needs the official <code>7zz</code> or
-<code>brew install unar</code>, because Homebrew's 7-Zip leaves out the unRAR code for license reasons.</i></sup></sub>
+<sub><sup><i>* RAR is read-only, as in 7-Zip itself: you can browse, test and extract RAR archives, but not create them.</i></sup></sub>
 
 ## Screenshots
 
@@ -310,9 +308,7 @@ python3 Tools/l10n/build_catalog.py /path/to/7-Zip/Lang
 
 ## Differences from Windows 7-Zip (not in v1)
 
-- **RAR is read-only** (as in 7-Zip), and built in only in the Full variant. The Homebrew
-  `sevenzip` build used by Lite has no RAR codec; Lite reads RAR through an official `7zz` or
-  `unar` you install.
+- **RAR is read-only**, as in 7-Zip: no creating or changing RAR archives.
 - No Finder toolbar button or drag-and-drop onto the Finder menu; the integration is
   right-click only.
 - No self-extracting (SFX) archives. They are Windows executables, so the option is shown
@@ -366,7 +362,7 @@ Both variants are the same app (`7-Zip.app`, same bundle id); install one of the
 | --- | --- | --- |
 | Build configurations | `Debug`, `Release` (scheme `SevenZipManager`) | `Debug-Lite`, `Release-Lite` (scheme `SevenZipManager-Lite`) |
 | Engine | official `7zz` from 7-zip.org, bundled in `Contents/MacOS/7zz` | Homebrew `7zz` (`brew install sevenzip`) |
-| RAR (read-only) | yes: `.rar`, `.partN.rar`, `.r00`–`.r99` declared and opened | only through a tool you install: official `7zz` from 7-zip.org or `unar`/`lsar` (`brew install unar`); no RAR types declared |
+| RAR (read-only) | built in: `.rar`, `.partN.rar`, `.r00`–`.r99` declared and opened | through `unar`/`lsar` from Homebrew (`brew install unar`; Homebrew's `sevenzip` has no RAR codec) or an official `7zz`; no RAR types declared |
 | Info.plist | `Sources/App/Info-Full.plist` | `Sources/App/Info-Lite.plist` |
 
 The Full build takes the binary from `Vendor/7zz` (not in git). Get it once with:
