@@ -13,7 +13,16 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Manual run, e.g. a test build of a few icon sets as a draft pre-release:
+  #   iconsets: "graphite"   tag: "v0.1.0-test1"
   workflow_dispatch:
+    inputs:
+      iconsets:
+        description: 'Icon sets, comma separated, or "all"'
+        default: all
+      tag:
+        description: "Draft release tag to create (empty = only build artifacts)"
+        default: ""
 
 permissions:
   contents: write
@@ -22,13 +31,27 @@ env:
   SEVENZIP_VERSION: "2606"
 
 jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      iconsets: ${{ steps.sets.outputs.iconsets }}
+    steps:
+      - id: sets
+        env:
+          SETS: ${{ inputs.iconsets }}
+        run: |
+          ALL="graphite,light,dark,classic,accent,accent-light,accent-dark,accent-silver,accent-midnight"
+          case "${SETS:-all}" in all) SETS="$ALL" ;; esac
+          echo "iconsets=$(echo "$SETS" | tr -d ' ' | jq -Rc 'split(",")')" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: setup
     runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
         variant: [full, lite]
-        iconset: [graphite, light, dark, classic, accent, accent-light, accent-dark, accent-silver, accent-midnight]
+        iconset: ${{ fromJSON(needs.setup.outputs.iconsets) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,8 +59,13 @@ jobs:
         run: brew install xcodegen
 
       - name: Version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          if [ "${GITHUB_REF_TYPE}" = tag ]; then echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"; fi
+          TAG="${INPUT_TAG}"
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then TAG="${GITHUB_REF_NAME}"; fi
+          # MARKETING_VERSION must be numeric: v1.2.3-test1 -> 1.2.3
+          if [ -n "$TAG" ]; then V="${TAG#v}"; echo "VERSION=${V%%-*}" >> "$GITHUB_ENV"; fi
 
       - name: Official 7zz (Full)
         if: matrix.variant == 'full'
@@ -82,7 +110,7 @@ jobs:
 
   release:
     needs: build
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.tag != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -97,6 +125,10 @@ jobs:
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.tar.xz dist/SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --draft --title "7-Zip for macOS ${GITHUB_REF_NAME#v}" --generate-notes
+          TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          PRE=""; case "$TAG" in *-*) PRE="--prerelease" ;; esac
+          gh release create "$TAG" dist/*.dmg dist/*.tar.xz dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft $PRE \
+            --title "7-Zip for macOS ${TAG#v}" --generate-notes
