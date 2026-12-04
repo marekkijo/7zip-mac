@@ -308,7 +308,6 @@ python3 Tools/l10n/build_catalog.py /path/to/7-Zip/Lang
 
 ## Differences from Windows 7-Zip (not in v1)
 
-- **RAR is read-only**, as in 7-Zip: no creating or changing RAR archives.
 - No Finder toolbar button or drag-and-drop onto the Finder menu; the integration is
   right-click only.
 - No self-extracting (SFX) archives. They are Windows executables, so the option is shown
