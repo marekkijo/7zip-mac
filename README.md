@@ -329,9 +329,6 @@ python3 Tools/l10n/build_catalog.py /path/to/7-Zip/Lang
 
 The engine is 7-Zip by Igor Pavlov; please consider supporting [7-Zip](https://www.7-zip.org/) too.
 
-In the app the same links are in **Help**, **About 7-Zip** and **Settings › General › Support**.
-After 20 opened archives the app asks once, in a dialog that is never shown again.
-
 ## License
 
 The app's own code is © 2026 Marek Kijo and licensed under the

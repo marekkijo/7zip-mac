@@ -9,7 +9,7 @@ enum Support {
     static let sevenZipURL = URL(string: "https://www.7-zip.org/")!
 
     /// After this many opened archives the request is shown once.
-    static let promptAfterArchives = 20
+    static let promptAfterArchives = 50
 
     private enum Key {
         static let openedCount = "SupportOpenedArchiveCount"
