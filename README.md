@@ -24,7 +24,7 @@
 
 > [!NOTE]
 > This is an **unofficial** project. It is not affiliated with or endorsed by 7-zip.org or Igor Pavlov.
-> It uses the official 7-Zip command line engine (`7zz`) by Igor Pavlov.
+> All archive work is done by the 7-Zip command line engine (`7zz`) by Igor Pavlov.
 
 ## Why
 
@@ -32,7 +32,7 @@ On the Mac, double-clicking an archive usually unpacks it straight away: that is
 built-in Archive Utility does, and Keka too. On Windows, the 7-Zip File Manager opens the
 archive first and lets you look inside, pick what you need and change it. Some Mac apps can
 browse archives too, each in its own way. This one is a free, open-source Mac version of
-7-Zip's own File Manager and dialogs, running on the official 7-Zip engine:
+7-Zip's own File Manager and dialogs, running on the 7-Zip engine:
 
 - **Look before you extract.** Double-click any archive and browse it like a folder: sizes,
   packed sizes, dates, CRC, method, encryption. Nested archives open in place.
@@ -91,6 +91,7 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
 brew install --cask marekkijo/tap/7zip
 ```
 
+Homebrew installs the Lite variant, with Homebrew's `sevenzip` and `unar` (for RAR) as dependencies.
 Or download the DMG from [Releases](https://github.com/marekkijo/7zip-mac/releases) and drag
 **7-Zip** to Applications.
 
@@ -128,7 +129,7 @@ teal, checksum files lime.
 - Each format has its own document icon: a graphite page with the 7-Zip mark and the format
   label; the folded corner and a bar under the label show the format family (7z green, zip
   yellow, rar purple, tar and compressors orange, disk images silver, packages blue, split
-  volumes teal). Other sets can be built with the `DOC_ICON_SET` build setting: `light`,
+  volumes teal, checksum files lime). Other sets can be built with the `DOC_ICON_SET` build setting: `light`,
   `dark`, `classic`, `accent`, `accent-light`, `accent-dark`, `accent-silver`, `accent-midnight` (`swift Tools/make_doc_icons.swift --preview build/icon-previews`
   renders preview sheets of all sets). Finder shows it when 7-Zip is the default app for that format (Settings ›
   Permissions › *Set as Default…*).
@@ -138,7 +139,7 @@ teal, checksum files lime.
 - Folder navigation: a clickable path bar (breadcrumbs), Up (⌘↑), a filter field and a status
   bar. Directories that exist only implicitly (zip files without directory entries) are filled
   in.
-- **Double-click / Return / ⌘↓**:
+- **Double-click / ⌘↓**:
   - folders → go into them
   - nested archives → *Open Inside*: entered in the same window, like a folder (see below)
   - other files → *Open Outside* (extracted to temp, opened with the default app)
@@ -149,15 +150,14 @@ teal, checksum files lime.
   - *Auto-update easy-to-update archives*: zip, non-solid 7z, tar, wim;
   - *Auto-update archives that need a full repack*: solid 7z, tar.gz/.xz/.bz2/.zst,
     single-stream formats (gz, xz, …).
-  The archive's category comes from `7zz -slt` (format and `Solid = +`); ticking the
-  checkbox turns on the setting for that category. Closing the window or quitting while an
+  Ticking the checkbox turns on the setting for that category. Closing the window or quitting while an
   edited file is not written back warns (*Update Archive / Discard Changes / Cancel*).
 - **Space** (or ⌘Y) → **Quick Look** of the selected files.
-- **Drag out to Finder** using `NSFilePromiseProvider`. Items are extracted relative to the
+- **Drag out to Finder.** Items are extracted relative to the
   current folder, and only when you drop.
 - **Drag in from Finder** → adds files into the current archive folder, after a confirmation.
-- **Delete** (⌫ / ⌘⌫) asks for confirmation. **Rename** (⌘R / F2). **New Folder** (⇧⌘N).
-- Toolbar (customisable): Up, Add, Extract, Test, Delete, Info, plus New Folder and Quick Look.
+- **Delete** (⌘⌫) asks for confirmation. **Rename** (Return). **New Folder** (⇧⌘N).
+- Toolbar (customisable): Back, Forward, Up, Add, Extract, Test, Delete, Info, plus New Folder and Quick Look.
 - **Info** (⌘I): archive properties (type, method, solid, blocks, physical size, totals) and
   all raw properties of the selected items.
 - **Passwords:**
@@ -236,16 +236,14 @@ teal, checksum files lime.
 ### Finder context menu (Finder Sync extension)
 
 A sandboxed Finder Sync extension (`Sources/FinderExtension`) adds a **7-Zip** submenu to
-Finder's right-click menu. You can switch it to a flat menu in Settings. Commands:
+Finder's right-click menu. You can switch it to a flat menu in Settings. Commands, in Windows 7-Zip's order:
 
-These are in Windows 7-Zip's order:
-
-- **Archives only:** Open archive, Extract files…,
+- **Archives only:** Open archive, Open as archive ›, Extract files…,
   Extract Here, Extract to "name/" (each archive to its own folder when several are selected),
   and Test archive.
 - **Any selection:** Add to archive…, Compress and email…, Add to "name.7z", Compress to
-  "name.7z" and email, Add to "name.zip", Compress to "name.zip" and email. Mail compose uses
-  `NSSharingService`. When name.7z exists, the name becomes name_2.7z, as on Windows.
+  "name.7z" and email, Add to "name.zip", Compress to "name.zip" and email. Mail uses the macOS
+  Share service. When name.7z exists, the name becomes name_2.7z, as on Windows.
 - **CRC SHA submenu:** the hash methods above via `7zz h`, plus *SHA-256 -> name.sha256*
   (writes a checksum file) and *Test archive : Checksum* (verifies a .sha256/.md5/… file).
 
@@ -261,7 +259,7 @@ How it works:
 - **Quick add** ("Add to name.7z/zip") uses the remembered settings for that format. It
   never uses a password, volumes, or *delete after compression*.
 - **Extract to "name/"** respects *Eliminate duplication of root folder*.
-- In **Settings › Finder context menu** you can switch between the cascaded and flat menu and
+- In **Settings › Finder Menu** you can switch between the cascaded and flat menu and
   choose which items are shown. It also shows whether the extension is enabled.
 
 **Enabling the extension:** open System Settings › General › Login Items & Extensions, then
@@ -275,14 +273,14 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 - Menus as in Windows 7-Zip (see above); the Archive menu has Add, Extract, Test.
 - Settings (⌘,), in tabs:
   - **General:** language (*System default* or any of the app's languages; the app offers to
-    restart), Dock icon style, default archive format, custom `7zz` path and the detected version
+    restart), Dock icon style, custom `7zz` path and the detected version, support links
   - **Extraction:** default extract location; *Extract to “name/”* into a new folder
     (“name 2”) when the folder exists, like Archive Utility (off by default: 7-Zip merges and
     asks before replacing); Eliminate duplication of root folder; quarantine propagation
     (Zone.Id); max RAM for extraction (`-smemx`)
   - **Finder Menu:** extension status, cascaded/flat menu, icons in the menu, items (CRC SHA
     items in a collapsible group)
-  - **Permissions:** Finder extension, default app per format, Files & Folders; each with its
+  - **Permissions:** Finder extension, default app per format, Files & Folders, RAR support; each with its
     status, a button to the exact System Settings pane and instructions. Pane names follow the
     macOS system language (EN/PL), not the app's language. Shown once on first run; afterwards in
     Settings › Permissions (also *Checksum files* › Set as Default). Mail (*Compress and email*) uses the Share service
@@ -319,6 +317,15 @@ python3 Tools/l10n/build_catalog.py /path/to/7-Zip/Lang
   Alternate streams. See [docs/windows-parity-gaps.md](docs/windows-parity-gaps.md).
 - *Create SFX*, *Compress shared files* and NTFS options are not applicable on macOS.
 - The memory estimate is approximate (LZMA/LZMA2/PPMd formulas), not 7-Zip's exact numbers.
+
+## About this project
+
+I used 7-Zip on Windows for many years. When I moved to the Mac, it was the first app I went
+looking for, and it wasn't there. So I started writing it myself, in my spare time. With little
+experience on this platform and little time, progress was slow for a long while. AI-assisted
+tools finally helped me get it to a level I'm happy with. The design, the decisions and the
+testing are mine, the interface follows Igor Pavlov's original, and all archive work is done by
+his 7-Zip engine. — Marek
 
 ## Support
 
@@ -378,7 +385,8 @@ warning and works like Lite at runtime (Homebrew `7zz`, no RAR).
   for reading RAR (Homebrew's `sevenzip` has no RAR codec)
 
 The app looks for `7zz` in this order: the custom path from Settings, the bundled one (Full),
-`/opt/homebrew/bin/7zz`, `/usr/local/bin/7zz`, then `PATH`.
+`/opt/homebrew/bin/7zz`, `/usr/local/bin/7zz`, then `PATH`. For RAR, Lite also looks for an
+official (RAR-capable) `7zz` in `~/bin` and `/Applications/7-Zip*`, and otherwise uses `unar`.
 You can set a custom path in Settings. If `7zz` is missing, the app shows a screen explaining
 how to install it.
 
@@ -434,7 +442,7 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
 | `Tools/l10n/` | Builds `Sources/Shared/Localizable.xcstrings` from 7-Zip's `Lang/*.txt` and the Polish app strings |
 | `Tests/SevenZipKitTests` | Engine and parser tests |
 | `Sources/Shared/Assets.xcassets` | App icon, Graphite (app + Finder extension) and Finder menu icon |
-| `Sources/App/IconVariants.xcassets` | Dock icons for Settings › Appearance: Graphite (default), Dark, Light, Blue, Green, Orange, Purple, Classic, Glass (runtime only; the bundle icon is unchanged) |
+| `Sources/App/IconVariants.xcassets` | Dock icons for Settings › General › Appearance: Graphite (default), Dark, Light, Blue, Green, Orange, Purple, Classic, Glass (runtime only; the bundle icon is unchanged) |
 | `Tools/make_icon.swift` | Vector source of the icons: `swift Tools/make_icon.swift graphite out.png 1024` (graphite, dark, light, blue, green, orange, purple, classic, glass) |
 
 ### How the engine works
