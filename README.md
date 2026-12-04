@@ -1,13 +1,103 @@
-# 7-Zip for macOS
+<p align="center">
+  <img src="docs/images/icon.png" width="128" height="128" alt="7-Zip for macOS icon">
+</p>
 
-*Unofficial macOS front-end using the 7-Zip engine by Igor Pavlov.*
+<h1 align="center">7-Zip for macOS</h1>
+
+<p align="center">
+  <b>The 7-Zip File Manager, made native for the Mac.</b><br>
+  Look inside an archive before you extract it. Browse, preview, edit and repack, with the 7-Zip engine underneath.
+</p>
+
+<p align="center">
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple">
+  <img alt="Apple silicon and Intel" src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-555">
+  <img alt="Swift" src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white">
+  <a href="#install"><img alt="Homebrew" src="https://img.shields.io/badge/brew-marekkijo%2Ftap%2F7zip-FBB040?logo=homebrew&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+  <a href="#support"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/archive-window.png" width="880" alt="An archive open in 7-Zip for macOS: folders, files, sizes, packed sizes, CRC and compression method">
+</p>
+
+> [!NOTE]
+> This is an **unofficial** project. It is not affiliated with or endorsed by 7-zip.org or Igor Pavlov.
+> It uses the official 7-Zip command line engine (`7zz`) by Igor Pavlov.
+
+## Why
+
+On the Mac, double-clicking an archive just dumps its contents next to it. Archive Utility does
+it, and so does Keka. On Windows, 7-Zip opens a window and shows you what's inside first.
+This app brings that to macOS:
+
+- **Look before you extract.** Double-click any archive and browse it like a folder: sizes,
+  packed sizes, dates, CRC, method, encryption. Nested archives open in place.
+- **Work inside the archive.** Quick Look with Space, drag files out to Finder or in from it,
+  rename, delete, new folder. Edit a file in any app and ⌘S writes it back into the archive.
+- **The 7-Zip dialogs you know.** *Add to Archive* with format, level, method, dictionary,
+  word size, solid blocks, threads, volumes and AES-256; *Extract* with path and overwrite modes.
+- **Finder integration.** A 7-Zip submenu in Finder's right-click menu: Extract Here,
+  Extract to "name/", Add to "name.7z", Compress and email, CRC SHA and more.
+- **Checksums.** CRC-32 to SHA-512, SHA3 and BLAKE2sp, `.sha256` files you can create and
+  double-click to verify.
+- **All the formats 7-Zip reads:** 7z, zip, rar (Full), tar, gz, bz2, xz, zst, iso, dmg, wim,
+  cab, msi, deb, rpm, split volumes and many more, each with its own document icon.
+- **Native and lightweight.** Swift, SwiftUI and AppKit, Finder-like menus and keys, dark mode,
+  the 7-Zip translations for its languages.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/add-to-archive.png" alt="Add to Archive dialog"><br>
+      <sub><b>Add to Archive</b>: the Windows 7-Zip dialog, option for option.</sub></td>
+    <td width="50%"><img src="docs/images/checksum-report.png" alt="Checksum file verification report"><br>
+      <sub><b>Double-click a .sha256 file</b>: every listed archive is checked, mismatches stand out.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/images/settings.png" width="60%" alt="Settings window"><br>
+      <sub><b>Settings</b>: language, Dock icon, the 7-Zip engine, extraction defaults, Finder menu items, permissions.</sub></td>
+  </tr>
+</table>
+
+## Install
+
+```bash
+brew install --cask marekkijo/tap/7zip
+```
+
+Or download a DMG from [Releases](https://github.com/marekkijo/7zip-mac/releases), open it and
+drag **7-Zip** to Applications. Then turn on the Finder menu in **Settings › Permissions**
+(or System Settings › General › Login Items & Extensions › File Providers / Finder ›
+*7-Zip Finder Menu*).
+
+To make 7-Zip open archives on double-click, use **Settings › Permissions › Set as Default…**,
+or Finder's Get Info › *Open with* › *Change All…*.
+
+## Icons
+
+Nine Dock icon styles to choose from in **Settings › General**: Classic, Orange, Green, Light,
+Graphite (default), Dark, Blue, Purple and Glass.
+
+<p align="center"><img src="docs/images/app-icons.png" width="880" alt="Dock icon styles fanned out: Classic, Orange, Green, Light, Graphite, Dark, Blue, Purple, Glass"></p>
+
+Every archive format gets its own document icon in Finder, colored by family: 7z green, zip
+yellow, rar purple, tar and compressors orange, disk images silver, packages blue, split volumes
+teal, checksum files lime.
+
+<p align="center"><img src="docs/images/document-icons.png" width="820" alt="Document icons for .001, .dmg, .zip, .7z, .rar, .tar.gz, .cab and .sha256"></p>
+
+<details>
+<summary>Document icon sets: Graphite, Dark, Light, Classic, Accent (each release comes in every set)</summary>
+<p align="center"><img src="docs/images/document-icon-sets.png" width="880" alt="Document icon sets Graphite, Dark, Light, Classic and Accent for 7z, zip, rar, tar.gz, dmg, cab, 001 and sha256"></p>
+</details>
+
+## About the project
 
 A native macOS (Swift, SwiftUI + AppKit) front end for 7-Zip, modelled on the Windows
 **7-Zip File Manager** and its **Add to Archive** / **Extract** dialogs.
-
-Double-click an archive in Finder and you get a browser window showing what's inside, so you
-can look before you extract. Archive Utility and Keka just extract straight away.
-
 The engine is the official 7-Zip command line tool `7zz`. It runs in the background through
 `Process`, and no terminal window is ever shown.
 
@@ -345,7 +435,12 @@ The engine is 7-Zip by Igor Pavlov; please consider supporting [7-Zip](https://w
 In the app the same links are in **Help**, **About 7-Zip** and **Settings › General › Support**.
 After 20 opened archives the app asks once, in a dialog that is never shown again.
 
-## License note
+## License
+
+The app's own code is © 2026 Marek Kijo and licensed under the
+[GNU General Public License v3.0](LICENSE).
+Third-party components and their licenses are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 7-Zip is © Igor Pavlov and licensed under the GNU LGPL (with the unRAR restriction).
 The Lite variant does not bundle 7-Zip; it calls the separately installed `7zz`. The Full
