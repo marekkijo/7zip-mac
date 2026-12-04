@@ -374,7 +374,8 @@ warning and works like Lite at runtime (Homebrew `7zz`, no RAR).
 
 - macOS 14 or later
 - Xcode 15+ (developed with Xcode 27) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-- Lite (and Full without `Vendor/7zz`): `brew install sevenzip`
+- Lite (and Full without `Vendor/7zz`): `brew install sevenzip`, plus `brew install unar`
+  for reading RAR (Homebrew's `sevenzip` has no RAR codec)
 
 The app looks for `7zz` in this order: the custom path from Settings, the bundled one (Full),
 `/opt/homebrew/bin/7zz`, `/usr/local/bin/7zz`, then `PATH`.
@@ -384,7 +385,7 @@ how to install it.
 ### Build
 
 ```bash
-brew install xcodegen sevenzip
+brew install xcodegen sevenzip unar   # unar: RAR in Lite
 xcodegen generate
 Tools/fetch_7zz.sh   # Full only
 xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Release -derivedDataPath build/rel build
