@@ -53,14 +53,18 @@ This app brings that to macOS:
   <tr>
     <td width="50%"><img src="docs/images/add-to-archive.png" alt="Add to Archive dialog"><br>
       <sub><b>Add to Archive</b>: the Windows 7-Zip dialog, option for option.</sub></td>
-    <td width="50%"><img src="docs/images/checksum-report.png" alt="Checksum file verification report"><br>
-      <sub><b>Double-click a .sha256 file</b>: every listed archive is checked, mismatches stand out.</sub></td>
+    <td width="50%"><img src="docs/images/finder-menu.png" alt="7-Zip submenu in Finder's context menu"><br>
+      <sub><b>Finder context menu</b>: extract, compress and hash without opening the app.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/settings.png" alt="Settings window"><br>
-      <sub><b>Settings</b>: language, Dock icon, the 7-Zip engine, extraction defaults, Finder menu, permissions.</sub></td>
+    <td width="50%"><img src="docs/images/checksum-report.png" alt="Checksum file verification report"><br>
+      <sub><b>Double-click a .sha256 file</b>: every listed archive is checked, mismatches stand out.</sub></td>
     <td width="50%"><img src="docs/images/checksum-files.png" alt="Checksum verification of regular files"><br>
       <sub><b>Any files, not just archives</b>: photos, PDFs, audio. A changed file is flagged at once.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/images/settings.png" width="55%" alt="Settings window"><br>
+      <sub><b>Settings</b>: language, Dock icon, the 7-Zip engine, extraction defaults, Finder menu, permissions.</sub></td>
   </tr>
 </table>
 
