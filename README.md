@@ -319,7 +319,6 @@ python3 Tools/l10n/build_catalog.py /path/to/7-Zip/Lang
   Alternate streams. See [docs/windows-parity-gaps.md](docs/windows-parity-gaps.md).
 - *Create SFX*, *Compress shared files* and NTFS options are not applicable on macOS.
 - The memory estimate is approximate (LZMA/LZMA2/PPMd formulas), not 7-Zip's exact numbers.
-- The app isn't signed or notarised; that is planned for distribution as a Homebrew cask.
 
 ## Support
 
