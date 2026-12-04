@@ -65,9 +65,11 @@ func save(_ rep: NSBitmapImageRep, _ name: String) {
 // 1. Document icon sets (build setting DOC_ICON_SET) × format families.
 let formats = [("7z", "7z"), ("zip", "zip"), ("rar", "rar"), ("tar_gz", "tar.gz"), ("dmg", "dmg"),
                ("cab", "cab"), ("001", "001"), ("sha256", "sha256")]
-let sets = [("graphite", "Graphite"), ("dark", "Dark"), ("light", "Light"), ("classic", "Classic"), ("accent", "Accent")]
+let sets = [("graphite", "Graphite"), ("dark", "Dark"), ("light", "Light"), ("classic", "Classic"), ("accent", "Accent"),
+            ("accent-light", "Accent Light"), ("accent-dark", "Accent Dark"), ("accent-silver", "Accent Silver"),
+            ("accent-midnight", "Accent Midnight")]
 do {
-    let icon: CGFloat = 200, gap: CGFloat = 12, margin: CGFloat = 16, labelW: CGFloat = 170, headH: CGFloat = 44
+    let icon: CGFloat = 200, gap: CGFloat = 12, margin: CGFloat = 16, labelW: CGFloat = 250, headH: CGFloat = 44
     let w = margin * 2 + labelW + CGFloat(formats.count) * icon + CGFloat(formats.count - 1) * gap
     let h = margin * 2 + headH + CGFloat(sets.count) * icon + CGFloat(sets.count - 1) * gap
     save(canvas(w, h) { fy in
