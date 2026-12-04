@@ -68,9 +68,22 @@ Full has it built in (official 7-Zip engine); Lite needs the official <code>7zz<
     <td width="50%"><img src="docs/images/checksum-files.png" alt="Checksum verification of regular files"><br>
       <sub><b>Any files, not just archives</b>: photos, PDFs, audio. A changed file is flagged at once.</sub></td>
   </tr>
+</table>
+
+### Settings
+
+<table>
   <tr>
-    <td colspan="2" align="center"><img src="docs/images/settings.png" width="55%" alt="Settings window"><br>
-      <sub><b>Settings</b>: language, Dock icon, the 7-Zip engine, extraction defaults, Finder menu, permissions.</sub></td>
+    <td width="50%"><img src="docs/images/settings-general.png" alt="Settings: General"><br>
+      <sub><b>General</b>: language, Dock icon, the 7-Zip engine.</sub></td>
+    <td width="50%"><img src="docs/images/settings-extraction.png" alt="Settings: Extraction"><br>
+      <sub><b>Extraction</b>: where files go, root folder, quarantine.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/settings-finder-menu.png" alt="Settings: Finder Menu"><br>
+      <sub><b>Finder Menu</b>: cascaded or flat, with or without icons, and which items to show.</sub></td>
+    <td width="50%"><img src="docs/images/settings-advanced.png" alt="Settings: Advanced"><br>
+      <sub><b>Advanced</b>: write edited files back automatically, Trash or delete after compressing.</sub></td>
   </tr>
 </table>
 
@@ -80,13 +93,11 @@ Full has it built in (official 7-Zip engine); Lite needs the official <code>7zz<
 brew install --cask marekkijo/tap/7zip
 ```
 
-Or download a DMG from [Releases](https://github.com/marekkijo/7zip-mac/releases), open it and
-drag **7-Zip** to Applications. Then turn on the Finder menu in **Settings › Permissions**
-(or System Settings › General › Login Items & Extensions › File Providers / Finder ›
-*7-Zip Finder Menu*).
+Or download the DMG from [Releases](https://github.com/marekkijo/7zip-mac/releases) and drag
+**7-Zip** to Applications.
 
-To make 7-Zip open archives on double-click, use **Settings › Permissions › Set as Default…**,
-or Finder's Get Info › *Open with* › *Change All…*.
+On first launch, 7-Zip shows a short setup screen. Follow it to turn on the Finder menu and to
+make 7-Zip open your archives. You can come back to it any time in **Settings › Permissions**.
 
 ## Icons
 
