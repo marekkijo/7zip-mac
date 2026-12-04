@@ -57,8 +57,10 @@ This app brings that to macOS:
       <sub><b>Double-click a .sha256 file</b>: every listed archive is checked, mismatches stand out.</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/images/settings.png" width="60%" alt="Settings window"><br>
-      <sub><b>Settings</b>: language, Dock icon, the 7-Zip engine, extraction defaults, Finder menu items, permissions.</sub></td>
+    <td width="50%"><img src="docs/images/settings.png" alt="Settings window"><br>
+      <sub><b>Settings</b>: language, Dock icon, the 7-Zip engine, extraction defaults, Finder menu, permissions.</sub></td>
+    <td width="50%"><img src="docs/images/checksum-files.png" alt="Checksum verification of regular files"><br>
+      <sub><b>Any files, not just archives</b>: photos, PDFs, audio. A changed file is flagged at once.</sub></td>
   </tr>
 </table>
 
