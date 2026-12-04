@@ -117,100 +117,6 @@ teal, checksum files lime.
 <p align="center"><img src="docs/images/document-icon-sets.png" width="880" alt="Document icon sets Graphite, Dark, Light, Classic and Accent for 7z, zip, rar, tar.gz, dmg, cab, 001 and sha256"></p>
 </details>
 
-## About the project
-
-A native macOS (Swift, SwiftUI + AppKit) front end for 7-Zip, modelled on the Windows
-**7-Zip File Manager** and its **Add to Archive** / **Extract** dialogs.
-The engine is the official 7-Zip command line tool `7zz`. It runs in the background through
-`Process`, and no terminal window is ever shown.
-
-## Variants
-
-Both variants are the same app (`7-Zip.app`, same bundle id); install one of them.
-
-| | **Full** | **Lite** |
-| --- | --- | --- |
-| Build configurations | `Debug`, `Release` (scheme `SevenZipManager`) | `Debug-Lite`, `Release-Lite` (scheme `SevenZipManager-Lite`) |
-| Engine | official `7zz` from 7-zip.org, bundled in `Contents/MacOS/7zz` | Homebrew `7zz` (`brew install sevenzip`) |
-| RAR (read-only) | yes: `.rar`, `.partN.rar`, `.r00`–`.r99` declared and opened | only through a tool you install: official `7zz` from 7-zip.org or `unar`/`lsar` (`brew install unar`); no RAR types declared |
-| Info.plist | `Sources/App/Info-Full.plist` | `Sources/App/Info-Lite.plist` |
-
-The Full build takes the binary from `Vendor/7zz` (not in git). Get it once with:
-
-```bash
-Tools/fetch_7zz.sh          # or: Tools/fetch_7zz.sh 2501 for a given version
-```
-
-It downloads `7zXXXX-mac.tar.xz` from 7-zip.org, prints its SHA-256 (compare it with the site)
-and copies `7zz` and `License.txt` into `Vendor/`. Without `Vendor/7zz` a Full build prints a
-warning and works like Lite at runtime (Homebrew `7zz`, no RAR).
-
-## Requirements
-
-- macOS 14 or later
-- Xcode 15+ (developed with Xcode 27) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-- Lite (and Full without `Vendor/7zz`): `brew install sevenzip`
-
-The app looks for `7zz` in this order: the custom path from Settings, the bundled one (Full),
-`/opt/homebrew/bin/7zz`, `/usr/local/bin/7zz`, then `PATH`.
-You can set a custom path in Settings. If `7zz` is missing, the app shows a screen explaining
-how to install it.
-
-## Build
-
-```bash
-brew install xcodegen sevenzip
-xcodegen generate
-Tools/fetch_7zz.sh   # Full only
-xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Release -derivedDataPath build/rel build
-# Lite:
-xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager-Lite -configuration Release-Lite -derivedDataPath build/rel build
-```
-
-The app ends up at `build/rel/Build/Products/Release/7-Zip.app` (Lite:
-`build/rel/Build/Products/Release-Lite/7-Zip.app`).
-
-Old build folders leave registrations of their copy of the app and the Finder extension behind
-(Open With duplicates, an old Finder menu icon). Keep only one copy registered with:
-
-```bash
-Tools/clean_registrations.sh build/rel/Build/Products/Release/7-Zip.app
-killall Finder
-```
-
-Tests (XCTest against the real `7zz`, using temp files):
-
-```bash
-xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager test -destination 'platform=macOS'
-```
-
-Debug builds also have a headless smoke test that opens an archive through the real
-document and view-model code:
-
-```bash
-SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
-```
-
-## Project layout
-
-| Path | Contents |
-| --- | --- |
-| `project.yml` | XcodeGen spec (targets: `SevenZipKit`, `SevenZipManager`, `FinderExtension`, `SevenZipKitTests`; Full/Lite configurations) |
-| `Sources/SevenZipKit` | Engine: process runner (progress, prompts, cancel, pause), `l -slt` parser and tree, add options, commands |
-| `Sources/App` | The app: NSDocument viewer, archive window, table, dialogs, settings, menus, Finder command handler |
-| `Sources/FinderExtension` | Finder Sync extension (sandboxed), Finder context menu |
-| `Sources/Shared` | Finder action definitions and URL format, shared by the app and the extension |
-| `Tools/gen_formats.py` | The list of formats: generates `Sources/App/Info-Full.plist`, `Info-Lite.plist` (document types, imported UTIs), `Sources/Shared/ArchiveFormats.swift` and `Tools/doc-icons.txt` |
-| `Tools/make_doc_icons.swift` | Renders the per-format document icons at build time (set: `DOC_ICON_SET`, default `graphite`) and preview sheets (`--preview`) |
-| `Tools/make_menu_icon.swift` | Renders the monochrome Finder menu icon |
-| `Tools/fetch_7zz.sh`, `Tools/bundle_7zz.sh` | Official 7zz for the Full variant (download; build phase) |
-| `Tools/clean_registrations.sh` | Removes stale LaunchServices / PlugInKit registrations |
-| `Tools/l10n/` | Builds `Sources/Shared/Localizable.xcstrings` from 7-Zip's `Lang/*.txt` and the Polish app strings |
-| `Tests/SevenZipKitTests` | Engine and parser tests |
-| `Sources/Shared/Assets.xcassets` | App icon, Graphite (app + Finder extension) and Finder menu icon |
-| `Sources/App/IconVariants.xcassets` | Dock icons for Settings › Appearance: Graphite (default), Dark, Light, Blue, Green, Orange, Purple, Classic, Glass (runtime only; the bundle icon is unchanged) |
-| `Tools/make_icon.swift` | Vector source of the icons: `swift Tools/make_icon.swift graphite out.png 1024` (graphite, dark, light, blue, green, orange, purple, classic, glass) |
-
 ## Features
 
 ### Archive browser (double-click an archive)
@@ -363,12 +269,6 @@ How it works:
 **Enabling the extension:** open System Settings › General › Login Items & Extensions, then
 under *Extensions* choose *File Providers / Finder* (on older macOS: *Added Extensions*) and
 tick **7-Zip Finder Menu**. The *Manage…* button in Settings opens this pane.
-From the command line:
-
-```bash
-pluginkit -e use -i com.marekkijo.SevenZipManager.FinderExtension
-```
-
 The app has to have been launched once from its final location, so that macOS registers the
 extension. If Finder doesn't show the menu, run `killall Finder`.
 
@@ -407,28 +307,6 @@ fall back to English in other languages. To regenerate the catalog after changin
 xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Debug -derivedDataPath build/dbg build
 python3 Tools/l10n/build_catalog.py /path/to/7-Zip/Lang
 ```
-
-## How the engine works
-
-`SevenZipKit` wraps `7zz` and runs it as follows:
-
-- Switches: `-sccUTF-8 -bso1 -bse2 -bsp1` and `-spd` (no wildcard interpretation of item
-  names), with `--` before paths.
-- **Listing:** `7zz l -slt`, parsed into a tree with sizes summed per folder.
-- **Progress:** parsed from the `-bsp1` output, with the backspace and carriage-return redraws
-  stripped.
-- **Prompts:** 7-Zip's `Enter password:` and *replace existing file* prompts are answered on
-  stdin with your answers. Without a prompt handler, stdin is closed, so they fail instead of
-  hanging.
-- **Cancel:** SIGTERM, then SIGKILL after 1.5 s. 7zz ignores SIGTERM while it is blocked on a
-  prompt.
-- **Pause / resume:** SIGSTOP and SIGCONT.
-- **Errors:** exit codes and messages are mapped to `wrongPassword`, `passwordRequired`,
-  `cannotOpenArchive`, `unsupportedOperation`, `cancelled` and so on.
-- **Extracting relative to a folder:** extract into a staging folder next to the destination,
-  then move into place with the chosen overwrite policy.
-- **Adding into an archive subfolder:** stage symlinks under `<tmp>/<folder>/` and let 7zz
-  follow them.
 
 ## Differences from Windows 7-Zip (not in v1)
 
@@ -472,3 +350,119 @@ The Lite variant does not bundle 7-Zip; it calls the separately installed `7zz`.
 variant bundles the unmodified official `7zz` binary and its `License.txt` (as
 `7-Zip License.txt` in the app's Resources). Translations taken from 7-Zip's `Lang` files are
 under the same license.
+
+## Building from source
+
+A native macOS (Swift, SwiftUI + AppKit) front end for 7-Zip, modelled on the Windows
+**7-Zip File Manager** and its **Add to Archive** / **Extract** dialogs.
+The engine is the official 7-Zip command line tool `7zz`. It runs in the background through
+`Process`, and no terminal window is ever shown.
+
+### Variants
+
+Both variants are the same app (`7-Zip.app`, same bundle id); install one of them.
+
+| | **Full** | **Lite** |
+| --- | --- | --- |
+| Build configurations | `Debug`, `Release` (scheme `SevenZipManager`) | `Debug-Lite`, `Release-Lite` (scheme `SevenZipManager-Lite`) |
+| Engine | official `7zz` from 7-zip.org, bundled in `Contents/MacOS/7zz` | Homebrew `7zz` (`brew install sevenzip`) |
+| RAR (read-only) | yes: `.rar`, `.partN.rar`, `.r00`–`.r99` declared and opened | only through a tool you install: official `7zz` from 7-zip.org or `unar`/`lsar` (`brew install unar`); no RAR types declared |
+| Info.plist | `Sources/App/Info-Full.plist` | `Sources/App/Info-Lite.plist` |
+
+The Full build takes the binary from `Vendor/7zz` (not in git). Get it once with:
+
+```bash
+Tools/fetch_7zz.sh          # or: Tools/fetch_7zz.sh 2501 for a given version
+```
+
+It downloads `7zXXXX-mac.tar.xz` from 7-zip.org, prints its SHA-256 (compare it with the site)
+and copies `7zz` and `License.txt` into `Vendor/`. Without `Vendor/7zz` a Full build prints a
+warning and works like Lite at runtime (Homebrew `7zz`, no RAR).
+
+### Requirements
+
+- macOS 14 or later
+- Xcode 15+ (developed with Xcode 27) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+- Lite (and Full without `Vendor/7zz`): `brew install sevenzip`
+
+The app looks for `7zz` in this order: the custom path from Settings, the bundled one (Full),
+`/opt/homebrew/bin/7zz`, `/usr/local/bin/7zz`, then `PATH`.
+You can set a custom path in Settings. If `7zz` is missing, the app shows a screen explaining
+how to install it.
+
+### Build
+
+```bash
+brew install xcodegen sevenzip
+xcodegen generate
+Tools/fetch_7zz.sh   # Full only
+xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Release -derivedDataPath build/rel build
+# Lite:
+xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager-Lite -configuration Release-Lite -derivedDataPath build/rel build
+```
+
+The app ends up at `build/rel/Build/Products/Release/7-Zip.app` (Lite:
+`build/rel/Build/Products/Release-Lite/7-Zip.app`).
+
+Old build folders leave registrations of their copy of the app and the Finder extension behind
+(Open With duplicates, an old Finder menu icon). Keep only one copy registered with:
+
+```bash
+Tools/clean_registrations.sh build/rel/Build/Products/Release/7-Zip.app
+killall Finder
+```
+
+Tests (XCTest against the real `7zz`, using temp files):
+
+```bash
+xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager test -destination 'platform=macOS'
+```
+
+Debug builds also have a headless smoke test that opens an archive through the real
+document and view-model code:
+
+```bash
+SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
+```
+
+### Project layout
+
+| Path | Contents |
+| --- | --- |
+| `project.yml` | XcodeGen spec (targets: `SevenZipKit`, `SevenZipManager`, `FinderExtension`, `SevenZipKitTests`; Full/Lite configurations) |
+| `Sources/SevenZipKit` | Engine: process runner (progress, prompts, cancel, pause), `l -slt` parser and tree, add options, commands |
+| `Sources/App` | The app: NSDocument viewer, archive window, table, dialogs, settings, menus, Finder command handler |
+| `Sources/FinderExtension` | Finder Sync extension (sandboxed), Finder context menu |
+| `Sources/Shared` | Finder action definitions and URL format, shared by the app and the extension |
+| `Tools/gen_formats.py` | The list of formats: generates `Sources/App/Info-Full.plist`, `Info-Lite.plist` (document types, imported UTIs), `Sources/Shared/ArchiveFormats.swift` and `Tools/doc-icons.txt` |
+| `Tools/make_doc_icons.swift` | Renders the per-format document icons at build time (set: `DOC_ICON_SET`, default `graphite`) and preview sheets (`--preview`) |
+| `Tools/make_menu_icon.swift` | Renders the monochrome Finder menu icon |
+| `Tools/fetch_7zz.sh`, `Tools/bundle_7zz.sh` | Official 7zz for the Full variant (download; build phase) |
+| `Tools/clean_registrations.sh` | Removes stale LaunchServices / PlugInKit registrations |
+| `Tools/l10n/` | Builds `Sources/Shared/Localizable.xcstrings` from 7-Zip's `Lang/*.txt` and the Polish app strings |
+| `Tests/SevenZipKitTests` | Engine and parser tests |
+| `Sources/Shared/Assets.xcassets` | App icon, Graphite (app + Finder extension) and Finder menu icon |
+| `Sources/App/IconVariants.xcassets` | Dock icons for Settings › Appearance: Graphite (default), Dark, Light, Blue, Green, Orange, Purple, Classic, Glass (runtime only; the bundle icon is unchanged) |
+| `Tools/make_icon.swift` | Vector source of the icons: `swift Tools/make_icon.swift graphite out.png 1024` (graphite, dark, light, blue, green, orange, purple, classic, glass) |
+
+### How the engine works
+
+`SevenZipKit` wraps `7zz` and runs it as follows:
+
+- Switches: `-sccUTF-8 -bso1 -bse2 -bsp1` and `-spd` (no wildcard interpretation of item
+  names), with `--` before paths.
+- **Listing:** `7zz l -slt`, parsed into a tree with sizes summed per folder.
+- **Progress:** parsed from the `-bsp1` output, with the backspace and carriage-return redraws
+  stripped.
+- **Prompts:** 7-Zip's `Enter password:` and *replace existing file* prompts are answered on
+  stdin with your answers. Without a prompt handler, stdin is closed, so they fail instead of
+  hanging.
+- **Cancel:** SIGTERM, then SIGKILL after 1.5 s. 7zz ignores SIGTERM while it is blocked on a
+  prompt.
+- **Pause / resume:** SIGSTOP and SIGCONT.
+- **Errors:** exit codes and messages are mapped to `wrongPassword`, `passwordRequired`,
+  `cannotOpenArchive`, `unsupportedOperation`, `cancelled` and so on.
+- **Extracting relative to a folder:** extract into a staging folder next to the destination,
+  then move into place with the chosen overwrite policy.
+- **Adding into an archive subfolder:** stage symlinks under `<tmp>/<folder>/` and let 7zz
+  follow them.
