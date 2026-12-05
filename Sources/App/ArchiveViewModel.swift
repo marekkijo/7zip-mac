@@ -993,8 +993,8 @@ final class ArchiveViewModel: ObservableObject {
         Task {
             guard let newName = await Prompts.text(String(localized: "Rename “\(node.name)” to:"), initial: node.name, ok: String(localized: "Rename"), window: window),
                   newName != node.name else { return }
-            guard !newName.contains("/") else {
-                Prompts.showError(SevenZipError.failed(code: 0, message: String(localized: "The name cannot contain “/”.")), window: window)
+            if let problem = nameProblem(newName, in: node.parent, except: node) {
+                Prompts.showError(SevenZipError.failed(code: 0, message: problem), window: window)
                 return
             }
             let parent = node.parent?.path ?? ""
@@ -1018,10 +1018,22 @@ final class ArchiveViewModel: ObservableObject {
         }
     }
 
+    /// Why `name` can't be used in `folder` (as Finder: "/" or a name taken,
+    /// ignoring case), or nil. `except` is the item being renamed.
+    func nameProblem(_ name: String, in folder: ArchiveNode?, except: ArchiveNode? = nil) -> String? {
+        if name.contains("/") { return String(localized: "The name cannot contain “/”.") }
+        let taken = folder?.children.contains { $0 !== except && $0.name.caseInsensitiveCompare(name) == .orderedSame } ?? false
+        return taken ? String(localized: "The name “\(name)” is already taken. Please choose a different name.") : nil
+    }
+
     func createFolder() {
         guard canAddFiles else { return }
         Task {
             guard let name = await Prompts.text(String(localized: "New folder name:"), initial: String(localized: "New Folder"), ok: String(localized: "Create"), window: window) else { return }
+            if let problem = nameProblem(name, in: currentFolder) {
+                Prompts.showError(SevenZipError.failed(code: 0, message: problem), window: window)
+                return
+            }
             let path = currentPath.isEmpty ? name : currentPath + "/" + name
             do {
                 try await withPassword(title: String(localized: "Creating folder…")) { pw, c in

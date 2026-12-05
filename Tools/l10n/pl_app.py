@@ -215,6 +215,7 @@ PL = {
     "The files are deleted permanently after compression (Settings › Advanced).": "Pliki są trwale usuwane po kompresji (Ustawienia › Zaawansowane).",
     "The files are moved to the Trash after compression (Settings › Advanced).": "Pliki są przenoszone do Kosza po kompresji (Ustawienia › Zaawansowane).",
     "The name cannot contain “/”.": "Nazwa nie może zawierać „/”.",
+    "The name “%@” is already taken. Please choose a different name.": "Nazwa „%@” jest już zajęta. Wybierz inną nazwę.",
     "The new language is used after 7-Zip is restarted.": "Nowy język zostanie użyty po ponownym uruchomieniu 7-Zip.",
     "The operation was canceled.": "Operacja została anulowana.",
     "The original files were kept because compression finished with warnings.": "Oryginalne pliki zostały zachowane, ponieważ kompresja zakończyła się z ostrzeżeniami.",

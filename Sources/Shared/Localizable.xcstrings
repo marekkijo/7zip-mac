@@ -75439,6 +75439,16 @@
         }
       }
     },
+    "The name “%@” is already taken. Please choose a different name.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nazwa „%@” jest już zajęta. Wybierz inną nazwę."
+          }
+        }
+      }
+    },
     "The new language is used after 7-Zip is restarted.": {
       "localizations": {
         "pl": {
