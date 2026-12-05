@@ -17,10 +17,14 @@ final class ArchiveDocument: NSDocument {
     override func read(from url: URL, ofType typeName: String) throws {
         guard SevenZipLocator.locate() != nil else {
             DispatchQueue.main.async { AppDelegate.shared?.showWelcome() }
-            throw NSError(domain: "SevenZipManager", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "7-Zip (7zz) is not installed.",
-                NSLocalizedRecoverySuggestionErrorKey: "Install it with Homebrew:\n\nbrew install sevenzip",
-            ])
+            #if LITE
+            let info = [NSLocalizedDescriptionKey: String(localized: "7-Zip (7zz) is not installed."),
+                        NSLocalizedRecoverySuggestionErrorKey: String(localized: "Install it with Homebrew:\n\nbrew install sevenzip")]
+            #else
+            let info = [NSLocalizedDescriptionKey: String(localized: "7-Zip (7zz) is missing from the app."),
+                        NSLocalizedRecoverySuggestionErrorKey: String(localized: "Download and install the app again.")]
+            #endif
+            throw NSError(domain: "SevenZipManager", code: 1, userInfo: info)
         }
         if let model {
             DispatchQueue.main.async { model.reload() }

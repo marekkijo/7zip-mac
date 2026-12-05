@@ -134,7 +134,7 @@ struct ExtractDialog: View {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
-        panel.prompt = "Choose"
+        panel.prompt = String(localized: "Choose")
         let current = URL(fileURLWithPath: (destination as NSString).expandingTildeInPath)
         panel.directoryURL = FileManager.default.fileExists(atPath: current.path) ? current : current.deletingLastPathComponent()
         if panel.runModal() == .OK, let url = panel.url { destination = url.path }

@@ -517,6 +517,16 @@
         }
       }
     },
+    "%lld files": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pliki: %lld"
+          }
+        }
+      }
+    },
     "%lld objects": {
       "localizations": {
         "pl": {
@@ -603,6 +613,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "7-Zip"
+          }
+        }
+      }
+    },
+    "7-Zip (7zz) is missing from the app.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W aplikacji brakuje 7-Zip (7zz)."
+          }
+        }
+      }
+    },
+    "7-Zip (7zz) is not installed.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip (7zz) nie jest zainstalowany."
           }
         }
       }
@@ -30783,6 +30813,16 @@
         }
       }
     },
+    "Download and install the app again.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobierz i zainstaluj aplikację ponownie."
+          }
+        }
+      }
+    },
     "Edit": {
       "localizations": {
         "af": {
@@ -44371,6 +44411,16 @@
         }
       }
     },
+    "Install it with Homebrew:\n\nbrew install sevenzip": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zainstaluj go przez Homebrew:\n\nbrew install sevenzip"
+          }
+        }
+      }
+    },
     "Invert Selection": {
       "localizations": {
         "af": {
@@ -47755,6 +47805,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Przenoś do Kosza"
+          }
+        }
+      }
+    },
+    "Multi-volume archives can't be modified.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiwów wieloczęściowych nie można modyfikować."
           }
         }
       }
@@ -75389,6 +75449,16 @@
         }
       }
     },
+    "The archive was opened as a chosen type, so it can only be viewed.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiwum otwarto jako wybrany typ, więc można je tylko przeglądać."
+          }
+        }
+      }
+    },
     "The archive “%@” was modified. Do you want to write the changes back into “%@”?": {
       "localizations": {
         "pl": {
@@ -75505,6 +75575,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oryginalne pliki zostaną trwale usunięte (nie trafią do Kosza) po dodaniu ich do archiwum. Tej operacji nie można cofnąć."
+          }
+        }
+      }
+    },
+    "The outer archive could not be updated with the changes. It will be tried again when you leave this archive.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zapisać zmian w archiwum nadrzędnym. Zostanie to ponowione przy wychodzeniu z tego archiwum."
           }
         }
       }
@@ -76109,16 +76189,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Archiwum jest zaszyfrowane. Wymagane jest hasło."
-          }
-        }
-      }
-    },
-    "This archive is inside another archive. You will be asked to update the outer archive when you leave it.": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To archiwum znajduje się wewnątrz innego archiwum. Przy wychodzeniu z niego pojawi się pytanie o aktualizację archiwum nadrzędnego."
           }
         }
       }
@@ -83439,6 +83509,16 @@
         }
       }
     },
+    "You don't have permission to modify this file.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie masz uprawnień do modyfikowania tego pliku."
+          }
+        }
+      }
+    },
     "Zoom": {
       "localizations": {
         "pl": {
@@ -83475,6 +83555,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "np. f=off"
+          }
+        }
+      }
+    },
+    "encrypted": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zaszyfrowane"
           }
         }
       }

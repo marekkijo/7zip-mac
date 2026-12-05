@@ -3,7 +3,7 @@
 """Builds Sources/Shared/Localizable.xcstrings.
 
 Keys: every localizable string the compiler extracted (SWIFT_EMIT_LOC_STRINGS)
-in a Debug build. Translations:
+in Debug and Debug-Lite builds. Translations:
   - 7-Zip's own Lang/*.txt files (GNU LGPL, by the 7-Zip translators), where
     the app's English string matches a 7-Zip string (or a template below);
   - Tools/l10n/pl_app.py for Polish app-specific strings.
@@ -11,6 +11,7 @@ Other strings fall back to English.
 
 Usage:
   xcodebuild ... -configuration Debug -derivedDataPath build/dbg build
+  (and -configuration Debug-Lite with the Lite scheme, for Lite-only strings)
   python3 Tools/l10n/build_catalog.py <7-Zip Lang dir> [build/dbg]
   (without a Lang folder, e.g. "-", existing translations are kept and only
   new keys and pl_app.py are applied)
@@ -82,7 +83,7 @@ def clean_translation(s):
 
 def extracted_keys(build_dir):
     keys = set()
-    pattern = os.path.join(build_dir, "Build/Intermediates.noindex/*.build/Debug/*.build/Objects-normal/*/*.stringsdata")
+    pattern = os.path.join(build_dir, "Build/Intermediates.noindex/*.build/Debug*/*.build/Objects-normal/*/*.stringsdata")
     for f in glob.glob(pattern):
         d = json.load(open(f))
         for entries in d.get("tables", {}).values():

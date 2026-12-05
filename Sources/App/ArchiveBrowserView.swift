@@ -68,12 +68,12 @@ struct PathBar: View {
                 Label("Modified", systemImage: "pencil.circle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .help("This archive is inside another archive. You will be asked to update the outer archive when you leave it.")
-            } else if model.listing != nil && !model.canModify {
+                    .help("The outer archive could not be updated with the changes. It will be tried again when you leave this archive.")
+            } else if let reason = model.readOnlyReason {
                 Label("Read-only", systemImage: "lock")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .help("7-Zip cannot modify archives of this type.")
+                    .help(reason)
             }
             TextField("Filter", text: $model.filterText)
                 .textFieldStyle(.roundedBorder)
@@ -100,8 +100,9 @@ struct StatusBar: View {
             Text(model.statusText)
             Spacer()
             if let l = model.listing {
-                Text([l.type, model.headersEncrypted ? "encrypted" : nil,
-                      "\(l.root.fileCount) files", SizeFormat.human(l.root.size)].compactMap { $0 }.joined(separator: " · "))
+                Text([l.type, model.headersEncrypted ? String(localized: "encrypted") : nil,
+                      String(localized: "\(l.root.fileCount) files"), SizeFormat.human(l.root.size)]
+                    .compactMap { $0 }.joined(separator: " · "))
             }
             if model.isBusy { ProgressView().controlSize(.small) }
         }

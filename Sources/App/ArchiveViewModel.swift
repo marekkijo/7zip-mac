@@ -256,11 +256,19 @@ final class ArchiveViewModel: ObservableObject {
         archiveURL.pathExtension == "001" || (listing?.property("Volumes").map { $0 != "1" } ?? false)
     }
 
-    var canModify: Bool {
-        guard let listing, listing.isUpdatable, !isMultiVolume else { return false }
+    var canModify: Bool { listing != nil && readOnlyReason == nil }
+
+    /// Why the shown archive can't be modified (the "Read-only" label's tooltip), or nil.
+    var readOnlyReason: String? {
+        guard let listing else { return nil }
+        if !listing.isUpdatable { return String(localized: "7-Zip cannot modify archives of this type.") }
+        if isMultiVolume { return String(localized: "Multi-volume archives can't be modified.") }
         // Opened as a forced type (Open archive › *, #, …): view only.
-        if SevenZipEngine.openType(for: archiveURL) != nil { return false }
-        return archiveIsWritable
+        if SevenZipEngine.openType(for: archiveURL) != nil {
+            return String(localized: "The archive was opened as a chosen type, so it can only be viewed.")
+        }
+        if !archiveIsWritable { return String(localized: "You don't have permission to modify this file.") }
+        return nil
     }
 
     /// Single-stream formats (gz, bz2, xz) hold exactly one item, which can't be deleted.
