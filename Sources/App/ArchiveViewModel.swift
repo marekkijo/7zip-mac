@@ -1099,9 +1099,11 @@ final class ArchiveViewModel: ObservableObject {
         }
     }
 
-    /// Adds files into the current folder (drag & drop / Add button).
-    func addFiles(_ urls: [URL], confirm: Bool = true) {
+    /// Adds files into the current folder, or into `into` (a folder row they were
+    /// dropped on), from drag & drop or the Add button.
+    func addFiles(_ urls: [URL], confirm: Bool = true, into: String? = nil) {
         guard canAddFiles, !urls.isEmpty else { return }
+        let folder = into ?? currentPath
         Task {
             // Never add an archive to itself (the shown archive or any outer level).
             let own = [rootArchiveURL, archiveURL] + parents.map(\.archiveURL)
@@ -1111,7 +1113,7 @@ final class ArchiveViewModel: ObservableObject {
                 return
             }
             if confirm && AppSettings.askBeforeAddingDropped {
-                let target = currentPath.isEmpty ? archiveName : currentPath
+                let target = folder.isEmpty ? archiveName : folder
                 let alert = NSAlert()
                 alert.messageText = urls.count == 1 ? String(localized: "Add “\(urls[0].lastPathComponent)” to “\(target)”?")
                                                     : String(localized: "Add \(urls.count) items to “\(target)”?")
@@ -1135,7 +1137,6 @@ final class ArchiveViewModel: ObservableObject {
             options.pathMode = .relative
             // Keep the zip's encryption (the Add dialog's default is ZipCrypto).
             if let m = listing?.zipEncryption { options.encryptionMethod = m }
-            let folder = currentPath
             do {
                 try await withPassword(title: String(localized: "Adding to \(archiveName)…"), kind: .compressing) { pw, c in
                     var o = options

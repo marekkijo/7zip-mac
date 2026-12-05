@@ -348,7 +348,10 @@ struct ArchiveTableView: NSViewRepresentable {
                        proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
             if info.draggingSource as? NSTableView === tableView { return [] }
             guard model.canAddFiles else { return [] }
-            tableView.setDropRow(-1, dropOperation: .on)
+            // Onto a folder row: into that folder; anywhere else: into the current folder.
+            if dropOperation != .on || !(node(atRow: row)?.isDirectory ?? false) {
+                tableView.setDropRow(-1, dropOperation: .on)
+            }
             return .copy
         }
 
@@ -357,7 +360,8 @@ struct ArchiveTableView: NSViewRepresentable {
             let urls = info.draggingPasteboard.readObjects(forClasses: [NSURL.self],
                                                            options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
             guard !urls.isEmpty else { return false }
-            model.addFiles(urls)
+            let folder = dropOperation == .on ? node(atRow: row).flatMap { $0.isDirectory ? $0.path : nil } : nil
+            model.addFiles(urls, into: folder)
             return true
         }
 
