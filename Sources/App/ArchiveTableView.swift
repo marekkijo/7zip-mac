@@ -452,13 +452,13 @@ final class ArchiveNSTableView: NSTableView, QLPreviewPanelDataSource, QLPreview
 
     private var model: ArchiveViewModel? { coordinator?.model }
 
-    /// Finder keys: Return renames, ⌘↓ opens, ⌘↑ goes up, Space is Quick Look,
+    /// Finder keys: Return (or F2, as in 7-Zip) renames, ⌘↓ opens, ⌘↑ goes up, Space is Quick Look,
     /// ⌘⌫ deletes. (⌘[ / ⌘] and the rest come from the menus.)
     override func keyDown(with event: NSEvent) {
         guard let model else { return super.keyDown(with: event) }
         let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
         switch event.keyCode {
-        case 36, 76 where flags.isEmpty: // Return, Enter
+        case 36 where flags.isEmpty, 76 where flags.isEmpty, 120 where flags.isEmpty: // Return, Enter, F2
             if model.canModify && model.selectedNodes.count == 1 { model.renameSelection() } else { NSSound.beep() }
         case 49 where flags.isEmpty: // Space
             toggleQuickLook()

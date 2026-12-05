@@ -161,7 +161,7 @@ teal, checksum files lime.
 - **Drag out to Finder.** Items are extracted relative to the
   current folder, and only when you drop.
 - **Drag in from Finder** → adds files into the current archive folder, after a confirmation.
-- **Delete** (⌘⌫) asks for confirmation. **Rename** (Return). **New Folder** (⇧⌘N).
+- **Delete** (⌘⌫) asks for confirmation. **Rename** (Return or F2). **New Folder** (⇧⌘N).
 - Toolbar (customizable): Back, Forward, Up, Add, Extract, Test, Delete, Info, plus New Folder and Quick Look.
 - **Info** (⌘I): archive properties (type, method, solid, blocks, physical size, totals) and
   all raw properties of the selected items.
@@ -186,7 +186,7 @@ teal, checksum files lime.
   value, and *Copy All* copies everything. Double-click shows the full value word-wrapped.
   Without an archive window, File › CRC SHA asks for files on disk.
 - **Menus like Finder's:** File, Edit, View, Go, plus Archive and Tools, with Finder keys:
-  Return renames, ⌘↓ or double-click opens, Space or ⌘Y is Quick Look, ⌘⌫ deletes, ⌘I is
+  Return or F2 renames, ⌘↓ or double-click opens, Space or ⌘Y is Quick Look, ⌘⌫ deletes, ⌘I is
   Get Info, ⇧⌘N is New Folder, ⌘[ / ⌘] / ⌘↑ go Back / Forward / up. **Open With ›** lists
   the apps for the file type (default first, Other…); saved changes go back to the archive.
   **Open Inside** (⌥⌘↓) opens archives with other extensions (.docx, .jar, .apk). Also:
