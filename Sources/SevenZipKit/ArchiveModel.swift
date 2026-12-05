@@ -185,9 +185,10 @@ public struct ArchiveListing {
     }
 
     /// Whether 7-Zip can modify archives of this type (add / delete / rename).
+    /// zstd is read-only: 7zz can't write it (E_NOTIMPL).
     public var isUpdatable: Bool {
         guard let t = type?.lowercased() else { return false }
-        return ["7z", "zip", "tar", "wim", "gzip", "bzip2", "xz", "zstd"].contains(t)
+        return ["7z", "zip", "tar", "wim", "gzip", "bzip2", "xz"].contains(t)
     }
 
     /// The sources (files and folders on disk, as added with `pathMode`) that are

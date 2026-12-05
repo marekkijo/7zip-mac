@@ -182,7 +182,7 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
         case #selector(goBack(_:)): return model.canGoBack && !model.isBusy
         case #selector(goForward(_:)): return model.canGoForward && !model.isBusy
         case #selector(addFiles(_:)), #selector(newFolder(_:)): return loaded && model.canAddFiles
-        case #selector(delete(_:)): return loaded && model.canModify && !sel.isEmpty
+        case #selector(delete(_:)): return loaded && model.canDelete && !sel.isEmpty
         case #selector(rename(_:)): return loaded && model.canModify && sel.count == 1
         case #selector(extract(_:)), #selector(extractAll(_:)), #selector(test(_:)), #selector(info(_:)): return loaded
         case #selector(openSelected(_:)): return loaded && !sel.isEmpty

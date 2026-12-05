@@ -263,6 +263,9 @@ final class ArchiveViewModel: ObservableObject {
         return archiveIsWritable
     }
 
+    /// Single-stream formats (gz, bz2, xz) hold exactly one item, which can't be deleted.
+    var canDelete: Bool { canModify && listing?.isSingleStream != true }
+
     /// Whether files can be added (single-stream formats hold exactly one file).
     var canAddFiles: Bool {
         guard canModify, let t = listing?.type?.lowercased() else { return false }
@@ -993,7 +996,7 @@ final class ArchiveViewModel: ObservableObject {
 
     func deleteSelection() {
         let sel = selectedNodes
-        guard canModify, !sel.isEmpty else { return }
+        guard canDelete, !sel.isEmpty else { return }
         Task {
             // Windows 7-Zip: "Confirm File Delete" / "Are you sure you want to delete '<name>'?"
             let question = sel.count == 1 ? String(localized: "Are you sure you want to delete '\(sel[0].name)'?")

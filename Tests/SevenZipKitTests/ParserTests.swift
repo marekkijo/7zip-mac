@@ -110,6 +110,16 @@ final class ParserTests: XCTestCase {
         XCTAssertEqual(l.node(at: "x/y.txt")?.archivePath, "./x/y.txt")
     }
 
+    func testZstdIsReadOnly() {
+        func listing(_ type: String) -> ArchiveListing {
+            ListingParser.parse("--\nPath = x\nType = \(type)\n\n----------\nPath = x\nSize = 1\n\n")
+        }
+        XCTAssertEqual(listing("zstd").type, "zstd")
+        XCTAssertFalse(listing("zstd").isUpdatable)
+        XCTAssertTrue(listing("zstd").isSingleStream)
+        XCTAssertTrue(listing("gzip").isUpdatable)
+    }
+
     func testSizeFormat() {
         XCTAssertEqual(SizeFormat.switchValue(64 << 20), "64m")
         XCTAssertEqual(SizeFormat.switchValue(1 << 30), "1g")

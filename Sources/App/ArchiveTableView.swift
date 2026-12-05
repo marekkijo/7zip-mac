@@ -393,7 +393,7 @@ struct ArchiveTableView: NSViewRepresentable {
             add(String(localized: "Quick Look"), #selector(W.quickLook(_:)), enabled: !files.isEmpty)
             menu.addItem(.separator())
             add(String(localized: "Rename"), #selector(W.rename(_:)), enabled: model.canModify && sel.count == 1)
-            add(String(localized: "Delete"), #selector(W.delete(_:)), enabled: model.canModify && !sel.isEmpty)
+            add(String(localized: "Delete"), #selector(W.delete(_:)), enabled: model.canDelete && !sel.isEmpty)
             menu.addItem(.separator())
             add(String(localized: "Extract…"), #selector(W.extract(_:)))
             add(String(localized: "Test"), #selector(W.test(_:)))
@@ -475,7 +475,7 @@ final class ArchiveNSTableView: NSTableView, QLPreviewPanelDataSource, QLPreview
         case 49 where flags.isEmpty: // Space
             toggleQuickLook()
         case 51 where flags == .command: // Cmd-Delete
-            if model.canModify && !model.selectedNodes.isEmpty { model.deleteSelection() } else { NSSound.beep() }
+            if model.canDelete && !model.selectedNodes.isEmpty { model.deleteSelection() } else { NSSound.beep() }
         case 125 where flags == .command: // Cmd-Down
             model.openSelection()
         case 126 where flags == .command: // Cmd-Up
