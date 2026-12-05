@@ -304,8 +304,10 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 
 English is the base language. The other languages are those of Windows 7-Zip: wherever the
 app uses the same wording as 7-Zip, the translation comes from 7-Zip's `Lang/*.txt` files
-(GNU LGPL, by the 7-Zip translators); the app's own strings are translated into Polish and
-fall back to English in other languages. To regenerate the catalog after changing strings:
+(GNU LGPL, by the 7-Zip translators). The app's own strings are translated into Polish
+(`Tools/l10n/pl_app.py`), German, French, Spanish, Italian, Brazilian Portuguese, Japanese,
+Simplified Chinese and Russian (`Tools/l10n/app/<code>.json`); in other languages they fall
+back to English. To regenerate the catalog after changing strings:
 
 ```bash
 xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Debug -derivedDataPath build/dbg build
@@ -450,7 +452,7 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
 | `Tools/make_menu_icon.swift` | Renders the monochrome Finder menu icon |
 | `Tools/fetch_7zz.sh`, `Tools/bundle_7zz.sh` | Official 7zz for the Full variant (download; build phase) |
 | `Tools/clean_registrations.sh` | Removes stale LaunchServices / PlugInKit registrations |
-| `Tools/l10n/` | Builds `Sources/Shared/Localizable.xcstrings` from 7-Zip's `Lang/*.txt` and the Polish app strings |
+| `Tools/l10n/` | Builds `Sources/Shared/Localizable.xcstrings` from 7-Zip's `Lang/*.txt` and the app's own translations |
 | `Tests/SevenZipKitTests` | Engine and parser tests |
 | `Sources/Shared/Assets.xcassets` | App icon, Graphite (app + Finder extension) and Finder menu icon |
 | `Sources/App/IconVariants.xcassets` | Dock icons for Settings › General › Appearance: Graphite (default), Dark, Light, Blue, Green, Orange, Purple, Classic, Glass (runtime only; the bundle icon is unchanged) |
