@@ -52,8 +52,18 @@ final class ArchiveDocument: NSDocument {
         DispatchQueue.main.async { [weak self] in self?.scheduleExternalReload() }
     }
 
+    /// Renamed or moved in Finder: follow it. A 7zz rewrite ends with the file
+    /// back at its old path, so only a move that leaves nothing there counts.
     override func presentedItemDidMove(to newURL: URL) {
-        DispatchQueue.main.async { [weak self] in self?.scheduleExternalReload() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self, let model = self.model else { return }
+            let fm = FileManager.default
+            if fm.fileExists(atPath: newURL.path), !fm.fileExists(atPath: model.rootArchiveURL.path) {
+                self.fileURL = newURL
+                model.archiveMoved(to: newURL)
+            }
+            self.scheduleExternalReload()
+        }
     }
 
     override func accommodatePresentedItemDeletion(completionHandler: @escaping (Error?) -> Void) {

@@ -13,7 +13,7 @@ enum SortKey: String {
 /// offered back to the archive.
 struct WatchedFile {
     /// The archive (outer file or a nested temp copy) the file belongs to.
-    let archiveURL: URL
+    var archiveURL: URL
     let archivePath: String
     let root: URL
     let fileURL: URL
@@ -86,7 +86,7 @@ final class ArchiveViewModel: ObservableObject {
     /// The archive shown now: the document's file, or a temp copy of a nested archive.
     private(set) var archiveURL: URL
     /// The document's own archive (outermost level).
-    let rootArchiveURL: URL
+    private(set) var rootArchiveURL: URL
     let engine: SevenZipEngine
     weak var document: ArchiveDocument?
     weak var window: NSWindow?
@@ -150,6 +150,21 @@ final class ArchiveViewModel: ObservableObject {
 
     deinit {
         if let o = activationObserver { NotificationCenter.default.removeObserver(o) }
+    }
+
+    /// The document's archive was renamed or moved (in Finder): follow it.
+    func archiveMoved(to newURL: URL) {
+        let old = rootArchiveURL
+        guard newURL.standardizedFileURL != old.standardizedFileURL else { return }
+        rootArchiveURL = newURL
+        if isNested { parents[0].archiveURL = newURL } else { archiveURL = newURL }
+        if let type = SevenZipEngine.openType(for: old) {
+            SevenZipEngine.setOpenType(type, for: newURL)
+            SevenZipEngine.setOpenType(nil, for: old)
+        }
+        for i in watched.indices where watched[i].archiveURL == old { watched[i].archiveURL = newURL }
+        if staleLevels.remove(old) != nil { staleLevels.insert(newURL) }
+        if let f = currentFolder { window?.title = title(for: f) }
     }
 
     // MARK: Derived state
