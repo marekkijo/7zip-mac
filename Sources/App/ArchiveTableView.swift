@@ -270,6 +270,7 @@ struct ArchiveTableView: NSViewRepresentable {
             // selectedRow: the row the user selected last (the focused item).
             model.focusedPath = node(atRow: table.selectedRow)?.path
             model.selection = Set(paths)
+            (table as? ArchiveNSTableView)?.selectionChangedForQuickLook()
         }
 
         func tableView(_ tableView: NSTableView, sortDescriptorsDidChange oldDescriptors: [NSSortDescriptor]) {
@@ -525,6 +526,27 @@ final class ArchiveNSTableView: NSTableView, QLPreviewPanelDataSource, QLPreview
 
     /// Archive paths of `previewURLs`, same order (to find their rows).
     private var previewPaths: [String] = []
+    private var previewUpdate: Task<Void, Never>?
+
+    /// While the panel shows our files: preview the new selection (as Finder does).
+    func selectionChangedForQuickLook() {
+        guard QLPreviewPanel.sharedPreviewPanelExists(), let panel = QLPreviewPanel.shared(), panel.isVisible,
+              panel.dataSource === self, let model else { return }
+        let paths = model.selectedNodes.filter { !$0.isDirectory }.map(\.path)
+        guard !paths.isEmpty, paths != previewPaths else { return }
+        previewUpdate?.cancel()
+        previewUpdate = Task { @MainActor in
+            // Arrow keys held down: extract only where the selection stops.
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            guard !Task.isCancelled, model.selectedNodes.filter({ !$0.isDirectory }).map(\.path) == paths else { return }
+            let urls = await model.prepareQuickLook()
+            guard !Task.isCancelled, !urls.isEmpty, panel.dataSource === self else { return }
+            self.previewURLs = urls
+            self.previewPaths = paths
+            panel.reloadData()
+            panel.currentPreviewItemIndex = 0
+        }
+    }
 
     override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { !previewURLs.isEmpty }
 
@@ -560,10 +582,16 @@ final class ArchiveNSTableView: NSTableView, QLPreviewPanelDataSource, QLPreview
     }
 
     func previewPanel(_ panel: QLPreviewPanel!, handle event: NSEvent!) -> Bool {
-        if event.type == .keyDown, event.keyCode == 49 {
+        guard event.type == .keyDown else { return false }
+        switch event.keyCode {
+        case 49: // Space
             panel.orderOut(nil)
             return true
+        case 125, 126: // Up / Down move the list's selection; the preview follows.
+            keyDown(with: event)
+            return true
+        default:
+            return false
         }
-        return false
     }
 }
