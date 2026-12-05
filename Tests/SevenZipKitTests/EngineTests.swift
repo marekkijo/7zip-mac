@@ -541,6 +541,41 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(l.storedSources([src, extra], pathMode: .full), [src, extra])
     }
 
+    func testZipComment() async throws {
+        try XCTSkipUnless(ZipComment.isAvailable)
+        let zip = try await makeArchive("comment.zip", options: AddOptions(format: .zip))
+        try await ZipComment.write("First line\r\nSecond line ąę\n", to: zip)
+        var l = try await engine.list(archive: zip)
+        XCTAssertEqual(l.property("Comment"), "First line\nSecond line ąę")
+        XCTAssertNotNil(l.node(at: "src/sub/b.txt"))
+
+        // Replace an existing comment, then clear it.
+        try await ZipComment.write("Short", to: zip)
+        l = try await engine.list(archive: zip)
+        XCTAssertEqual(l.property("Comment"), "Short")
+        try await ZipComment.write("", to: zip)
+        l = try await engine.list(archive: zip)
+        XCTAssertNil(l.property("Comment").flatMap { $0.isEmpty ? nil : $0 })
+
+        // An AES-256 zip stays encrypted and intact.
+        var o = AddOptions(format: .zip)
+        o.password = "pw"
+        o.encryptionMethod = .aes256
+        let aes = try await makeArchive("aes-comment.zip", options: o)
+        try await ZipComment.write("Encrypted", to: aes)
+        l = try await engine.list(archive: aes, password: "pw")
+        XCTAssertEqual(l.property("Comment"), "Encrypted")
+        XCTAssertTrue(l.entries.filter { !$0.isDirectory }.allSatisfy { $0.method?.contains("AES-256") == true })
+        let r = try await engine.test(archive: aes, password: "pw")
+        XCTAssertEqual(r.exitCode, 0)
+
+        let long = String(repeating: "x", count: ZipComment.maxLength + 1)
+        do {
+            try await ZipComment.write(long, to: zip)
+            XCTFail("expected failure")
+        } catch {}
+    }
+
     func testZipKeepsAESOnUpdate() async throws {
         var o = AddOptions(format: .zip)
         o.password = "pw"

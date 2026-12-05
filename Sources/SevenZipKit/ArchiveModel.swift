@@ -225,7 +225,7 @@ enum ListingParser {
             if line == "----------" { sawSeparator = true; i += 1; break }
             if line == "--" { inHeader = true; i += 1; continue }
             if inHeader, let kv = splitKV(line) {
-                archiveProps.append(kv)
+                archiveProps.append(multiline(kv, lines, &i))
             } else if line.hasPrefix("WARNING") || line.hasPrefix("ERROR") || line.hasPrefix("Warnings:") || line.hasPrefix("Errors:") {
                 warnings.append(line)
             }
@@ -248,7 +248,7 @@ enum ListingParser {
                 flush()
             } else if let kv = splitKV(line) {
                 if kv.key == "Path" && current.contains(where: { $0.key == "Path" }) { flush() }
-                current.append(kv)
+                current.append(multiline(kv, lines, &i))
             } else if line.hasPrefix("WARNING") || line.hasPrefix("ERROR") {
                 warnings.append(line)
             }
@@ -258,6 +258,16 @@ enum ListingParser {
 
         let root = buildTree(entries)
         return ArchiveListing(archiveProperties: archiveProps, entries: entries, root: root, warnings: warnings)
+    }
+
+    /// 7zz prints values with line breaks (comments) as "Key = ", "{", the lines, "}".
+    /// Reads such a value; `i` ends on the closing brace.
+    static func multiline(_ kv: KeyValue, _ lines: [String], _ i: inout Int) -> KeyValue {
+        guard kv.value.isEmpty, i + 1 < lines.count, lines[i + 1] == "{",
+              let end = lines[(i + 2)...].firstIndex(of: "}") else { return kv }
+        let value = lines[(i + 2)..<end].joined(separator: "\n")
+        i = end
+        return KeyValue(kv.key, value)
     }
 
     static func splitKV(_ line: String) -> KeyValue? {

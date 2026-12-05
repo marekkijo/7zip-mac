@@ -14009,6 +14009,16 @@
         }
       }
     },
+    "Cannot save the comment": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można zapisać komentarza"
+          }
+        }
+      }
+    },
     "Cannot update the archive": {
       "localizations": {
         "pl": {
@@ -65027,6 +65037,16 @@
         }
       }
     },
+    "Save": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisz"
+          }
+        }
+      }
+    },
     "See folders you viewed next (⌘])": {
       "localizations": {
         "pl": {
@@ -75495,6 +75515,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nie można sprawdzić pliku sum kontrolnych."
+          }
+        }
+      }
+    },
+    "The comment is too long.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komentarz jest za długi."
           }
         }
       }
