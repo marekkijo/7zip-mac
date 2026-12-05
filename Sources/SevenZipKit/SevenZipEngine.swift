@@ -128,6 +128,16 @@ public final class SevenZipEngine: @unchecked Sendable {
 
     // MARK: List
 
+    /// The name 7-Zip gives the unnamed item of a single-stream archive (bz2, xz, ...):
+    /// the archive name without its extension, ".tar" for txz, tbz2 and the like.
+    /// Updates only accept the item under this name.
+    static func streamName(for archive: URL) -> String {
+        let base = archive.deletingPathExtension().lastPathComponent
+        guard !base.isEmpty else { return "[Content]" }
+        let tarExtensions = ["tgz", "tpz", "tbz", "tbz2", "txz", "tzst", "taz"]
+        return tarExtensions.contains(archive.pathExtension.lowercased()) ? base + ".tar" : base
+    }
+
     /// Lists the archive. If `password` is nil and the archive needs one,
     /// the job's interaction is asked; without interaction `.passwordRequired` is thrown.
     public func list(archive: URL, password: String? = nil, job: JobController? = nil) async throws -> ArchiveListing {
@@ -139,8 +149,7 @@ public final class SevenZipEngine: @unchecked Sendable {
         var args = ["l", "-slt", "-sccUTF-8", "-bse2"] + typeSwitch(archive)
         args += ["--", archive.path]
         let result = try await run(args, job: job, password: password)
-        let defaultName = archive.deletingPathExtension().lastPathComponent
-        var listing = ListingParser.parse(result.output, defaultName: defaultName.isEmpty ? "[Content]" : defaultName)
+        var listing = ListingParser.parse(result.output, defaultName: Self.streamName(for: archive))
         if !result.errorOutput.isEmpty {
             listing.warnings += result.errorOutput.split(whereSeparator: \.isNewline).map(String.init)
                 .filter { $0.hasPrefix("WARNING") || $0.hasPrefix("ERROR") }

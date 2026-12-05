@@ -99,6 +99,24 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(read(out.appendingPathComponent("a.txt")), "hello")
     }
 
+    func testSingleStreamWriteBack() async throws {
+        // 7-Zip only accepts the item under its derived name ("x.tar" for x.txz).
+        for (name, format) in [("x.txz", ArchiveFormat.xz), ("y.tbz2", .bzip2), ("other.xz", .xz)] {
+            let arc = dir.appendingPathComponent(name)
+            try await engine.add(files: [src.appendingPathComponent("a.txt")], to: arc, options: AddOptions(format: format))
+            let item = try await engine.list(archive: arc).root.children.map(\.name)
+            XCTAssertEqual(item.count, 1)
+            let edited = dir.appendingPathComponent("edited.txt")
+            try "edited".write(to: edited, atomically: true, encoding: .utf8)
+            try await engine.replaceItem(at: item[0], in: arc, with: edited)
+            let out = dir.appendingPathComponent("out-\(name)")
+            try await engine.extract(archive: arc, to: out)
+            XCTAssertEqual(read(out.appendingPathComponent(item[0])), "edited", name)
+        }
+        XCTAssertEqual(SevenZipEngine.streamName(for: URL(fileURLWithPath: "/t/X.TGZ")), "X.tar")
+        XCTAssertEqual(SevenZipEngine.streamName(for: URL(fileURLWithPath: "/t/a.tar.xz")), "a.tar")
+    }
+
     func testListNonArchiveFails() async throws {
         let f = dir.appendingPathComponent("not-an-archive.7z")
         try "garbage".write(to: f, atomically: true, encoding: .utf8)
