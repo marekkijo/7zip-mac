@@ -240,4 +240,22 @@ final class RarSupportTests: XCTestCase {
         XCTAssertTrue(report.isOK, "\(report.errors)")
         XCTAssertEqual(report.files, 2)
     }
+
+    func testLocateIsCachedAndFollowsTheSetting() throws {
+        let found = try XCTUnwrap(SevenZipLocator.locate())
+        XCTAssertEqual(SevenZipLocator.locate(), found)
+        // The path chosen in Settings wins at once, without invalidating.
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("7zm-locate-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let copy = dir.appendingPathComponent("7zz")
+        try FileManager.default.copyItem(at: found.resolvingSymlinksInPath(), to: copy)
+        UserDefaults.standard.set(copy.path, forKey: SevenZipLocator.overrideKey)
+        defer { UserDefaults.standard.removeObject(forKey: SevenZipLocator.overrideKey) }
+        XCTAssertEqual(SevenZipLocator.locate()?.path, copy.path)
+        UserDefaults.standard.removeObject(forKey: SevenZipLocator.overrideKey)
+        XCTAssertEqual(SevenZipLocator.locate(), found)
+        SevenZipLocator.invalidateCache()
+        XCTAssertEqual(SevenZipLocator.locate(), found)
+    }
 }

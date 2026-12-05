@@ -298,6 +298,7 @@ struct SettingsView: View {
 
     private func applyExe() {
         AppSettings.executablePathOverride = exePath.trimmingCharacters(in: .whitespaces)
+        SevenZipLocator.invalidateCache()
         detected = SevenZipLocator.locate()?.path
         RarHelp.refreshAvailability()
         Task { await loadVersion() }

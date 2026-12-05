@@ -59,6 +59,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             && !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) && $0 !== welcomeWindow })
     }
 
+    func applicationWillBecomeActive(_ notification: Notification) {
+        // A 7zz may have been installed or removed while the app was in the background.
+        SevenZipLocator.invalidateCache()
+    }
+
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

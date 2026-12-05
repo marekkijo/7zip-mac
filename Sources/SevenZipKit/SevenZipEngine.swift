@@ -394,10 +394,42 @@ public enum SevenZipLocator {
         Bundle.main.url(forAuxiliaryExecutable: "7zz")?.path
     }
 
+    private struct Cache {
+        let override: String?
+        let url: URL?
+        let modified: Date?
+    }
+    private static let cacheLock = NSLock()
+    nonisolated(unsafe) private static var cache: Cache?
+
     /// The chosen or bundled 7zz; otherwise the first one found (Homebrew), unless
     /// the user installed the official 7zz (with RAR) of the same or a newer
     /// version: that one then does everything.
+    ///
+    /// Cached (Lite looks through /Applications): found again when the 7zz chosen
+    /// in Settings or the found binary changes, or after `invalidateCache()`.
     public static func locate() -> URL? {
+        let override = overridePath
+        if let c = cacheLock.withLock({ cache }), c.override == override, modified(c.url) == c.modified {
+            return c.url
+        }
+        let url = locateUncached()
+        cacheLock.withLock { cache = Cache(override: override, url: url, modified: modified(url)) }
+        return url
+    }
+
+    /// Looks for 7zz again on the next `locate()` (e.g. when the app becomes active:
+    /// one may have been installed meanwhile).
+    public static func invalidateCache() {
+        cacheLock.withLock { cache = nil }
+    }
+
+    private static func modified(_ url: URL?) -> Date? {
+        guard let url else { return nil }
+        return (try? FileManager.default.attributesOfItem(atPath: url.resolvingSymlinksInPath().path))?[.modificationDate] as? Date
+    }
+
+    private static func locateUncached() -> URL? {
         let fm = FileManager.default
         if let p = overridePath, fm.isExecutableFile(atPath: p) { return URL(fileURLWithPath: p) }
         if let p = bundledPath, fm.isExecutableFile(atPath: p) { return URL(fileURLWithPath: p) }
