@@ -93,6 +93,22 @@ final class RarSupportTests: XCTestCase {
         XCTAssertFalse(RarSupport.isRarArchive(dir.appendingPathComponent("missing.zip")))
     }
 
+    func testPasswordOnCommandLineOnlyWithUnar() throws {
+        let rar = try makeRar("p.rar")
+        let txt = dir.appendingPathComponent("plain.zip")
+        try "x".write(to: txt, atomically: true, encoding: .utf8)
+        guard let engine = try? SevenZipEngine.located() else { throw XCTSkip("no 7zz") }
+        XCTAssertFalse(engine.passesPasswordOnCommandLine(txt))
+        let rarToUnar: Bool
+        if case .unar? = RarSupport.tool(for: engine.executableURL), !SevenZipProbe.supportsRar(engine.executableURL) {
+            rarToUnar = true
+        } else {
+            rarToUnar = false
+        }
+        // Only RARs that this 7zz can't read and unar reads.
+        XCTAssertEqual(engine.passesPasswordOnCommandLine(rar), rarToUnar)
+    }
+
     func testCustomOfficial7zzIsFoundAndPreferred() throws {
         guard fm.isExecutableFile(atPath: Self.vendored.path) else { throw XCTSkip("Vendor/7zz missing (Tools/fetch_7zz.sh)") }
         UserDefaults.standard.set(Self.vendored.path, forKey: SevenZipLocator.overrideKey)

@@ -379,7 +379,8 @@ final class ArchiveViewModel: ObservableObject {
                     return result
                 } catch SevenZipError.wrongPassword {
                     c.passwordPromptMessage = String(localized: "Wrong password. Enter password")
-                    guard let newPw = await c.askPassword() else { throw SevenZipError.cancelled }
+                    let onCommandLine = self.engine.passesPasswordOnCommandLine(self.archiveURL)
+                    guard let newPw = await c.askPassword(onCommandLine: onCommandLine) else { throw SevenZipError.cancelled }
                     pw = newPw
                 }
             }

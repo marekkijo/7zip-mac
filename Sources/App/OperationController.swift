@@ -360,8 +360,19 @@ final class OperationController: NSObject, SevenZipInteraction, NSWindowDelegate
         await askPassword()
     }
 
-    func askPassword() async -> String? {
-        let pw = await Prompts.password(message: passwordPromptMessage, window: promptWindow())
+    nonisolated func passwordRequestedForCommandLine() async -> String? {
+        await askPassword(onCommandLine: true)
+    }
+
+    /// Set once the password goes to unar/lsar: the prompt then says it is visible.
+    var passwordOnCommandLine = false
+
+    func askPassword(onCommandLine: Bool = false) async -> String? {
+        if onCommandLine { passwordOnCommandLine = true }
+        let note = passwordOnCommandLine
+            ? String(localized: "With unar the password is passed on the command line and may be visible to other processes.")
+            : nil
+        let pw = await Prompts.password(message: passwordPromptMessage, note: note, window: promptWindow())
         promptClosed()
         if let pw { enteredPassword = pw }
         return pw
@@ -498,7 +509,7 @@ struct OperationProgressView: View {
 /// Native prompt dialogs.
 @MainActor
 enum Prompts {
-    static func password(message: String, window: NSWindow?) async -> String? {
+    static func password(message: String, note: String? = nil, window: NSWindow?) async -> String? {
         let alert = NSAlert()
         alert.messageText = message
         alert.informativeText = String(localized: "The archive is encrypted.")
@@ -517,7 +528,17 @@ enum Prompts {
         stack.addArrangedSubview(secure)
         stack.addArrangedSubview(plain)
         stack.addArrangedSubview(show)
-        stack.frame = NSRect(x: 0, y: 0, width: 260, height: 56)
+        var height: CGFloat = 56
+        if let note {
+            let label = NSTextField(wrappingLabelWithString: note)
+            label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+            label.textColor = .secondaryLabelColor
+            label.preferredMaxLayoutWidth = 260
+            label.widthAnchor.constraint(equalToConstant: 260).isActive = true
+            stack.addArrangedSubview(label)
+            height += label.fittingSize.height + stack.spacing
+        }
+        stack.frame = NSRect(x: 0, y: 0, width: 260, height: height)
         secure.widthAnchor.constraint(equalToConstant: 260).isActive = true
         plain.widthAnchor.constraint(equalToConstant: 260).isActive = true
         alert.accessoryView = stack

@@ -39,7 +39,7 @@ final class UnarBackend: @unchecked Sendable {
                 return try await body(pw)
             } catch SevenZipError.passwordRequired where pw == nil {
                 guard let interaction = job?.interaction else { throw SevenZipError.passwordRequired }
-                guard let entered = await interaction.passwordRequested() else { throw SevenZipError.cancelled }
+                guard let entered = await interaction.passwordRequestedForCommandLine() else { throw SevenZipError.cancelled }
                 pw = entered
             }
         }

@@ -256,6 +256,7 @@ PL = {
     "When “Delete files after compression” is checked in Add to Archive, the original files are deleted permanently.": "Gdy w oknie Dodaj do archiwum zaznaczono „Usuń pliki po kompresji”, oryginalne pliki są usuwane trwale.",
     "When “Delete files after compression” is checked in Add to Archive, the original files are moved to the Trash.": "Gdy w oknie Dodaj do archiwum zaznaczono „Usuń pliki po kompresji”, oryginalne pliki są przenoszone do Kosza.",
     "Window": "Okno",
+    "With unar the password is passed on the command line and may be visible to other processes.": "W przypadku unar hasło jest przekazywane w wierszu poleceń i może być widoczne dla innych procesów.",
     "Wrong password.": "Nieprawidłowe hasło.",
     "Wrong password.\n%@": "Nieprawidłowe hasło.\n%@",
     "Wrong password. Enter password": "Nieprawidłowe hasło. Wprowadź hasło",

@@ -116,6 +116,13 @@ public final class SevenZipEngine: @unchecked Sendable {
         case unar(UnarBackend)
     }
 
+    /// Whether reading `archive` goes through unar/lsar, which only take the
+    /// password as a command line argument.
+    public func passesPasswordOnCommandLine(_ archive: URL) -> Bool {
+        if case .unar? = try? readRoute(archive) { return true }
+        return false
+    }
+
     func readRoute(_ archive: URL) throws -> ReadRoute {
         if let t = Self.openType(for: archive), !t.lowercased().hasPrefix("rar") { return .this }
         guard RarSupport.isRarArchive(archive), !SevenZipProbe.supportsRar(executableURL) else { return .this }

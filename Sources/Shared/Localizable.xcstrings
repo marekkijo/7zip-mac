@@ -81633,6 +81633,16 @@
         }
       }
     },
+    "With unar the password is passed on the command line and may be visible to other processes.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W przypadku unar hasło jest przekazywane w wierszu poleceń i może być widoczne dla innych procesów."
+          }
+        }
+      }
+    },
     "Word size:": {
       "localizations": {
         "af": {
