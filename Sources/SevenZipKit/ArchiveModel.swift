@@ -199,7 +199,7 @@ public struct ArchiveListing {
     }
 
     private func contains(source: URL, pathMode: AddPathMode) -> Bool {
-        let base = pathMode == .absolute ? String(source.path.drop { $0 == "/" }) : source.lastPathComponent
+        let base = pathMode != .relative ? String(source.path.drop { $0 == "/" }) : source.lastPathComponent
         guard let top = node(at: base) else { return false }
         guard top.isDirectory else { return true }
         guard let e = FileManager.default.enumerator(atPath: source.path) else { return false }
