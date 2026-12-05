@@ -28,7 +28,8 @@ extension ArchiveViewModel {
 
     /// Select by Type / Deselect by Type: items with the extension of the focused item.
     func selectByType(add: Bool) {
-        guard let ref = selectedNodes.last ?? items.first else { return }
+        let focused = focusedPath.flatMap { p in selection.contains(p) ? items.first { $0.path == p } : nil }
+        guard let ref = focused ?? selectedNodes.last ?? items.first else { return }
         let ext = (ref.name as NSString).pathExtension.lowercased()
         select(where: { $0.isDirectory == ref.isDirectory && ($0.name as NSString).pathExtension.lowercased() == ext }, add: add)
     }

@@ -267,6 +267,8 @@ struct ArchiveTableView: NSViewRepresentable {
         func tableViewSelectionDidChange(_ notification: Notification) {
             guard !isSyncingSelection, let table else { return }
             let paths = table.selectedRowIndexes.compactMap { node(atRow: $0)?.path }
+            // selectedRow: the row the user selected last (the focused item).
+            model.focusedPath = node(atRow: table.selectedRow)?.path
             model.selection = Set(paths)
         }
 

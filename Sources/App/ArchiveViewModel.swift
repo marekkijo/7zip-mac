@@ -95,6 +95,8 @@ final class ArchiveViewModel: ObservableObject {
     @Published private(set) var currentFolder: ArchiveNode?
     @Published private(set) var items: [ArchiveNode] = []
     @Published var selection: Set<String> = []
+    /// The item the user selected last (the list's focused row).
+    var focusedPath: String?
     @Published private(set) var isLoading = false
     @Published private(set) var isBusy = false
     @Published private(set) var loadError: String?
