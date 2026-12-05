@@ -4,7 +4,7 @@
 
 Generates:
   Sources/App/Info-Full.plist        Info.plist of the Full variant (bundled 7zz, with RAR)
-  Sources/App/Info-Lite.plist        Info.plist of the Lite variant (Homebrew 7zz, no RAR)
+  Sources/App/Info-Lite.plist        Info.plist of the Lite variant (Homebrew 7zz; RAR via unar or an official 7zz)
   Sources/Shared/ArchiveFormats.swift  extension sets used by the app and the Finder extension
   Tools/doc-icons.txt                icon name + label for Tools/make_doc_icons.swift
   Tools/doc-icons.xcfilelist         the .icns files the "Document icons" build phase writes
@@ -26,6 +26,8 @@ SYSTEM_UTIS = {
 }
 
 # (icon/label, type name, UTI, extensions, role, rar_only)
+# rar_only: declared by both variants (Lite reads RAR with a tool the user installs
+# and explains how to get one), but Lite's Finder menu offers it only once a tool is found.
 # role: Editor = 7-Zip can update the archive; Viewer = open/extract only.
 FORMATS = [
     ("7Z", "7-Zip archive", "org.7-zip.7-zip-archive", ["7z"], "Editor", False),
@@ -70,7 +72,8 @@ FORMATS = [
     ("APK", "Android package", "public.archive.apk", ["apk"], "Editor", False),
     ("XPI", "XPI add-on", PREFIX + "xpi-archive", ["xpi"], "Editor", False),
     ("XAR", "XAR archive", "com.apple.xar-archive", ["xar"], "Viewer", False),
-    # RAR: only the Full variant (official 7zz with the RAR codec). ".partN.rar" volumes are ".rar".
+    # RAR: Full bundles the official 7zz with the RAR codec; Lite uses unar or an official 7zz.
+    # ".partN.rar" volumes are ".rar".
     ("RAR", "RAR archive", "com.rarlab.rar-archive", ["rar"], "Viewer", True),
     ("R00", "RAR volume", PREFIX + "rar-volume", ["r%02d" % i for i in range(100)], "Viewer", True),
 ]
@@ -95,8 +98,6 @@ def info_plist(full):
         info = plistlib.load(f)
     doc_types, imported = [], []
     for label, name, uti, exts, role, rar_only in FORMATS:
-        if rar_only and not full:
-            continue
         doc_types.append({
             "CFBundleTypeName": name,
             "CFBundleTypeRole": role,
@@ -174,7 +175,7 @@ enum ArchiveFormats {{
 {swift_set(common)}
     ]
 
-    /// RAR archives and old-style volumes; only the Full variant's 7zz has the RAR codec.
+    /// RAR archives and old-style volumes; Lite reads them only with a tool the user installed.
     static let rarExtensions: Set<String> = [
 {swift_set(rar)}
     ]

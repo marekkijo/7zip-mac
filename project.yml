@@ -7,7 +7,7 @@ options:
   developmentLanguage: en
 # Two variants of the app, as build configurations (same bundle id, install one):
 #   Full (Debug/Release):           bundles the official 7zz with RAR (Vendor/7zz, Tools/fetch_7zz.sh)
-#   Lite (Debug-Lite/Release-Lite): uses Homebrew's 7zz, declares no RAR types
+#   Lite (Debug-Lite/Release-Lite): uses Homebrew's 7zz, RAR through unar or an official 7zz
 configs:
   Debug: debug
   Release: release
