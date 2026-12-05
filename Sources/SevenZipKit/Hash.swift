@@ -45,16 +45,10 @@ public struct HashReport: Sendable {
 
 extension SevenZipEngine {
     /// Computes checksums with `7zz h`. `method` is CRC32, CRC64, SHA1, SHA256, … or "*".
-    public func hash(files: [URL], method: String, job: JobController? = nil) async throws -> HashReport {
-        let parents = Set(files.map { $0.deletingLastPathComponent().standardizedFileURL.path })
-        var args = ["h", "-sccUTF-8", "-bse2", "-bsp1", "-spd", "-scrc\(method)", "--"]
-        var cwd: URL?
-        if parents.count == 1, let p = parents.first {
-            cwd = URL(fileURLWithPath: p, isDirectory: true)
-            args += files.map(\.lastPathComponent)
-        } else {
-            args += files.map(\.path)
-        }
+    /// Names are relative to `base` (default: the files' common parent folder).
+    public func hash(files: [URL], method: String, base: URL? = nil, job: JobController? = nil) async throws -> HashReport {
+        let (cwd, items) = Self.hashItems(files, base: base)
+        let args = ["h", "-sccUTF-8", "-bse2", "-bsp1", "-spd", "-scrc\(method)", "--"] + items
         let result = try await run(args, cwd: cwd, job: job)
         return Self.parseHashOutput(result.output, method: method)
     }
@@ -62,17 +56,28 @@ extension SevenZipEngine {
     /// Writes a checksum file (e.g. "name.sha256", one "<hash> *<name>" line per
     /// file) with 7-Zip's hash handler; the method follows the file extension.
     @discardableResult
-    public func writeChecksumFile(files: [URL], to checksumFile: URL, job: JobController? = nil) async throws -> CommandResult {
-        let parents = Set(files.map { $0.deletingLastPathComponent().standardizedFileURL.path })
-        var args = ["a", "-thash"] + Self.commonSwitches + ["-spd", "--", checksumFile.path]
-        var cwd: URL?
-        if parents.count == 1, let p = parents.first {
-            cwd = URL(fileURLWithPath: p, isDirectory: true)
-            args += files.map(\.lastPathComponent)
-        } else {
-            args += files.map(\.path)
-        }
+    public func writeChecksumFile(files: [URL], to checksumFile: URL, base: URL? = nil,
+                                  job: JobController? = nil) async throws -> CommandResult {
+        let (cwd, items) = Self.hashItems(files, base: base)
+        let args = ["a", "-thash"] + Self.commonSwitches + ["-spd", "--", checksumFile.path] + items
         return try await run(args, cwd: cwd, job: job)
+    }
+
+    /// Working folder and item arguments: paths relative to `base` (or to the
+    /// common parent folder), else absolute paths.
+    static func hashItems(_ files: [URL], base: URL?) -> (URL?, [String]) {
+        if let base {
+            let b = base.standardizedFileURL.path + "/"
+            let rel = files.map { $0.standardizedFileURL.path }
+            if rel.allSatisfy({ $0.hasPrefix(b) }) {
+                return (base, rel.map { String($0.dropFirst(b.count)) })
+            }
+        }
+        let parents = Set(files.map { $0.deletingLastPathComponent().standardizedFileURL.path })
+        if parents.count == 1, let p = parents.first {
+            return (URL(fileURLWithPath: p, isDirectory: true), files.map(\.lastPathComponent))
+        }
+        return (nil, files.map(\.path))
     }
 
     /// Runs 7-Zip's benchmark (`7zz b`) and returns its report.

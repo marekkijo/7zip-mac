@@ -439,7 +439,14 @@ final class ArchiveViewModel: ObservableObject {
     /// Name shown in the list: in Flat View, the path below the current folder.
     func displayName(_ node: ArchiveNode) -> String {
         guard flatView, let base = currentFolder?.path else { return node.name }
-        return base.isEmpty ? node.path : String(node.path.dropFirst(base.count + 1))
+        return Self.relativePath(node, in: base)
+    }
+
+    /// `node`'s path below the archive folder `folder` (its name for a direct child;
+    /// in Flat View items can be deeper).
+    static func relativePath(_ node: ArchiveNode, in folder: String) -> String {
+        guard !folder.isEmpty else { return node.path }
+        return node.path.hasPrefix(folder + "/") ? String(node.path.dropFirst(folder.count + 1)) : node.name
     }
 
     // MARK: Back / Forward
@@ -1158,8 +1165,9 @@ final class ArchiveViewModel: ObservableObject {
         Task {
             guard let (root, _) = await extractToTemp(nodes, title: String(localized: "Preparing files…")) else { return }
             let base = folder.isEmpty ? root : root.appendingPathComponent(folder, isDirectory: true)
-            let files = nodes.map { base.appendingPathComponent($0.name) }
-            await QuickActions.showChecksums(files, method: method, engine: engine, parent: window, sourceName: archiveName)
+            let files = nodes.map { base.appendingPathComponent(Self.relativePath($0, in: folder)) }
+            await QuickActions.showChecksums(files, method: method, engine: engine, parent: window, sourceName: archiveName,
+                                             base: base)
         }
     }
 
@@ -1189,11 +1197,11 @@ final class ArchiveViewModel: ObservableObject {
     func writeChecksumFile(_ nodes: [ArchiveNode], folder: String, to out: URL) async -> Bool {
         guard let (root, _) = await extractToTemp(nodes, title: String(localized: "Preparing files…")) else { return false }
         let base = folder.isEmpty ? root : root.appendingPathComponent(folder, isDirectory: true)
-        let files = nodes.map { base.appendingPathComponent($0.name) }
+        let files = nodes.map { base.appendingPathComponent(Self.relativePath($0, in: folder)) }
         do {
             try? FileManager.default.removeItem(at: out)
             _ = try await OperationController.run(title: String(localized: "Checksum calculating…"), parent: window) { c in
-                try await self.engine.writeChecksumFile(files: files, to: out, job: c.job)
+                try await self.engine.writeChecksumFile(files: files, to: out, base: base, job: c.job)
             }
             return true
         } catch {

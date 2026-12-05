@@ -246,11 +246,11 @@ enum QuickActions {
     /// Calculates checksums with `7zz h` and shows them like Windows 7-Zip's
     /// "Checksum information" window. `method`: CRC32, SHA256, … or "*".
     static func showChecksums(_ files: [URL], method: String, engine: SevenZipEngine,
-                              parent: NSWindow? = nil, sourceName: String? = nil) async {
+                              parent: NSWindow? = nil, sourceName: String? = nil, base: URL? = nil) async {
         do {
             let report = try await OperationController.run(
                 title: String(localized: "Checksum calculating…"), parent: parent) { c in
-                try await engine.hash(files: files, method: method, job: c.job)
+                try await engine.hash(files: files, method: method, base: base, job: c.job)
             }
             var w: NSWindow!
             let view = ChecksumView(report: report, singleName: files.count == 1 ? files[0].lastPathComponent : nil) { w.close() }

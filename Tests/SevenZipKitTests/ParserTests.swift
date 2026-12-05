@@ -168,5 +168,12 @@ final class HashTests: XCTestCase {
                        ["2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"])
         XCTAssertTrue(sha.lines.contains { $0.path.hasSuffix("a.txt") })
         XCTAssertFalse(sha.summary.isEmpty)
+
+        // Flat View: files from several subfolders, named relative to the base folder.
+        let flat = try await engine.hash(files: [f, dir.appendingPathComponent("sub dir/a.txt")], method: "CRC32", base: dir)
+        XCTAssertEqual(Set(flat.lines.map(\.path)), ["hello world.txt", "sub dir/a.txt"])
+        let sum = dir.appendingPathComponent("x.sha256")
+        try await engine.writeChecksumFile(files: [dir.appendingPathComponent("sub dir/a.txt")], to: sum, base: dir)
+        XCTAssertTrue((try String(contentsOf: sum, encoding: .utf8)).contains("sub dir/a.txt"))
     }
 }
