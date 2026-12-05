@@ -106,13 +106,15 @@ make 7-Zip open your archives. You can come back to it any time in **Settings �
 ## Icons
 
 Nine Dock icon styles to choose from in **Settings › General**: Classic, Orange, Green, Light,
-Graphite (default), Dark, Blue, Purple and Glass.
+Graphite (default), Dark, Blue, Purple and Glass. The chosen style shows in the Dock while the
+app is running; Finder and Launchpad keep the Graphite icon.
 
 <p align="center"><img src="docs/images/app-icons.png" width="880" alt="Dock icon styles fanned out: Classic, Orange, Green, Light, Graphite, Dark, Blue, Purple, Glass"></p>
 
 Every archive format gets its own document icon in Finder, colored by family: 7z green, zip
 yellow, rar purple, tar and compressors orange, disk images silver, packages blue, split volumes
-teal, checksum files lime.
+teal, checksum files lime. Finder shows them only for formats where 7-Zip is the default app
+(Settings › Permissions, or Get Info › Open with › Change All…).
 
 <p align="center"><img src="docs/images/document-icons.png" width="820" alt="Document icons for .001, .dmg, .zip, .7z, .rar, .tar.gz, .cab and .sha256"></p>
 
