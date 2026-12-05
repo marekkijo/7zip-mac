@@ -129,8 +129,9 @@ teal, checksum files lime.
   Get Info › *Change All…* without taking over): 7z, zip, zipx, tar, gz/tgz, bz2/tbz, xz/txz,
   lzma, lz/tlz, zst/tzst, z/taz, wim/swm/esd, iso, udf, dmg/img, vhd/vhdx/vmdk/vdi/qcow2, file
   system images, squashfs, cab, msi, chm, arj, lzh/lha, cpio, rpm, deb, jar/war/ear, apk, xpi,
-  xar, split volumes `.001` (`.7z.001`, `.zip.001`) and `.z01`, and in Full also rar and
-  `.r00`–`.r99`. Formats 7-Zip can update have the *Editor* role, the rest *Viewer*.
+  xar, split volumes `.001` (`.7z.001`, `.zip.001`) and `.z01`, rar and `.r00`–`.r99`
+  (Lite: once `unar` or an official `7zz` is installed). Formats 7-Zip can update have the
+  *Editor* role, the rest *Viewer*.
 - Each format has its own document icon: a graphite page with the 7-Zip mark and the format
   label; the folded corner and a bar under the label show the format family (7z green, zip
   yellow, rar purple, tar and compressors orange, disk images silver, packages blue, split
@@ -372,7 +373,7 @@ Both variants are the same app (`7-Zip.app`, same bundle id); install one of the
 | --- | --- | --- |
 | Build configurations | `Debug`, `Release` (scheme `SevenZipManager`) | `Debug-Lite`, `Release-Lite` (scheme `SevenZipManager-Lite`) |
 | Engine | official `7zz` from 7-zip.org, bundled in `Contents/MacOS/7zz` | Homebrew `7zz` (`brew install sevenzip`) |
-| RAR (read-only) | built in: `.rar`, `.partN.rar`, `.r00`–`.r99` declared and opened | through `unar`/`lsar` from Homebrew (`brew install unar`; Homebrew's `sevenzip` has no RAR codec) or an official `7zz`; no RAR types declared |
+| RAR (read-only) | built in: `.rar`, `.partN.rar`, `.r00`–`.r99` declared and opened | through `unar`/`lsar` from Homebrew (`brew install unar`; Homebrew's `sevenzip` has no RAR codec) or an official `7zz`; the same RAR types declared, with an explanation when no tool is installed |
 | Info.plist | `Sources/App/Info-Full.plist` | `Sources/App/Info-Lite.plist` |
 
 The Full build takes the binary from `Vendor/7zz` (not in git). Get it once with:
