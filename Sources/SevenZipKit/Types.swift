@@ -159,7 +159,13 @@ public enum OverwriteAnswer: String, Sendable {
 public protocol SevenZipInteraction: AnyObject {
     /// Return nil to cancel the operation.
     func passwordRequested() async -> String?
+    /// Asked by the unar backend, which can only pass the password on the command line.
+    func passwordRequestedForCommandLine() async -> String?
     func overwriteRequested(_ request: OverwriteRequest) async -> OverwriteAnswer
+}
+
+public extension SevenZipInteraction {
+    func passwordRequestedForCommandLine() async -> String? { await passwordRequested() }
 }
 
 /// Progress of a running operation.
