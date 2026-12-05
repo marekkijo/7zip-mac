@@ -43871,6 +43871,16 @@
         }
       }
     },
+    "Incorrect volume size.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieprawidłowy rozmiar woluminu."
+          }
+        }
+      }
+    },
     "Info": {
       "localizations": {
         "af": {

@@ -350,26 +350,25 @@ public enum SizeFormat {
 
     static func volumeValue(_ bytes: UInt64) -> String { switchValue(bytes) }
 
-    /// Parses "100M", "4.7G", "1440k", "650m", plain bytes.
+    /// Parses "100M", "4.7G", "1440k", "650m", "100MB", "100 MiB", plain bytes ("4096", "4096B").
     public static func parse(_ text: String) -> UInt64? {
-        let t = text.trimmingCharacters(in: .whitespaces).lowercased()
-            .replacingOccurrences(of: "ib", with: "").replacingOccurrences(of: " ", with: "")
-        guard !t.isEmpty else { return nil }
-        var numPart = t
+        var t = text.lowercased().replacingOccurrences(of: " ", with: "")
+        for suffix in ["ib", "b"] where t.count > suffix.count && t.hasSuffix(suffix) {
+            t.removeLast(suffix.count)
+            break
+        }
         var mult: Double = 1
         if let last = t.last, last.isLetter {
-            numPart = String(t.dropLast())
-            if numPart.hasSuffix("b") == false, last == "b" { mult = 1 }
             switch last {
             case "k": mult = 1024
             case "m": mult = 1024 * 1024
             case "g": mult = 1024 * 1024 * 1024
             case "t": mult = 1024 * 1024 * 1024 * 1024
-            case "b": mult = 1
             default: return nil
             }
+            t.removeLast()
         }
-        guard let v = Double(numPart.replacingOccurrences(of: ",", with: ".")), v > 0 else { return nil }
+        guard let v = Double(t.replacingOccurrences(of: ",", with: ".")), v > 0 else { return nil }
         return UInt64(v * mult)
     }
 

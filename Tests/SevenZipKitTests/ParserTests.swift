@@ -118,6 +118,16 @@ final class ParserTests: XCTestCase {
         XCTAssertEqual(SizeFormat.parse("1.5g"), UInt64(1.5 * Double(1 << 30)))
         XCTAssertEqual(SizeFormat.parse("4096"), 4096)
         XCTAssertNil(SizeFormat.parse("abc"))
+        XCTAssertEqual(SizeFormat.parse("100MB"), 100 << 20)
+        XCTAssertEqual(SizeFormat.parse("100 mb"), 100 << 20)
+        XCTAssertEqual(SizeFormat.parse("2GB"), 2 << 30)
+        XCTAssertEqual(SizeFormat.parse("1440KB"), 1440 << 10)
+        XCTAssertEqual(SizeFormat.parse("1TB"), 1 << 40)
+        XCTAssertEqual(SizeFormat.parse("100 MiB"), 100 << 20)
+        XCTAssertEqual(SizeFormat.parse("4096B"), 4096)
+        XCTAssertNil(SizeFormat.parse("100XB"))
+        XCTAssertNil(SizeFormat.parse("B"))
+        XCTAssertNil(SizeFormat.parse("-5M"))
     }
 
     func testParameterSwitches() {

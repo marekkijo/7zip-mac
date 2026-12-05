@@ -69,6 +69,11 @@ struct AddDialog: View {
     }
 
     private var passwordMismatch: Bool { !showPassword && password != password2 }
+    /// Something typed in "Split to volumes" that is not a size (presets: "650M - CD").
+    private var volumeProblem: Bool {
+        guard let first = volumes.split(separator: " ").first else { return false }
+        return SizeFormat.parse(String(first)) == nil
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -105,7 +110,7 @@ struct AddDialog: View {
                 .keyboardShortcut(.cancelAction)
                 Button("OK") { submit() }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(archivePath.isEmpty || singleFileProblem || passwordMismatch)
+                    .disabled(archivePath.isEmpty || singleFileProblem || passwordMismatch || volumeProblem)
             }
         }
         .padding(20)
@@ -176,6 +181,9 @@ struct AddDialog: View {
                     } label: { Image(systemName: "chevron.down") }
                         .menuStyle(.borderlessButton)
                         .frame(width: 24)
+                }
+                if volumeProblem {
+                    Text("Incorrect volume size.").font(.caption).foregroundStyle(.red)
                 }
             }
             LabeledContent("Parameters:") {

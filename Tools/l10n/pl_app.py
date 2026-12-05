@@ -137,6 +137,7 @@ PL = {
     "Hide Others": "Ukryj pozostałe",
     "In %@, under “%@”, click the ⓘ button next to Finder (or “File Providers / Finder”) and turn on “7-Zip Finder Menu”.": "W „%@”, w sekcji „%@”, kliknij przycisk ⓘ obok Findera (lub „Dostawcy plików / Finder”) i włącz „7-Zip Finder Menu”.",
     "In a specific folder": "W wybranym folderze",
+    "Incorrect volume size.": "Nieprawidłowy rozmiar woluminu.",
     "It will be removed from the archive. This cannot be undone.": "Zostanie usunięty z archiwum. Tej operacji nie można cofnąć.",
     "Item not found": "Nie znaleziono elementu",
     "Later": "Później",
