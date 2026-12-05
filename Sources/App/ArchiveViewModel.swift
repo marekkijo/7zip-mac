@@ -218,7 +218,8 @@ final class ArchiveViewModel: ObservableObject {
                 try await withPassword(title: String(localized: "Updating \(parent.url.lastPathComponent)…")) { _, c in
                     try await self.engine.replaceItem(at: path, archivePath: rawPath, in: parent.url, with: child.url,
                                                       context: UpdateContext(password: parent.password,
-                                                                             encryptHeaders: parent.headersEncrypted),
+                                                                             encryptHeaders: parent.headersEncrypted,
+                                                                             zipEncryption: parent.listing?.zipEncryption),
                                                       job: c.job)
                 }
                 modifiedNested.remove(child.url.standardizedFileURL.path)
@@ -262,8 +263,8 @@ final class ArchiveViewModel: ObservableObject {
         listing?.isSingleStream == true ? [] : nodes.map(\.archivePath)
     }
 
-    var updateContext: UpdateContext {
-        UpdateContext(password: password, encryptHeaders: headersEncrypted)
+    func updateContext(password: String?) -> UpdateContext {
+        UpdateContext(password: password, encryptHeaders: headersEncrypted, zipEncryption: listing?.zipEncryption)
     }
 
     var statusText: String {
@@ -610,7 +611,8 @@ final class ArchiveViewModel: ObservableObject {
                 try await withPassword(title: String(localized: "Updating \(parent.archiveURL.lastPathComponent)…")) { _, c in
                     try await self.engine.replaceItem(at: info.pathInParent, archivePath: rawPath, in: parent.archiveURL, with: nestedURL,
                                                       context: UpdateContext(password: parent.password,
-                                                                             encryptHeaders: parent.headersEncrypted),
+                                                                             encryptHeaders: parent.headersEncrypted,
+                                                                             zipEncryption: parent.listing?.zipEncryption),
                                                       job: c.job)
                 }
                 wroteBack = true
@@ -795,7 +797,8 @@ final class ArchiveViewModel: ObservableObject {
             try await withPassword(title: String(localized: "Updating \(w.archiveURL.lastPathComponent)…")) { _, c in
                 try await self.engine.update(archive: w.archiveURL, root: w.root, relativePaths: [w.archivePath],
                                              archivePaths: [rawPath], context: UpdateContext(password: level.password,
-                                                                    encryptHeaders: level.headersEncrypted), job: c.job)
+                                                                    encryptHeaders: level.headersEncrypted,
+                                                                    zipEncryption: level.listing?.zipEncryption), job: c.job)
             }
             setNotWrittenBack(w, false)
             if k > 0 { modifiedNested.insert(w.archiveURL.standardizedFileURL.path) }
@@ -975,7 +978,7 @@ final class ArchiveViewModel: ObservableObject {
             do {
                 try await withPassword(title: String(localized: "Deleting…")) { pw, c in
                     try await self.engine.delete(items: sel.map(\.archivePath), from: self.archiveURL,
-                                                 context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
+                                                 context: self.updateContext(password: pw), job: c.job)
                 }
                 await markModified()
                 await load()
@@ -1004,7 +1007,7 @@ final class ArchiveViewModel: ObservableObject {
             do {
                 try await withPassword(title: String(localized: "Renaming…")) { pw, c in
                     try await self.engine.rename(item: raw, to: newRaw, in: self.archiveURL,
-                                                 context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
+                                                 context: self.updateContext(password: pw), job: c.job)
                 }
                 await markModified()
                 await load()
@@ -1023,7 +1026,7 @@ final class ArchiveViewModel: ObservableObject {
             do {
                 try await withPassword(title: String(localized: "Creating folder…")) { pw, c in
                     try await self.engine.createFolder(named: path, in: self.archiveURL,
-                                                       context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
+                                                       context: self.updateContext(password: pw), job: c.job)
                 }
                 await markModified()
                 await load()
@@ -1082,6 +1085,8 @@ final class ArchiveViewModel: ObservableObject {
             options.deleteAfterCompression = false
             options.updateMode = .addAndReplace
             options.pathMode = .relative
+            // Keep the zip's encryption (the Add dialog's default is ZipCrypto).
+            if let m = listing?.zipEncryption { options.encryptionMethod = m }
             let folder = currentPath
             do {
                 try await withPassword(title: String(localized: "Adding to \(archiveName)…"), kind: .compressing) { pw, c in

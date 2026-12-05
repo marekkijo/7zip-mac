@@ -176,6 +176,14 @@ public struct ArchiveListing {
         return ["gzip", "bzip2", "xz", "lzma", "zstd", "z", "lz", "lz4", "brotli", "lzip"].contains(t)
     }
 
+    /// How a zip archive's items are encrypted (nil: not a zip, or nothing encrypted).
+    public var zipEncryption: EncryptionMethod? {
+        guard type?.lowercased() == "zip" else { return nil }
+        let methods = entries.filter(\.encrypted).compactMap(\.method)
+        if methods.contains(where: { $0.contains("AES") }) { return .aes256 }
+        return methods.isEmpty ? nil : .zipCrypto
+    }
+
     /// Whether 7-Zip can modify archives of this type (add / delete / rename).
     public var isUpdatable: Bool {
         guard let t = type?.lowercased() else { return false }

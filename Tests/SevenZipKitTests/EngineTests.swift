@@ -516,6 +516,43 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(l.storedSources([src, extra], pathMode: .absolute), [src, extra])
     }
 
+    func testZipKeepsAESOnUpdate() async throws {
+        var o = AddOptions(format: .zip)
+        o.password = "pw"
+        o.encryptionMethod = .aes256
+        let zip = try await makeArchive("aes.zip", options: o)
+        var l = try await engine.list(archive: zip)
+        XCTAssertEqual(l.zipEncryption, .aes256)
+
+        // Adding files the way the archive window does: last Add dialog options, ZipCrypto by default.
+        let extra = dir.appendingPathComponent("extra.txt")
+        try "extra".write(to: extra, atomically: true, encoding: .utf8)
+        var add = AddOptions(format: .zip)
+        XCTAssertEqual(add.encryptionMethod, .zipCrypto)
+        add.password = "pw"
+        add.encryptionMethod = l.zipEncryption ?? add.encryptionMethod
+        try await engine.add(files: [extra], to: zip, options: add)
+
+        let root = dir.appendingPathComponent("edit", isDirectory: true)
+        try await engine.extract(archive: zip, items: ["src/a.txt"], to: root, password: "pw")
+        try "edited".write(to: root.appendingPathComponent("src/a.txt"), atomically: true, encoding: .utf8)
+        try await engine.update(archive: zip, root: root, relativePaths: ["src/a.txt"],
+                                context: UpdateContext(password: "pw", zipEncryption: l.zipEncryption))
+        l = try await engine.list(archive: zip, password: "pw")
+        let methods = l.entries.filter { !$0.isDirectory }.map { $0.method ?? "" }
+        XCTAssertFalse(methods.isEmpty)
+        XCTAssertTrue(methods.allSatisfy { $0.contains("AES-256") }, "\(methods)")
+
+        var zc = AddOptions(format: .zip)
+        let plain = try await engine.list(archive: try await makeArchive("plain.zip", options: zc))
+        XCTAssertNil(plain.zipEncryption)
+        zc.password = "pw"
+        let crypto = try await engine.list(archive: try await makeArchive("zc.zip", options: zc))
+        XCTAssertEqual(crypto.zipEncryption, .zipCrypto)
+        XCTAssertEqual(UpdateContext(password: "pw", zipEncryption: .aes256).switches, ["-ppw", "-mem=AES256"])
+        XCTAssertEqual(UpdateContext(zipEncryption: .aes256).switches, [])
+    }
+
     // MARK: Modify
 
     func testDeleteRenameCreateFolderUpdate() async throws {

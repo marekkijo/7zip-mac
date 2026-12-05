@@ -6,9 +6,12 @@ import Foundation
 public struct UpdateContext: Sendable {
     public var password: String?
     public var encryptHeaders: Bool
-    public init(password: String? = nil, encryptHeaders: Bool = false) {
+    /// Zip only: the archive's encryption, kept for new and updated items.
+    public var zipEncryption: EncryptionMethod?
+    public init(password: String? = nil, encryptHeaders: Bool = false, zipEncryption: EncryptionMethod? = nil) {
         self.password = password
         self.encryptHeaders = encryptHeaders
+        self.zipEncryption = zipEncryption
     }
 
     var switches: [String] {
@@ -16,6 +19,11 @@ public struct UpdateContext: Sendable {
         if let p = password, !p.isEmpty {
             a.append("-p\(p)")
             if encryptHeaders { a.append("-mhe=on") }
+            switch zipEncryption {
+            case .aes256?: a.append("-mem=AES256")
+            case .zipCrypto?: a.append("-mem=ZipCrypto")
+            case nil: break
+            }
         }
         return a
     }
