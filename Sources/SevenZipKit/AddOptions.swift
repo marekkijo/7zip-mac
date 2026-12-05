@@ -289,7 +289,8 @@ public struct AddOptions: Codable, Equatable, Sendable {
         if pathMode == .absolute { args.append("-spf") }
         if storeSymlinksAsLinks { args.append("-snl") }
         if let pw = password, !pw.isEmpty, format.supportsEncryption {
-            args.append("-p\(pw)")
+            // The password itself is answered on 7zz's prompt (see ProcessRunner.password).
+            args.append("-p")
             if format == .zip && encryptionMethod == .aes256 { args.append("-mem=AES256") }
             if format == .zip && encryptionMethod == .zipCrypto { args.append("-mem=ZipCrypto") }
             if format.supportsHeaderEncryption { args.append(encryptFileNames ? "-mhe=on" : "-mhe=off") }

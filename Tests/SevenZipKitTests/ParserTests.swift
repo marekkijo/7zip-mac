@@ -133,7 +133,7 @@ final class ParserTests: XCTestCase {
         o.deleteAfterCompression = true
         let s = o.switches()
         XCTAssertEqual(s, ["-t7z", "-mx=9", "-m0=LZMA2:d=64m:fb=64", "-ms=4g", "-mmt=4", "-v100m",
-                           "-up1q1r2x2y2z2w2", "-pp", "-mhe=on", "-sdel"])
+                           "-up1q1r2x2y2z2w2", "-p", "-mhe=on", "-sdel"])
         var z = AddOptions(format: .zip)
         z.password = "p"
         z.encryptionMethod = .aes256

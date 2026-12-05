@@ -14,10 +14,11 @@ public struct UpdateContext: Sendable {
         self.zipEncryption = zipEncryption
     }
 
+    /// The password itself goes to 7zz's prompt (stdin), not the command line.
     var switches: [String] {
         var a: [String] = []
         if let p = password, !p.isEmpty {
-            a.append("-p\(p)")
+            a.append("-p")
             if encryptHeaders { a.append("-mhe=on") }
             switch zipEncryption {
             case .aes256?: a.append("-mem=AES256")
@@ -97,15 +98,12 @@ public final class SevenZipEngine: @unchecked Sendable {
     // MARK: Low level
 
     @discardableResult
-    func run(_ args: [String], cwd: URL? = nil, job: JobController?, acceptsDataErrors: Bool = false) async throws -> CommandResult {
+    func run(_ args: [String], cwd: URL? = nil, job: JobController?, acceptsDataErrors: Bool = false,
+             password: String? = nil) async throws -> CommandResult {
         let runner = ProcessRunner(executable: executableURL, arguments: args, currentDirectory: cwd, job: job)
         runner.acceptsDataErrors = acceptsDataErrors
+        runner.password = password?.isEmpty == false ? password : nil
         return try await runner.run()
-    }
-
-    private func passwordSwitch(_ password: String?) -> [String] {
-        guard let password else { return [] }
-        return ["-p\(password)"]
     }
 
     // MARK: RAR
@@ -139,9 +137,8 @@ public final class SevenZipEngine: @unchecked Sendable {
         case .this: break
         }
         var args = ["l", "-slt", "-sccUTF-8", "-bse2"] + typeSwitch(archive)
-        args += passwordSwitch(password)
         args += ["--", archive.path]
-        let result = try await run(args, job: job)
+        let result = try await run(args, job: job, password: password)
         let defaultName = archive.deletingPathExtension().lastPathComponent
         var listing = ListingParser.parse(result.output, defaultName: defaultName.isEmpty ? "[Content]" : defaultName)
         if !result.errorOutput.isEmpty {
@@ -162,9 +159,8 @@ public final class SevenZipEngine: @unchecked Sendable {
         case .this: break
         }
         var args = ["t"] + Self.commonSwitches + ["-spd"] + readSwitches(archive)
-        args += passwordSwitch(password)
         args += ["--", archive.path] + items
-        return try await run(args, job: job)
+        return try await run(args, job: job, password: password)
     }
 
     /// Tests an archive and reports its errors instead of throwing on them
@@ -177,9 +173,8 @@ public final class SevenZipEngine: @unchecked Sendable {
         case .this: break
         }
         var args = ["t"] + Self.commonSwitches + ["-spd"] + readSwitches(archive)
-        args += passwordSwitch(password)
         args += ["--", archive.path] + items
-        let r = try await run(args, job: job, acceptsDataErrors: true)
+        let r = try await run(args, job: job, acceptsDataErrors: true, password: password)
         if r.exitCode == 2, (r.errorOutput + r.output).lowercased().contains("can not open encrypted archive") {
             throw SevenZipError.wrongPassword("")
         }
@@ -209,9 +204,8 @@ public final class SevenZipEngine: @unchecked Sendable {
             + readSwitches(archive)
         if let s = overwrite.switchArgument { args.append(s) }
         else if job?.interaction == nil { args.append("-aoa") }
-        args += passwordSwitch(password)
         args += ["--", archive.path] + items
-        return try await run(args, job: job)
+        return try await run(args, job: job, password: password)
     }
 
     /// Extracts items that live inside `baseFolder` (an archive path, "" = root),
@@ -261,10 +255,10 @@ public final class SevenZipEngine: @unchecked Sendable {
             let parents = Set(files.map { $0.deletingLastPathComponent().standardizedFileURL.path })
             if parents.count == 1, let p = parents.first, options.pathMode == .relative {
                 args += ["--", archive.path] + files.map { $0.lastPathComponent }
-                return try await run(args, cwd: URL(fileURLWithPath: p, isDirectory: true), job: job)
+                return try await run(args, cwd: URL(fileURLWithPath: p, isDirectory: true), job: job, password: options.password)
             }
             args += ["--", archive.path] + files.map { $0.path }
-            return try await run(args, job: job)
+            return try await run(args, job: job, password: options.password)
         }
 
         // Stage symlinks under <tmp>/<folder>/name; 7-Zip follows them (unless -snl).
@@ -280,7 +274,7 @@ public final class SevenZipEngine: @unchecked Sendable {
         args.removeAll { $0 == "-snl" }
         let relativeItems = files.map { folder + "/" + $0.lastPathComponent }
         args += ["--", archive.path] + relativeItems
-        let result = try await run(args, cwd: stage, job: job)
+        let result = try await run(args, cwd: stage, job: job, password: options.password)
         if options.deleteAfterCompression {
             for f in files { try? fm.removeItem(at: f) }
         }
@@ -301,7 +295,7 @@ public final class SevenZipEngine: @unchecked Sendable {
         }
         var args = ["a"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches
         args += ["--", archive.path] + relativePaths
-        let result = try await run(args, cwd: root, job: job)
+        let result = try await run(args, cwd: root, job: job, password: context.password)
         if !renamed.isEmpty {
             try await renameItems(renamed.map { ($1, $0) }, in: archive, context: context, job: job)
         }
@@ -339,7 +333,7 @@ public final class SevenZipEngine: @unchecked Sendable {
             try await renameItems(renamed, in: archive, context: context, job: job)
         }
         let args = ["d"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches + ["--", archive.path] + plain
-        return try await run(args, job: job)
+        return try await run(args, job: job, password: context.password)
     }
 
     /// One `rn` for several (old, new) pairs.
@@ -348,7 +342,7 @@ public final class SevenZipEngine: @unchecked Sendable {
                              job: JobController?) async throws -> CommandResult {
         let args = ["rn"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches
             + ["--", archive.path] + pairs.flatMap { [$0.0, $0.1] }
-        return try await run(args, job: job)
+        return try await run(args, job: job, password: context.password)
     }
 
     /// Renames an item (files or folders; folder contents follow).
@@ -356,7 +350,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     public func rename(item: String, to newPath: String, in archive: URL, context: UpdateContext = UpdateContext(),
                        job: JobController? = nil) async throws -> CommandResult {
         let args = ["rn"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches + ["--", archive.path, item, newPath]
-        return try await run(args, job: job)
+        return try await run(args, job: job, password: context.password)
     }
 
     /// Creates an empty folder inside an archive.

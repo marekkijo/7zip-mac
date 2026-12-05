@@ -18,6 +18,10 @@ final class ProcessRunner: @unchecked Sendable {
     var acceptsDataErrors = false
     /// Called on the runner's queue with every complete stdout line (tools without -bsp1 progress).
     var onLine: ((String) -> Void)?
+    /// Known password: the answer to 7zz's "Enter password" prompts, so it is
+    /// never on the command line (visible in ps). Asked prompts after it go to
+    /// the job's interaction.
+    var password: String?
 
     private let process = Process()
     private let stdinPipe = Pipe()
@@ -37,6 +41,7 @@ final class ProcessRunner: @unchecked Sendable {
     private var lastProgress: JobProgress?
     private var terminatedByUs = false
     private var stdinClosed = false
+    private var knownPasswordAnswers = 0
     private static let ignoreSIGPIPE: Void = { signal(SIGPIPE, SIG_IGN) }()
 
     private static let overwritePromptMarker = "? (Y)es / (N)o / (A)lways / (S)kip all / A(u)to rename all / (Q)uit?"
@@ -160,8 +165,8 @@ final class ProcessRunner: @unchecked Sendable {
         }
         if background { setpriority(PRIO_DARWIN_PROCESS, id_t(process.processIdentifier), PRIO_DARWIN_BG) }
         if startSuspended { kill(process.processIdentifier, SIGSTOP) }
-        // Without a prompt handler, close stdin right away so prompts receive EOF.
-        if job?.interaction == nil {
+        // Without a prompt handler or a password, close stdin right away so prompts receive EOF.
+        if job?.interaction == nil && password == nil {
             queue.async { self.closeStdin() }
         }
 
@@ -368,7 +373,14 @@ final class ProcessRunner: @unchecked Sendable {
     }
 
     private func askPassword() {
-        guard let interaction = job?.interaction else { return }
+        // 7zz asks once per command; answer the known password up to twice
+        // (a verify prompt), then ask, so a loop can't hang the job.
+        if let password, knownPasswordAnswers < 2 {
+            knownPasswordAnswers += 1
+            write(password)
+            return
+        }
+        guard let interaction = job?.interaction else { closeStdin(); return }
         awaitingAnswer = true
         Task {
             let pw = await interaction.passwordRequested()

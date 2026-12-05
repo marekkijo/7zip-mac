@@ -549,8 +549,43 @@ final class EngineTests: XCTestCase {
         zc.password = "pw"
         let crypto = try await engine.list(archive: try await makeArchive("zc.zip", options: zc))
         XCTAssertEqual(crypto.zipEncryption, .zipCrypto)
-        XCTAssertEqual(UpdateContext(password: "pw", zipEncryption: .aes256).switches, ["-ppw", "-mem=AES256"])
+        XCTAssertEqual(UpdateContext(password: "pw", zipEncryption: .aes256).switches, ["-p", "-mem=AES256"])
         XCTAssertEqual(UpdateContext(zipEncryption: .aes256).switches, [])
+    }
+
+    func testPasswordNotOnCommandLine() async throws {
+        XCTAssertEqual(UpdateContext(password: "pw", encryptHeaders: true).switches, ["-p", "-mhe=on"])
+        var o = AddOptions()
+        o.password = "s3cret"
+        o.encryptFileNames = true
+        XCTAssertFalse(o.switches().contains { $0.contains("s3cret") })
+        let arc = try await makeArchive("pw.7z", options: o)
+        // Known password, no interaction: answered on the prompt.
+        let ctx = UpdateContext(password: "s3cret", encryptHeaders: true)
+        try await engine.rename(item: "src/a.txt", to: "src/z.txt", in: arc, context: ctx)
+        try await engine.delete(items: ["src/sub/deeper"], from: arc, context: ctx)
+        let l = try await engine.list(archive: arc, password: "s3cret")
+        XCTAssertNotNil(l.node(at: "src/z.txt"))
+        XCTAssertNil(l.node(at: "src/sub/deeper"))
+        let r = try await engine.test(archive: arc, password: "s3cret")
+        XCTAssertEqual(r.exitCode, 0)
+        do {
+            _ = try await engine.test(archive: arc, password: "wrong")
+            XCTFail("expected wrongPassword")
+        } catch let e as SevenZipError {
+            if case .wrongPassword = e {} else { XCTFail("unexpected \(e)") }
+        }
+        // With an interaction too, a wrong known password ends as wrongPassword
+        // (the caller asks again), not as a second prompt.
+        let stub = StubInteraction(passwords: ["s3cret"])
+        do {
+            try await engine.extract(archive: arc, to: dir.appendingPathComponent("pwout"), overwrite: .overwrite,
+                                     password: "wrong", job: JobController(interaction: stub))
+            XCTFail("expected wrongPassword")
+        } catch let e as SevenZipError {
+            if case .wrongPassword = e {} else { XCTFail("unexpected \(e)") }
+        }
+        XCTAssertEqual(stub.passwordRequests, 0)
     }
 
     // MARK: Modify
