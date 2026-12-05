@@ -36,15 +36,63 @@ extension ArchiveViewModel {
 
     // MARK: Comment
 
-    /// Comment…: shows the archive's (or the selected item's) comment. 7-Zip's
-    /// command line cannot write comments, so it is read-only here.
+    /// Comment…: shows the selected item's comment, or the archive's. Zip archive
+    /// comments can be edited (written with macOS's zip, as 7zz can't).
     func showComment() {
         let item = selectedNodes.count == 1 ? selectedNodes[0] : nil
-        let text = item?.entry?.comment ?? listing?.property("Comment") ?? ""
+        if let itemComment = item?.entry?.comment {
+            Task { _ = await Self.commentSheet(itemComment, editable: false, window: window) }
+            return
+        }
+        let text = listing?.property("Comment") ?? ""
+        let editable = canEditComment
+        Task {
+            guard let newText = await Self.commentSheet(text, editable: editable, window: window),
+                  editable, newText != text else { return }
+            do {
+                try await ZipComment.write(newText, to: archiveURL)
+                await markModified()
+                await load()
+            } catch {
+                Prompts.showError(error, title: String(localized: "Cannot save the comment"), window: window)
+            }
+        }
+    }
+
+    /// Only zip archives have an archive comment that can be written.
+    var canEditComment: Bool {
+        canModify && listing?.type?.lowercased() == "zip" && ZipComment.isAvailable
+    }
+
+    /// The comment in a text view; returns the text when confirmed.
+    private static func commentSheet(_ text: String, editable: Bool, window: NSWindow?) async -> String? {
         let alert = NSAlert()
         alert.messageText = String(localized: "Comment")
-        alert.informativeText = text.isEmpty ? String(localized: "There is no comment.") : text
-        if let window { alert.beginSheetModal(for: window) } else { alert.runModal() }
+        if !editable && text.isEmpty {
+            alert.informativeText = String(localized: "There is no comment.")
+            _ = await Prompts.present(alert, window: window)
+            return nil
+        }
+        alert.addButton(withTitle: editable ? String(localized: "Save") : String(localized: "OK"))
+        if editable { alert.addButton(withTitle: String(localized: "Cancel")) }
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 360, height: 160))
+        scroll.hasVerticalScroller = true
+        scroll.borderType = .bezelBorder
+        let view = NSTextView(frame: scroll.bounds)
+        view.autoresizingMask = [.width]
+        view.isRichText = false
+        view.allowsUndo = true
+        view.isAutomaticQuoteSubstitutionEnabled = false
+        view.isAutomaticDashSubstitutionEnabled = false
+        view.isAutomaticTextReplacementEnabled = false
+        view.font = .systemFont(ofSize: NSFont.systemFontSize)
+        view.string = text
+        view.isEditable = editable
+        scroll.documentView = view
+        alert.accessoryView = scroll
+        alert.window.initialFirstResponder = view
+        guard await Prompts.present(alert, window: window) == .alertFirstButtonReturn else { return nil }
+        return view.string
     }
 
     // MARK: Navigation

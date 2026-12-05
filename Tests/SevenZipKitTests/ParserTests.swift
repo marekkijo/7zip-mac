@@ -146,6 +146,15 @@ final class ParserTests: XCTestCase {
         XCTAssertEqual(AddOptions.parameterSwitches(""), [])
     }
 
+    func testMultilineComment() {
+        let text = "--\nPath = a.zip\nType = zip\nComment = \n{\nline one\n\nline three\n}\n\n----------\n"
+            + "Path = x.txt\nSize = 1\nComment = \n{\nitem\nnote\n}\n\nPath = y.txt\nSize = 2\n\n"
+        let l = ListingParser.parse(text)
+        XCTAssertEqual(l.property("Comment"), "line one\n\nline three")
+        XCTAssertEqual(l.entries.map(\.path), ["x.txt", "y.txt"])
+        XCTAssertEqual(l.entries.first?.comment, "item\nnote")
+    }
+
     func testAddOptionSwitches() {
         var o = AddOptions()
         o.level = 9
