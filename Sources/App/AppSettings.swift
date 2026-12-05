@@ -85,6 +85,14 @@ enum AppSettings {
         set { d.set(newValue, forKey: Key.warnBeforePermanentDelete) }
     }
 
+    /// A path typed in a dialog: "~" expanded, relative paths taken from `base`
+    /// (as Windows 7-Zip does), not from the app's working folder "/".
+    static func resolvedPath(_ text: String, relativeTo base: URL, isDirectory: Bool = false) -> URL {
+        let path = (text.trimmingCharacters(in: .whitespaces) as NSString).expandingTildeInPath
+        if path.hasPrefix("/") { return URL(fileURLWithPath: path, isDirectory: isDirectory) }
+        return base.appendingPathComponent(path, isDirectory: isDirectory).standardizedFileURL
+    }
+
     /// `url`, or "name 2", "name 3", … next to it if `url` already exists.
     static func uniqueURL(_ url: URL) -> URL {
         let fm = FileManager.default

@@ -141,8 +141,8 @@ struct ExtractDialog: View {
     }
 
     private func run() {
-        let dest = URL(fileURLWithPath: (destination.trimmingCharacters(in: .whitespaces) as NSString).expandingTildeInPath,
-                       isDirectory: true)
+        let dest = AppSettings.resolvedPath(destination, relativeTo: model.extractBaseURL.deletingLastPathComponent(),
+                                            isDirectory: true)
         AppSettings.lastPathMode = pathMode
         AppSettings.lastOverwriteMode = overwrite
         AppSettings.eliminateDuplicateRoot = eliminateRoot

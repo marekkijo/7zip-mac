@@ -367,7 +367,7 @@ struct AddDialog: View {
     private func finish() {
         let o = options
         AppSettings.saveAddOptions(o)
-        let url = URL(fileURLWithPath: (archivePath as NSString).expandingTildeInPath)
-        onOK(url, o)
+        let base = files.first?.deletingLastPathComponent() ?? FileManager.default.homeDirectoryForCurrentUser
+        onOK(AppSettings.resolvedPath(archivePath, relativeTo: base), o)
     }
 }
