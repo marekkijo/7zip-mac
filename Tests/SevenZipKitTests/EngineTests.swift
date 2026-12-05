@@ -532,6 +532,13 @@ final class EngineTests: XCTestCase {
         try await engine.add(files: [src, extra], to: arc2, options: abs)
         l = try await engine.list(archive: arc2)
         XCTAssertEqual(l.storedSources([src, extra], pathMode: .absolute), [src, extra])
+
+        var full = AddOptions()
+        full.pathMode = .full
+        let arc3 = dir.appendingPathComponent("full.7z")
+        try await engine.add(files: [src, extra], to: arc3, options: full)
+        l = try await engine.list(archive: arc3)
+        XCTAssertEqual(l.storedSources([src, extra], pathMode: .full), [src, extra])
     }
 
     func testZipKeepsAESOnUpdate() async throws {
