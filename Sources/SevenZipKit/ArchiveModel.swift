@@ -4,6 +4,7 @@ import Foundation
 
 /// One item as reported by `7zz l -slt`.
 public struct ArchiveEntry: Hashable, Sendable {
+    /// Normalized path ("./a/b" and "/a/b/" become "a/b").
     public var path: String
     public var isDirectory: Bool
     public var size: UInt64?
@@ -18,8 +19,13 @@ public struct ArchiveEntry: Hashable, Sendable {
     public var comment: String?
     /// All raw key/value pairs, in order.
     public var properties: [KeyValue]
+    /// The path exactly as 7zz lists it, when it differs from `path`.
+    public var rawPath: String? = nil
 
     public var name: String { (path as NSString).lastPathComponent }
+
+    /// The path to pass to 7zz (with -spd) for this item.
+    public var archivePath: String { rawPath ?? path }
 
     /// Solid block number ("Block" in 7-Zip's list).
     public var block: String? { properties.first { $0.key == "Block" }.flatMap { $0.value.isEmpty ? nil : $0.value } }
@@ -40,6 +46,8 @@ public final class ArchiveNode: Hashable, Identifiable {
     public let name: String
     public let path: String
     public private(set) var entry: ArchiveEntry?
+    /// For implicit folders: the folder's path as a prefix of a descendant's raw path.
+    private let impliedArchivePath: String?
     public let isDirectory: Bool
     public private(set) weak var parent: ArchiveNode?
     public private(set) var children: [ArchiveNode] = []
@@ -59,11 +67,16 @@ public final class ArchiveNode: Hashable, Identifiable {
     public var encrypted: Bool { isDirectory ? containsEncrypted : (entry?.encrypted ?? false) }
     public var isRoot: Bool { parent == nil }
 
-    init(name: String, path: String, isDirectory: Bool, parent: ArchiveNode?) {
+    /// The path to pass to 7zz for this item: the entry's raw path (e.g. "./a/b"
+    /// in tarballs made with `tar cf x.tar .`), which can differ from `path`.
+    public var archivePath: String { entry?.archivePath ?? impliedArchivePath ?? path }
+
+    init(name: String, path: String, isDirectory: Bool, parent: ArchiveNode?, archivePath: String? = nil) {
         self.name = name
         self.path = path
         self.isDirectory = isDirectory
         self.parent = parent
+        self.impliedArchivePath = archivePath == path ? nil : archivePath
     }
 
     public static func == (lhs: ArchiveNode, rhs: ArchiveNode) -> Bool { lhs === rhs }
@@ -248,12 +261,10 @@ enum ListingParser {
     static func makeEntry(_ kvs: [KeyValue], defaultName: String = "[Content]") -> ArchiveEntry? {
         var dict: [String: String] = [:]
         for kv in kvs where dict[kv.key] == nil { dict[kv.key] = kv.value }
-        var path = dict["Path"] ?? defaultName
-        if path.isEmpty { path = defaultName }
-        path = path.replacingOccurrences(of: "\\", with: "/")
-        while path.hasPrefix("./") { path.removeFirst(2) }
-        while path.hasPrefix("/") { path.removeFirst() }
-        while path.hasSuffix("/") { path.removeLast() }
+        var raw = dict["Path"] ?? defaultName
+        if raw.isEmpty { raw = defaultName }
+        let path = normalize(raw)
+        // "." (the root of `tar cf x.tar .`) is not an item of its own.
         guard !path.isEmpty else { return nil }
         let attr = dict["Attributes"]
         let isDir = dict["Folder"] == "+" || (attr?.hasPrefix("D") ?? false)
@@ -272,13 +283,43 @@ enum ListingParser {
             method: nonEmpty("Method"),
             attributes: nonEmpty("Attributes"),
             comment: nonEmpty("Comment"),
-            properties: kvs)
+            properties: kvs,
+            rawPath: raw == path ? nil : raw)
+    }
+
+    /// "./a//b/", "/a/b" and "a\\b" become "a/b"; "." components are dropped.
+    static func normalize(_ raw: String) -> String {
+        raw.replacingOccurrences(of: "\\", with: "/")
+            .split(separator: "/").filter { $0 != "." }.joined(separator: "/")
+    }
+
+    /// The part of `raw` that holds its first `count` normalized components
+    /// ("./a/b/c", 2 -> "./a/b").
+    static func rawPrefix(_ raw: String, components count: Int) -> String {
+        var seen = 0
+        var start = raw.startIndex
+        var i = raw.startIndex
+        while i <= raw.endIndex {
+            if i == raw.endIndex || raw[i] == "/" || raw[i] == "\\" {
+                let comp = raw[start..<i]
+                if !comp.isEmpty && comp != "." {
+                    seen += 1
+                    if seen == count { return String(raw[..<i]) }
+                }
+                if i == raw.endIndex { break }
+                start = raw.index(after: i)
+            }
+            i = raw.index(after: i)
+        }
+        return raw
     }
 
     static func buildTree(_ entries: [ArchiveEntry]) -> ArchiveNode {
         let root = ArchiveNode(name: "", path: "", isDirectory: true, parent: nil)
         for e in entries {
             let comps = e.path.split(separator: "/").map(String.init)
+            // Implicit folders take their 7zz path from this entry's raw path.
+            func implied(_ idx: Int) -> String? { e.rawPath.map { rawPrefix($0, components: idx + 1) } }
             var node = root
             for (idx, comp) in comps.enumerated() {
                 let isLast = idx == comps.count - 1
@@ -303,7 +344,8 @@ enum ListingParser {
                     if let existing = node.child(named: comp), existing.isDirectory {
                         node = existing
                     } else {
-                        let n = ArchiveNode(name: comp, path: subPath, isDirectory: true, parent: node)
+                        let n = ArchiveNode(name: comp, path: subPath, isDirectory: true, parent: node,
+                                            archivePath: implied(idx))
                         if node.child(named: comp) != nil {
                             node.replaceChild(named: comp, with: n)
                         } else {

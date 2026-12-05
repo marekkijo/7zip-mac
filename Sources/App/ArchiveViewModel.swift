@@ -213,9 +213,10 @@ final class ArchiveViewModel: ObservableObject {
         for j in stride(from: k, to: 0, by: -1) {
             let child = chain[j], parent = chain[j - 1]
             guard let path = child.pathInParent else { break }
+            let rawPath = parent.listing?.node(at: path)?.archivePath
             do {
                 try await withPassword(title: String(localized: "Updating \(parent.url.lastPathComponent)…")) { _, c in
-                    try await self.engine.replaceItem(at: path, in: parent.url, with: child.url,
+                    try await self.engine.replaceItem(at: path, archivePath: rawPath, in: parent.url, with: child.url,
                                                       context: UpdateContext(password: parent.password,
                                                                              encryptHeaders: parent.headersEncrypted),
                                                       job: c.job)
@@ -258,7 +259,7 @@ final class ArchiveViewModel: ObservableObject {
 
     /// Item filter arguments for 7zz (single-stream archives have unnamed items).
     func itemArgs(_ nodes: [ArchiveNode]) -> [String] {
-        listing?.isSingleStream == true ? [] : nodes.map(\.path)
+        listing?.isSingleStream == true ? [] : nodes.map(\.archivePath)
     }
 
     var updateContext: UpdateContext {
@@ -604,9 +605,10 @@ final class ArchiveViewModel: ObservableObject {
         let nestedURL = archiveURL
         var wroteBack = false
         if writeBack {
+            let rawPath = parent.listing?.node(at: info.pathInParent)?.archivePath
             do {
                 try await withPassword(title: String(localized: "Updating \(parent.archiveURL.lastPathComponent)…")) { _, c in
-                    try await self.engine.replaceItem(at: info.pathInParent, in: parent.archiveURL, with: nestedURL,
+                    try await self.engine.replaceItem(at: info.pathInParent, archivePath: rawPath, in: parent.archiveURL, with: nestedURL,
                                                       context: UpdateContext(password: parent.password,
                                                                              encryptHeaders: parent.headersEncrypted),
                                                       job: c.job)
@@ -788,10 +790,11 @@ final class ArchiveViewModel: ObservableObject {
             }
         }
         let level = levels[k]
+        let rawPath = level.listing?.node(at: w.archivePath)?.archivePath ?? w.archivePath
         do {
             try await withPassword(title: String(localized: "Updating \(w.archiveURL.lastPathComponent)…")) { _, c in
                 try await self.engine.update(archive: w.archiveURL, root: w.root, relativePaths: [w.archivePath],
-                                             context: UpdateContext(password: level.password,
+                                             archivePaths: [rawPath], context: UpdateContext(password: level.password,
                                                                     encryptHeaders: level.headersEncrypted), job: c.job)
             }
             setNotWrittenBack(w, false)
@@ -968,7 +971,7 @@ final class ArchiveViewModel: ObservableObject {
                                         ok: String(localized: "Delete"), destructive: true, window: window) else { return }
             do {
                 try await withPassword(title: String(localized: "Deleting…")) { pw, c in
-                    try await self.engine.delete(items: sel.map(\.path), from: self.archiveURL,
+                    try await self.engine.delete(items: sel.map(\.archivePath), from: self.archiveURL,
                                                  context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
                 }
                 await markModified()
@@ -990,9 +993,14 @@ final class ArchiveViewModel: ObservableObject {
             }
             let parent = node.parent?.path ?? ""
             let newPath = parent.isEmpty ? newName : parent + "/" + newName
+            // Keep the item's raw form ("./dir/old" -> "./dir/new").
+            var raw = node.archivePath
+            while raw.count > 1, raw.hasSuffix("/") { raw.removeLast() }
+            let slash = raw.lastIndex(where: { $0 == "/" || $0 == "\\" })
+            let newRaw = slash.map { String(raw[...$0]) + newName } ?? newName
             do {
                 try await withPassword(title: String(localized: "Renaming…")) { pw, c in
-                    try await self.engine.rename(item: node.path, to: newPath, in: self.archiveURL,
+                    try await self.engine.rename(item: raw, to: newRaw, in: self.archiveURL,
                                                  context: UpdateContext(password: pw, encryptHeaders: self.headersEncrypted), job: c.job)
                 }
                 await markModified()
