@@ -249,7 +249,7 @@ PL = {
     "Wrong password.\n%@": "Nieprawidłowe hasło.\n%@",
     "Wrong password. Enter password": "Nieprawidłowe hasło. Wprowadź hasło",
     "Zoom": "Powiększ",
-    "e.g. -mf=off": "np. -mf=off",
+    "e.g. f=off": "np. f=off",
     "e.g. 100M": "np. 100M",
     "macOS asks you to confirm each format. You can also do it in Finder: select an archive, choose File › Get Info, pick 7-Zip under “Open with” and click “Change All…”.": "macOS poprosi o potwierdzenie dla każdego formatu. Możesz to też zrobić w Finderze: zaznacz archiwum, wybierz Plik › Pokaż info, w sekcji „Otwórz za pomocą” wybierz 7-Zip i kliknij „Zmień wszystkie…”.",
     "Extract to \"%@/\"": "Wypakuj do „%@/”",

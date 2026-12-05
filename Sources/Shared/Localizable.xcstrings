@@ -83449,22 +83449,22 @@
         }
       }
     },
-    "e.g. -mf=off": {
-      "localizations": {
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "np. -mf=off"
-          }
-        }
-      }
-    },
     "e.g. 100M": {
       "localizations": {
         "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "np. 100M"
+          }
+        }
+      }
+    },
+    "e.g. f=off": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "np. f=off"
           }
         }
       }

@@ -120,6 +120,12 @@ final class ParserTests: XCTestCase {
         XCTAssertNil(SizeFormat.parse("abc"))
     }
 
+    func testParameterSwitches() {
+        XCTAssertEqual(AddOptions.parameterSwitches("x=9  f=off -mmt=2 -snl"), ["-mx=9", "-mf=off", "-mmt=2", "-snl"])
+        XCTAssertEqual(AddOptions.parameterSwitches("-sdel -o/tmp -w/tmp -pX -tzip -v1m -aoa -i!a -x!b -scrcSHA1 -si -so -bso0 -sccWIN"), [])
+        XCTAssertEqual(AddOptions.parameterSwitches(""), [])
+    }
+
     func testAddOptionSwitches() {
         var o = AddOptions()
         o.level = 9

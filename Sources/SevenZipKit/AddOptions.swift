@@ -296,8 +296,21 @@ public struct AddOptions: Codable, Equatable, Sendable {
             if format.supportsHeaderEncryption { args.append(encryptFileNames ? "-mhe=on" : "-mhe=off") }
         }
         if deleteAfterCompression { args.append("-sdel") }
-        args.append(contentsOf: extraParameters.split(separator: " ").map(String.init).filter { $0.hasPrefix("-") })
+        args.append(contentsOf: Self.parameterSwitches(extraParameters))
         return args
+    }
+
+    /// Switches from the Parameters field. As in Windows 7-Zip, a value without
+    /// "-" is a method parameter ("x=9 f=off" -> -mx=9 -mf=off). Switches that
+    /// would change where files go, what is deleted, the password or the output
+    /// the app reads are dropped.
+    public static func parameterSwitches(_ text: String) -> [String] {
+        let blocked = ["-sdel", "-o", "-w", "-p", "-t", "-v", "-ao", "-i", "-x", "-scrc", "-si", "-so",
+                       "-bs", "-scc"]
+        return text.split(whereSeparator: \.isWhitespace).compactMap { token in
+            let s = token.hasPrefix("-") ? String(token) : "-m" + token
+            return blocked.contains { s.lowercased().hasPrefix($0) } ? nil : s
+        }
     }
 
     /// Rough memory estimate (bytes) for compression and decompression, LZMA-family only.

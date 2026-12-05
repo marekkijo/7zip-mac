@@ -179,7 +179,7 @@ struct AddDialog: View {
                 }
             }
             LabeledContent("Parameters:") {
-                TextField("e.g. -mf=off", text: $parameters).textFieldStyle(.roundedBorder)
+                TextField("e.g. f=off", text: $parameters).textFieldStyle(.roundedBorder)
             }
         }
         .formStyle(.columns)
