@@ -1204,7 +1204,7 @@ final class ArchiveViewModel: ObservableObject {
         guard !nodes.isEmpty, let window else { return }
         let folder = currentPath
         let panel = NSSavePanel()
-        let base = nodes.count == 1 ? nodes[0].name : AppSettings.archiveBaseName(rootArchiveURL)
+        let base = nodes.count == 1 ? nodes[0].name : FinderMenuSettings.archiveBaseName(rootArchiveURL)
         panel.nameFieldStringValue = base + "." + ext
         panel.directoryURL = rootArchiveURL.deletingLastPathComponent()
         panel.canCreateDirectories = true

@@ -75,7 +75,7 @@ enum QuickActions {
                     var dest = parent
                     var eliminateRoot = false
                     if toSubfolder {
-                        let base = AppSettings.archiveBaseName(archive)
+                        let base = FinderMenuSettings.archiveBaseName(archive)
                         dest = parent.appendingPathComponent(base, isDirectory: true)
                         // Eliminate duplication of root folder ("foo.zip" containing only "foo/").
                         if AppSettings.eliminateDuplicateRoot {

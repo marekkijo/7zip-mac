@@ -241,6 +241,34 @@ enum FinderMenuSettings {
         d.set(FinderAction.allCases.map(\.rawValue), forKey: hiddenKey + "Known")
     }
 
+    /// "photos.tar.gz" -> "photos", "a.7z.001" -> "a", "a.part1.rar" -> "a"
+    /// (the app and the Finder menu use the same name).
+    static func archiveBaseName(_ url: URL) -> String {
+        var name = url.lastPathComponent
+        let strip = ["001", "gz", "bz2", "xz", "zst", "lzma", "z"]
+        var changed = true
+        while changed {
+            changed = false
+            let ext = (name as NSString).pathExtension.lowercased()
+            if ext.isEmpty { break }
+            if strip.contains(ext) {
+                name = (name as NSString).deletingPathExtension
+                changed = true
+                continue
+            }
+            if name.contains(".") && ext.count <= 5 {
+                name = (name as NSString).deletingPathExtension
+            }
+            break
+        }
+        // "name.part1" (multi-volume RAR) -> "name"
+        let partExt = (name as NSString).pathExtension.lowercased()
+        if partExt.hasPrefix("part"), Int(partExt.dropFirst(4)) != nil {
+            name = (name as NSString).deletingPathExtension
+        }
+        return name.isEmpty ? url.lastPathComponent : name
+    }
+
     /// Base name for "Add to …": the item's name, or the parent folder's for several items.
     static func addBaseName(_ files: [URL]) -> String {
         var base: String

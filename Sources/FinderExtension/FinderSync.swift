@@ -29,7 +29,7 @@ final class FinderSync: FIFinderSync {
         let multiple = urls.count > 1
         let folder = urls[0].deletingLastPathComponent()
         let addBase = FinderMenuSettings.addBaseName(urls)
-        let extractName = archives.count == 1 ? Self.baseName(archives[0]) : nil
+        let extractName = archives.count == 1 ? FinderMenuSettings.archiveBaseName(archives[0]) : nil
 
         var main: [NSMenuItem] = []
         var checksums: [NSMenuItem] = []
@@ -136,15 +136,4 @@ final class FinderSync: FIFinderSync {
         image?.size = NSSize(width: 16, height: 16)
         return image
     }()
-
-    static func baseName(_ url: URL) -> String {
-        var name = url.lastPathComponent
-        for _ in 0..<2 {
-            let ext = (name as NSString).pathExtension.lowercased()
-            guard !ext.isEmpty, ext.count <= 5 else { break }
-            name = (name as NSString).deletingPathExtension
-            if !["gz", "bz2", "xz", "zst", "lzma", "z", "001"].contains(ext) { break }
-        }
-        return name
-    }
 }
