@@ -29,6 +29,8 @@ struct AddDialog: View {
     @State private var encryptNames = false
     @State private var deleteAfter = false
     @State private var storeSymlinks = false
+    @State private var storeHardLinks = false
+    @State private var setArchiveTime = false
     @State private var suppressReset = false
 
     static let levels: [(Int, String)] = [(0, "Store"), (1, "Fastest"), (3, "Fast"), (5, "Normal"), (7, "Maximum"), (9, "Ultra")]
@@ -56,6 +58,8 @@ struct AddDialog: View {
         o.encryptFileNames = format.supportsHeaderEncryption && encryptNames
         o.deleteAfterCompression = deleteAfter
         o.storeSymlinksAsLinks = storeSymlinks
+        o.storeHardLinks = format.supportsHardLinks && storeHardLinks
+        o.setArchiveTimeToLatest = setArchiveTime
         o.extraParameters = parameters
         return o
     }
@@ -220,6 +224,9 @@ struct AddDialog: View {
                         .disabled(true)
                         .help("Self-extracting archives cannot be created on macOS.")
                     Toggle("Store symbolic links as links", isOn: $storeSymlinks)
+                    Toggle("Store hard links", isOn: $storeHardLinks)
+                        .disabled(!format.supportsHardLinks)
+                    Toggle("Set archive time to latest file time", isOn: $setArchiveTime)
                     Toggle("Delete files after compression", isOn: $deleteAfter)
                         .help(AppSettings.deleteAfterCompressionMode == .trash
                               ? String(localized: "The files are moved to the Trash after compression (Settings › Advanced).")
@@ -295,6 +302,8 @@ struct AddDialog: View {
         encryptionMethod = f.encryptionMethods.contains(o.encryptionMethod) ? o.encryptionMethod : (f.encryptionMethods.first ?? .aes256)
         encryptNames = o.encryptFileNames
         storeSymlinks = o.storeSymlinksAsLinks
+        storeHardLinks = o.storeHardLinks
+        setArchiveTime = o.setArchiveTimeToLatest
         parameters = o.extraParameters
         deleteAfter = false
     }

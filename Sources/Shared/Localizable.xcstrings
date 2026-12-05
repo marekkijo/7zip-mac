@@ -67717,6 +67717,16 @@
         }
       }
     },
+    "Set archive time to latest file time": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ustaw czas archiwum na czas najnowszego pliku"
+          }
+        }
+      }
+    },
     "Set as Default…": {
       "localizations": {
         "pl": {
@@ -73139,6 +73149,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wesprzyj na GitHubie…"
+          }
+        }
+      }
+    },
+    "Store hard links": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisuj dowiązania twarde"
           }
         }
       }

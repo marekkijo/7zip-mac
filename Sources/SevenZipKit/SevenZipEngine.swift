@@ -249,7 +249,7 @@ public final class SevenZipEngine: @unchecked Sendable {
         let folder = intoFolder.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         var args = ["a"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + options.switches()
 
-        if folder.isEmpty || options.pathMode == .absolute {
+        if folder.isEmpty || options.pathMode != .relative {
             // Group by parent directory: 7-Zip stores a relative path for each
             // argument, so run from the common parent when possible.
             let parents = Set(files.map { $0.deletingLastPathComponent().standardizedFileURL.path })

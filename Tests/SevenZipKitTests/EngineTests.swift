@@ -588,6 +588,16 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(stub.passwordRequests, 0)
     }
 
+    func testAddWithFullPathnames() async throws {
+        let file = src.appendingPathComponent("a.txt")
+        let arc = dir.appendingPathComponent("full.7z")
+        var o = AddOptions()
+        o.pathMode = .full
+        try await engine.add(files: [file], to: arc, options: o)
+        let l = try await engine.list(archive: arc)
+        XCTAssertNotNil(l.node(at: String(file.path.drop { $0 == "/" })))
+    }
+
     // MARK: Modify
 
     func testDeleteRenameCreateFolderUpdate() async throws {

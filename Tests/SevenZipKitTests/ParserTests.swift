@@ -166,6 +166,31 @@ final class ParserTests: XCTestCase {
         XCTAssertTrue(z.switches().contains("-mem=AES256"))
         XCTAssertFalse(z.switches().contains { $0.hasPrefix("-mhe") })
     }
+
+    func testPathAndLinkSwitches() throws {
+        var o = AddOptions(format: .tar)
+        o.pathMode = .full
+        o.storeHardLinks = true
+        o.setArchiveTimeToLatest = true
+        XCTAssertTrue(o.switches().contains("-spf2"))
+        XCTAssertTrue(o.switches().contains("-snh"))
+        XCTAssertTrue(o.switches().contains("-stl"))
+        o.pathMode = .absolute
+        XCTAssertTrue(o.switches().contains("-spf"))
+        XCTAssertFalse(o.switches().contains("-spf2"))
+        o.format = .zip
+        XCTAssertFalse(o.switches().contains("-snh"))
+
+        // Options saved before these fields existed still load.
+        let old = #"{"format":"zip","level":7,"pathMode":"absolute","updateMode":"freshen"}"#
+        let decoded = try JSONDecoder().decode(AddOptions.self, from: Data(old.utf8))
+        XCTAssertEqual(decoded.level, 7)
+        XCTAssertEqual(decoded.pathMode, .absolute)
+        XCTAssertEqual(decoded.updateMode, .freshen)
+        XCTAssertFalse(decoded.storeHardLinks)
+        let roundTrip = try JSONDecoder().decode(AddOptions.self, from: JSONEncoder().encode(o))
+        XCTAssertEqual(roundTrip, o)
+    }
 }
 
 final class HashTests: XCTestCase {

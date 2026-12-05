@@ -37,6 +37,7 @@ public enum ArchiveFormat: String, CaseIterable, Codable, Identifiable, Sendable
     public var supportsSolid: Bool { self == .sevenZip }
     public var supportsVolumes: Bool { true }
     public var supportsLevel: Bool { ![.tar, .wim].contains(self) }
+    public var supportsHardLinks: Bool { self == .tar || self == .wim }
     public var supportsThreads: Bool { [.sevenZip, .zip, .bzip2, .xz].contains(self) }
 
     public var methods: [CompressionMethod] {
@@ -182,12 +183,22 @@ public enum UpdateMode: String, CaseIterable, Codable, Identifiable, Sendable {
 /// How paths of added files are stored.
 public enum AddPathMode: String, CaseIterable, Codable, Identifiable, Sendable {
     case relative
+    case full
     case absolute
     public var id: String { rawValue }
     public var title: String {
         switch self {
         case .relative: return String(localized: "Relative pathnames")
+        case .full: return String(localized: "Full pathnames")
         case .absolute: return String(localized: "Absolute pathnames")
+        }
+    }
+
+    var pathSwitch: String? {
+        switch self {
+        case .relative: return nil
+        case .full: return "-spf2"
+        case .absolute: return "-spf"
         }
     }
 }
@@ -209,6 +220,31 @@ public enum SolidBlock: Codable, Hashable, Sendable {
     }
 }
 
+extension AddOptions {
+    /// Missing keys keep their defaults, so options saved by older versions still load.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(format: try c.decodeIfPresent(ArchiveFormat.self, forKey: .format) ?? .sevenZip)
+        level = try c.decodeIfPresent(Int.self, forKey: .level) ?? level
+        method = try c.decodeIfPresent(CompressionMethod.self, forKey: .method)
+        dictionarySize = try c.decodeIfPresent(UInt64.self, forKey: .dictionarySize)
+        wordSize = try c.decodeIfPresent(Int.self, forKey: .wordSize)
+        solidBlock = try c.decodeIfPresent(SolidBlock.self, forKey: .solidBlock)
+        threads = try c.decodeIfPresent(Int.self, forKey: .threads)
+        volumeSize = try c.decodeIfPresent(UInt64.self, forKey: .volumeSize)
+        updateMode = try c.decodeIfPresent(UpdateMode.self, forKey: .updateMode) ?? updateMode
+        pathMode = try c.decodeIfPresent(AddPathMode.self, forKey: .pathMode) ?? pathMode
+        password = try c.decodeIfPresent(String.self, forKey: .password)
+        encryptionMethod = try c.decodeIfPresent(EncryptionMethod.self, forKey: .encryptionMethod) ?? encryptionMethod
+        encryptFileNames = try c.decodeIfPresent(Bool.self, forKey: .encryptFileNames) ?? false
+        deleteAfterCompression = try c.decodeIfPresent(Bool.self, forKey: .deleteAfterCompression) ?? false
+        storeSymlinksAsLinks = try c.decodeIfPresent(Bool.self, forKey: .storeSymlinksAsLinks) ?? false
+        storeHardLinks = try c.decodeIfPresent(Bool.self, forKey: .storeHardLinks) ?? false
+        setArchiveTimeToLatest = try c.decodeIfPresent(Bool.self, forKey: .setArchiveTimeToLatest) ?? false
+        extraParameters = try c.decodeIfPresent(String.self, forKey: .extraParameters) ?? ""
+    }
+}
+
 /// Everything the "Add to Archive" dialog can configure.
 public struct AddOptions: Codable, Equatable, Sendable {
     public var format: ArchiveFormat = .sevenZip
@@ -227,6 +263,9 @@ public struct AddOptions: Codable, Equatable, Sendable {
     public var encryptFileNames = false
     public var deleteAfterCompression = false
     public var storeSymlinksAsLinks = false
+    /// Only tar and wim support hard links.
+    public var storeHardLinks = false
+    public var setArchiveTimeToLatest = false
     /// Extra raw parameters, e.g. "-mf=off" (space separated).
     public var extraParameters: String = ""
 
@@ -286,8 +325,10 @@ public struct AddOptions: Codable, Equatable, Sendable {
         if format.supportsThreads, let t = threads, t > 0 { args.append("-mmt=\(t)") }
         if let v = volumeSize, v > 0 { args.append("-v\(SizeFormat.volumeValue(v))") }
         args.append(updateMode.updateSwitch)
-        if pathMode == .absolute { args.append("-spf") }
+        if let p = pathMode.pathSwitch { args.append(p) }
         if storeSymlinksAsLinks { args.append("-snl") }
+        if storeHardLinks, format.supportsHardLinks { args.append("-snh") }
+        if setArchiveTimeToLatest { args.append("-stl") }
         if let pw = password, !pw.isEmpty, format.supportsEncryption {
             // The password itself is answered on 7zz's prompt (see ProcessRunner.password).
             args.append("-p")
