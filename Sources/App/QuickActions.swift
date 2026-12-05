@@ -122,6 +122,9 @@ enum QuickActions {
                     return r
                 }
                 if result.hasWarnings { ArchiveViewModel.showWarnings(ArchiveViewModel.summary(result), window: nil) }
+                if result.exitCode == 0, await DeleteAfterExtraction.offer(archive, window: nil) {
+                    NSDocumentController.shared.document(for: archive)?.close()
+                }
             } catch {
                 Prompts.showError(error, title: String(localized: "Cannot extract \(archive.lastPathComponent)"), window: nil)
             }

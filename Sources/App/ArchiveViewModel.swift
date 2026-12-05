@@ -956,6 +956,11 @@ final class ArchiveViewModel: ObservableObject {
                     await Quarantine.propagate(from: rootArchiveURL, since: snapshot)
                 }
                 if result.hasWarnings { Self.showWarnings(Self.summary(result), window: window) }
+                // Whole archive, no errors or warnings: offer to delete it (#35).
+                if all, result.exitCode == 0, !isNested, !isMultiVolume,
+                   await DeleteAfterExtraction.offer(archiveURL, window: window) {
+                    document?.close()
+                }
                 if settings.openFolderWhenDone {
                     NSWorkspace.shared.activateFileViewerSelecting([finalFolder])
                 }

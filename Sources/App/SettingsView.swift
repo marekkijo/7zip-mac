@@ -48,6 +48,7 @@ struct SettingsView: View {
     @State private var extensionEnabled = FIFinderSyncController.isExtensionEnabled
     @State private var iconStyle = AppIconStyle.current
     @State private var uniqueFolder = AppSettings.extractToFolderUnique
+    @State private var afterExtraction = AppSettings.archiveAfterExtraction
     @State private var deleteMode = AppSettings.deleteAfterCompressionMode
     @State private var warnDelete = AppSettings.warnBeforePermanentDelete
     @State private var autoEasy = AppSettings.autoUpdateEasy
@@ -99,6 +100,7 @@ struct SettingsView: View {
         update(&icons, FinderMenuSettings.icons(.standard))
         update(&iconStyle, AppIconStyle.current)
         update(&uniqueFolder, AppSettings.extractToFolderUnique)
+        update(&afterExtraction, AppSettings.archiveAfterExtraction)
         update(&deleteMode, AppSettings.deleteAfterCompressionMode)
         update(&warnDelete, AppSettings.warnBeforePermanentDelete)
         update(&autoEasy, AppSettings.autoUpdateEasy)
@@ -195,6 +197,12 @@ struct SettingsView: View {
                 if location == .customFolder {
                     folderRow("Folder:", text: $customFolder) { AppSettings.customExtractFolder = $0 }
                 }
+                Picker("After extracting a whole archive:", selection: $afterExtraction) {
+                    ForEach(ArchiveAfterExtraction.allCases) { Text($0.title).tag($0) }
+                }
+                .onChange(of: afterExtraction) { _, v in AppSettings.archiveAfterExtraction = v }
+                Text("Only when the whole archive was extracted without errors or warnings. Split and nested archives are always kept.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section("Extract to “name/”") {
                 Toggle("Use a new folder (“name 2”) if the folder already exists", isOn: $uniqueFolder)
