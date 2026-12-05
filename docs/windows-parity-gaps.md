@@ -10,13 +10,13 @@ Status:
 
 ## Keyboard shortcuts
 
-Finder's keys are used, not Windows' (F2–F7, Shift+Enter and the like were dropped):
+Finder's keys are used, not Windows' (F3–F7, Shift+Enter and the like were dropped; F2 still renames):
 
 | Key | Command |
 |---|---|
 | Double-click, ⌘↓ | Open (folders, archives inside, files with their app) |
 | ⌥⌘↓ | Open Inside (archives with other extensions, e.g. .docx, .jar, .apk) |
-| Return | Rename |
+| Return, F2 | Rename |
 | Space, ⌘Y | Quick Look |
 | ⌘⌫ | Delete |
 | ⌘I | Get Info (Properties) |
@@ -59,7 +59,7 @@ Done as Marek decided:
 | Progress window title `[Paused ]NN% [Background ]Compressing <path>` (also Extracting, Testing) | **done**; the path is truncated in the middle |
 | Elapsed / Remaining / Files, Total size / Speed / Processed / Compressed size / Compression ratio | **done** |
 | Operation verb (Adding, Extracting, Testing) and current file as folder/ + name | **done** |
-| Background / Foreground | **done**: minimizes the window, runs 7zz at background priority, shows % in the Dock |
+| Background / Foreground | **done**: runs 7zz at background priority and shows % in the Dock; the window stays (minimize it separately) |
 | Pause / Continue (fixed width), Cancel | **done** |
 | Test OK: "Testing" dialog with Archives, Packed Size, Folders, Files, Size, "There are no errors" | **done** |
 | Test errors: window stays at "100% Testing <path>", Errors: N, numbered list (1 = archive), Close | **done** (unit tests use flipped-byte 7z/zip, truncated and non-archive files) |
@@ -178,7 +178,7 @@ options a Mac user does not expect:
 
 - **View / Edit / Open Outside / Diff and Settings › Editor** → **Open With ›** in the File menu and the list's menu: the apps that open the file type (default first) and Other…. Files are extracted to a temp folder like a double-click, and saved changes are offered back to the archive. Quick Look (Space, ⌘Y) replaces View.
 - **Open Inside * / #** → one **Open Inside** (⌥⌘↓) for archives with other extensions (.docx, .jar, .apk…). 7-Zip detects the format itself. The Finder submenu *Open as archive ›* (forced type) is back as an option, off by default.
-- **F2–F7, Shift+Enter, Gray +/−, ⌘\\** → Finder keys (table above).
+- **F3–F7, Shift+Enter, Gray +/−, ⌘\\** → Finder keys (table above). F2 renames, as on Windows.
 - **Favorites (Bookmarks 0–9) and Folders History** → Go › Back / Forward / Enclosing Folder and File › Open Recent.
 - **Copy To / Move To** (menu and toolbar) → Extract, or drag items to Finder.
 - **Create File** → removed; New Folder stays.
