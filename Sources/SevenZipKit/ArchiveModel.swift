@@ -181,6 +181,22 @@ public struct ArchiveListing {
         guard let t = type?.lowercased() else { return false }
         return ["7z", "zip", "tar", "wim", "gzip", "bzip2", "xz", "zstd"].contains(t)
     }
+
+    /// The sources (files and folders on disk, as added with `pathMode`) that are
+    /// stored in this archive. A folder counts only if everything in it is stored,
+    /// so "delete after compression" never removes what was skipped (Freshen).
+    public func storedSources(_ files: [URL], pathMode: AddPathMode) -> [URL] {
+        files.filter { contains(source: $0, pathMode: pathMode) }
+    }
+
+    private func contains(source: URL, pathMode: AddPathMode) -> Bool {
+        let base = pathMode == .absolute ? String(source.path.drop { $0 == "/" }) : source.lastPathComponent
+        guard let top = node(at: base) else { return false }
+        guard top.isDirectory else { return true }
+        guard let e = FileManager.default.enumerator(atPath: source.path) else { return false }
+        for case let rel as String in e where node(at: base + "/" + rel) == nil { return false }
+        return true
+    }
 }
 
 enum ListingParser {

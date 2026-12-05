@@ -459,6 +459,31 @@ final class EngineTests: XCTestCase {
         XCTAssertNotNil(l.node(at: "sub/b.txt"))
     }
 
+    func testStoredSourcesAfterFreshen() async throws {
+        let arc = try await makeArchive()
+        let extra = dir.appendingPathComponent("extra.txt")
+        try "extra".write(to: extra, atomically: true, encoding: .utf8)
+        var o = AddOptions()
+        o.updateMode = .freshen
+        try await engine.add(files: [src, extra], to: arc, options: o)
+        var l = try await engine.list(archive: arc)
+        XCTAssertEqual(l.storedSources([src, extra], pathMode: .relative), [src])
+
+        // A new file in the folder is skipped by Freshen: the folder is not fully stored.
+        try "new".write(to: src.appendingPathComponent("sub/new.txt"), atomically: true, encoding: .utf8)
+        try await engine.add(files: [src], to: arc, options: o)
+        l = try await engine.list(archive: arc)
+        XCTAssertNil(l.node(at: "src/sub/new.txt"))
+        XCTAssertEqual(l.storedSources([src], pathMode: .relative), [])
+
+        var abs = AddOptions()
+        abs.pathMode = .absolute
+        let arc2 = dir.appendingPathComponent("abs.7z")
+        try await engine.add(files: [src, extra], to: arc2, options: abs)
+        l = try await engine.list(archive: arc2)
+        XCTAssertEqual(l.storedSources([src, extra], pathMode: .absolute), [src, extra])
+    }
+
     // MARK: Modify
 
     func testDeleteRenameCreateFolderUpdate() async throws {

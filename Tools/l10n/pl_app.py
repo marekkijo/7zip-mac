@@ -219,6 +219,7 @@ PL = {
     "The operation was canceled.": "Operacja została anulowana.",
     "The original files were kept because compression finished with warnings.": "Oryginalne pliki zostały zachowane, ponieważ kompresja zakończyła się z ostrzeżeniami.",
     "The original files will be deleted permanently (not moved to the Trash) after they have been added to the archive. This cannot be undone.": "Oryginalne pliki zostaną trwale usunięte (nie trafią do Kosza) po dodaniu ich do archiwum. Tej operacji nie można cofnąć.",
+    "These files are not in the archive, so they were kept:\n": "Tych plików nie ma w archiwum, więc zostały zachowane:\n",
     "They will be removed from the archive. This cannot be undone.": "Zostaną usunięte z archiwum. Tej operacji nie można cofnąć.",
     "This app uses the official 7-Zip command line tool (7zz). Install it with Homebrew:": "Ta aplikacja używa oficjalnego narzędzia wiersza poleceń 7-Zip (7zz). Zainstaluj je przez Homebrew:",
     "This archive is encrypted. A password is required.": "Archiwum jest zaszyfrowane. Wymagane jest hasło.",
