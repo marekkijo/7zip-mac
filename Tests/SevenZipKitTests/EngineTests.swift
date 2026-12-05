@@ -403,6 +403,62 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(Set(l2.root.children.map(\.name)), ["a.txt", "other.txt"])
     }
 
+    // MARK: "./" paths (tar cf x.tar .)
+
+    private func makeDotTar() throws -> URL {
+        let tar = dir.appendingPathComponent("dot.tar")
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/tar")
+        // Without xattrs: 7zz can't update tars with macOS pax xattr headers.
+        p.arguments = ["--no-xattrs", "-cf", tar.path, "."]
+        p.currentDirectoryURL = src
+        p.environment = ["COPYFILE_DISABLE": "1"]
+        try p.run()
+        p.waitUntilExit()
+        XCTAssertEqual(p.terminationStatus, 0)
+        return tar
+    }
+
+    func testDotSlashPaths() async throws {
+        let tar = try makeDotTar()
+        var l = try await engine.list(archive: tar)
+        XCTAssertNil(l.root.child(named: "."))
+        XCTAssertEqual(Set(l.root.children.map(\.name)), ["a.txt", "sub"])
+        let b = try XCTUnwrap(l.node(at: "sub/b.txt"))
+        XCTAssertEqual(b.archivePath, "./sub/b.txt")
+        XCTAssertEqual(l.node(at: "sub")?.archivePath, "./sub")
+
+        let out = dir.appendingPathComponent("out")
+        try await engine.extract(archive: tar, items: [b.archivePath], to: out)
+        XCTAssertEqual(read(out.appendingPathComponent("sub/b.txt")), "world")
+
+        let rel = dir.appendingPathComponent("rel")
+        try await engine.extractRelative(archive: tar, items: [b.archivePath], baseFolder: "sub", to: rel)
+        XCTAssertEqual(read(rel.appendingPathComponent("b.txt")), "world")
+
+        // Write back an edited file: one entry, raw name kept.
+        let root = dir.appendingPathComponent("edit", isDirectory: true)
+        try fm.createDirectory(at: root.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        try "edited".write(to: root.appendingPathComponent("sub/b.txt"), atomically: true, encoding: .utf8)
+        try await engine.update(archive: tar, root: root, relativePaths: ["sub/b.txt"], archivePaths: ["./sub/b.txt"])
+        l = try await engine.list(archive: tar)
+        XCTAssertEqual(l.entries.filter { $0.path == "sub/b.txt" }.map(\.archivePath), ["./sub/b.txt"])
+        let check = dir.appendingPathComponent("check")
+        try await engine.extract(archive: tar, items: ["./sub/b.txt"], to: check)
+        XCTAssertEqual(read(check.appendingPathComponent("sub/b.txt")), "edited")
+
+        try await engine.rename(item: "./a.txt", to: "./renamed.txt", in: tar)
+        l = try await engine.list(archive: tar)
+        XCTAssertNil(l.node(at: "a.txt"))
+        XCTAssertEqual(l.node(at: "renamed.txt")?.archivePath, "./renamed.txt")
+
+        try await engine.delete(items: ["./renamed.txt", "./sub/deeper"], from: tar)
+        l = try await engine.list(archive: tar)
+        XCTAssertNil(l.node(at: "renamed.txt"))
+        XCTAssertNil(l.node(at: "sub/deeper"))
+        XCTAssertNotNil(l.node(at: "sub/b.txt"))
+    }
+
     // MARK: Modify
 
     func testDeleteRenameCreateFolderUpdate() async throws {

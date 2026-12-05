@@ -281,19 +281,30 @@ public final class SevenZipEngine: @unchecked Sendable {
 
     /// Adds/updates a file that sits at `root/<relativePath>` into the archive at
     /// the same relative path (used to write back files edited from a temp copy).
+    /// `archivePaths` are the items' paths as 7zz lists them, when they differ
+    /// ("./a/b"): 7zz `a` cannot store those, so the item is renamed to the plain
+    /// path, updated and renamed back.
     @discardableResult
-    public func update(archive: URL, root: URL, relativePaths: [String], context: UpdateContext = UpdateContext(),
-                       job: JobController? = nil) async throws -> CommandResult {
+    public func update(archive: URL, root: URL, relativePaths: [String], archivePaths: [String]? = nil,
+                       context: UpdateContext = UpdateContext(), job: JobController? = nil) async throws -> CommandResult {
+        let renamed = zip(archivePaths ?? relativePaths, relativePaths).filter { $0 != $1 }
+        if !renamed.isEmpty {
+            try await renameItems(renamed, in: archive, context: context, job: job)
+        }
         var args = ["a"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches
         args += ["--", archive.path] + relativePaths
-        return try await run(args, cwd: root, job: job)
+        let result = try await run(args, cwd: root, job: job)
+        if !renamed.isEmpty {
+            try await renameItems(renamed.map { ($1, $0) }, in: archive, context: context, job: job)
+        }
+        return result
     }
 
     /// Replaces (or adds) the item at `pathInArchive` with the contents of `file`.
     /// Used to write a modified nested archive back into its parent archive: the
     /// caller repeats this level by level for deeper nesting.
     @discardableResult
-    public func replaceItem(at pathInArchive: String, in archive: URL, with file: URL,
+    public func replaceItem(at pathInArchive: String, archivePath: String? = nil, in archive: URL, with file: URL,
                             context: UpdateContext = UpdateContext(), job: JobController? = nil) async throws -> CommandResult {
         let fm = FileManager.default
         let clean = pathInArchive.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
@@ -302,16 +313,33 @@ public final class SevenZipEngine: @unchecked Sendable {
         let target = stage.appendingPathComponent(clean)
         try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
         try fm.copyItem(at: file, to: target)
-        return try await update(archive: archive, root: stage, relativePaths: [clean], context: context, job: job)
+        return try await update(archive: archive, root: stage, relativePaths: [clean],
+                                archivePaths: archivePath.map { [$0] }, context: context, job: job)
     }
 
     // MARK: Delete / Rename
 
+    /// Deletes items (paths as 7zz lists them).
     @discardableResult
     public func delete(items: [String], from archive: URL, context: UpdateContext = UpdateContext(),
                        job: JobController? = nil) async throws -> CommandResult {
         guard !items.isEmpty else { return CommandResult(exitCode: 0, output: "", errorOutput: "") }
-        let args = ["d"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches + ["--", archive.path] + items
+        // `d` drops "./" from its arguments and then matches nothing: rename such items first.
+        let plain = items.map(ListingParser.normalize)
+        let renamed = zip(items, plain).filter { $0 != $1 }
+        if !renamed.isEmpty {
+            try await renameItems(renamed, in: archive, context: context, job: job)
+        }
+        let args = ["d"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches + ["--", archive.path] + plain
+        return try await run(args, job: job)
+    }
+
+    /// One `rn` for several (old, new) pairs.
+    @discardableResult
+    private func renameItems(_ pairs: [(String, String)], in archive: URL, context: UpdateContext,
+                             job: JobController?) async throws -> CommandResult {
+        let args = ["rn"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches
+            + ["--", archive.path] + pairs.flatMap { [$0.0, $0.1] }
         return try await run(args, job: job)
     }
 

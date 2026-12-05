@@ -94,6 +94,22 @@ final class ParserTests: XCTestCase {
         XCTAssertEqual(l.root.size, 13)
     }
 
+    func testRawPaths() {
+        XCTAssertEqual(ListingParser.normalize("./a//b/"), "a/b")
+        XCTAssertEqual(ListingParser.normalize("/a/./b"), "a/b")
+        XCTAssertEqual(ListingParser.normalize("a\\b"), "a/b")
+        XCTAssertEqual(ListingParser.normalize("."), "")
+        XCTAssertEqual(ListingParser.rawPrefix("./a/b/c.txt", components: 2), "./a/b")
+        XCTAssertEqual(ListingParser.rawPrefix("/a/./b", components: 1), "/a")
+        XCTAssertEqual(ListingParser.rawPrefix("a/b", components: 2), "a/b")
+
+        let text = "----------\nPath = .\nFolder = +\n\nPath = ./x/y.txt\nFolder = -\nSize = 1\n\n"
+        let l = ListingParser.parse(text)
+        XCTAssertEqual(l.entries.map(\.path), ["x/y.txt"])
+        XCTAssertEqual(l.node(at: "x")?.archivePath, "./x")
+        XCTAssertEqual(l.node(at: "x/y.txt")?.archivePath, "./x/y.txt")
+    }
+
     func testSizeFormat() {
         XCTAssertEqual(SizeFormat.switchValue(64 << 20), "64m")
         XCTAssertEqual(SizeFormat.switchValue(1 << 30), "1g")
