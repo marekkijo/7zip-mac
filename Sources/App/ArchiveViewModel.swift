@@ -890,6 +890,10 @@ final class ArchiveViewModel: ObservableObject {
                 ? dest.deletingLastPathComponent().appendingPathComponent(".7zm-staging-\(UUID().uuidString)", isDirectory: true) : nil
             let target = staging ?? (rootName != nil ? dest.deletingLastPathComponent() : finalFolder)
             defer { if let staging { try? fm.removeItem(at: staging) } }
+            // Top-level items the extraction writes into `target` (for quarantine).
+            let names: Set<String>? = settings.pathMode == .noPaths ? []
+                : all ? listing.map { Set($0.root.children.map(\.name)) } : Set(request.selection.map(\.name))
+            let snapshot = staging == nil ? await Quarantine.snapshot(for: rootArchiveURL, of: target, names: names) : nil
             do {
                 let result = try await withPassword(title: String(localized: "Extracting \(archiveName)…"), kind: .extracting,
                                                     totals: .ofNodes(request.selection, listing: listing)) { pw, c in
@@ -910,8 +914,7 @@ final class ArchiveViewModel: ObservableObject {
                     try fm.moveItem(at: staging.appendingPathComponent(rootName, isDirectory: true), to: finalFolder)
                     Quarantine.propagateRecursively(from: rootArchiveURL, to: finalFolder)
                 } else {
-                    Quarantine.propagate(from: rootArchiveURL, result: result, destination: target,
-                                         stripPrefix: all || settings.pathMode != .fullPaths ? "" : request.baseFolder)
+                    await Quarantine.propagate(from: rootArchiveURL, since: snapshot)
                 }
                 if result.hasWarnings {
                     Prompts.showError(SevenZipError.failed(code: 1, message: String(localized: "Completed with warnings:\n") +
@@ -1110,8 +1113,9 @@ final class ArchiveViewModel: ObservableObject {
     func extractForDrag(_ node: ArchiveNode, into folder: URL) async throws {
         let base = node.parent?.path ?? ""
         let mode = dragOverwriteMode ?? AppSettings.lastOverwriteMode
-        let r = try await withPassword(title: String(localized: "Copying \(node.name)…"), kind: .extracting,
-                                       totals: .ofNodes([node], listing: listing)) { pw, c in
+        let snapshot = await Quarantine.snapshot(for: rootArchiveURL, of: folder, names: [node.name])
+        try await withPassword(title: String(localized: "Copying \(node.name)…"), kind: .extracting,
+                               totals: .ofNodes([node], listing: listing)) { pw, c in
             c.onOverwriteAnswer = { [weak self] answer in
                 switch answer {
                 case .yesToAll: self?.dragOverwriteMode = .overwrite
@@ -1123,7 +1127,7 @@ final class ArchiveViewModel: ObservableObject {
             return try await self.engine.extractRelative(archive: self.archiveURL, items: self.itemArgs([node]), baseFolder: base,
                                                          to: folder, overwrite: mode, password: pw, job: c.job)
         }
-        Quarantine.propagate(from: rootArchiveURL, result: r, destination: folder, stripPrefix: base)
+        await Quarantine.propagate(from: rootArchiveURL, since: snapshot)
     }
 
     // MARK: Checksums

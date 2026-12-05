@@ -69,7 +69,8 @@ enum QuickActions {
             do {
                 try await OperationController.run(title: String(localized: "Extracting \(archive.lastPathComponent)…"), parent: nil,
                                                   kind: .extracting, path: archive.path) { c in
-                    if let l = try? await engine.list(archive: archive) { c.setTotals(.ofListing(l)) }
+                    var listing = try? await engine.list(archive: archive)
+                    if let l = listing { c.setTotals(.ofListing(l)) }
                     let parent = archive.deletingLastPathComponent()
                     var dest = parent
                     var eliminateRoot = false
@@ -78,10 +79,11 @@ enum QuickActions {
                         dest = parent.appendingPathComponent(base, isDirectory: true)
                         // Eliminate duplication of root folder ("foo.zip" containing only "foo/").
                         if AppSettings.eliminateDuplicateRoot {
-                            let listing = try await retryingPassword(c, &password) { pw in
+                            let l = try await retryingPassword(c, &password) { pw in
                                 try await engine.list(archive: archive, password: pw, job: c.job)
                             }
-                            eliminateRoot = listing.singleRootFolderName == base
+                            listing = l
+                            eliminateRoot = l.singleRootFolderName == base
                         }
                     }
                     let folder = dest
@@ -99,20 +101,23 @@ enum QuickActions {
                             try FileManager.default.moveItem(at: staging.appendingPathComponent(folder.lastPathComponent), to: unique)
                             Quarantine.propagateRecursively(from: archive, to: unique)
                         } else {
-                            let r = try await retryingPassword(c, &password) { pw in
+                            let snapshot = await Quarantine.snapshot(for: archive, of: unique, names: nil)
+                            _ = try await retryingPassword(c, &password) { pw in
                                 try await engine.extract(archive: archive, to: unique, pathMode: .fullPaths,
                                                          overwrite: .ask, password: pw, job: c.job)
                             }
-                            Quarantine.propagate(from: archive, result: r, destination: unique)
+                            await Quarantine.propagate(from: archive, since: snapshot)
                         }
                         return
                     }
                     let target = eliminateRoot ? parent : dest
-                    let r = try await retryingPassword(c, &password) { pw in
+                    let snapshot = await Quarantine.snapshot(for: archive, of: target,
+                                                             names: listing.map { Set($0.root.children.map(\.name)) })
+                    _ = try await retryingPassword(c, &password) { pw in
                         try await engine.extract(archive: archive, to: target, pathMode: .fullPaths,
                                                  overwrite: .ask, password: pw, job: c.job)
                     }
-                    Quarantine.propagate(from: archive, result: r, destination: target)
+                    await Quarantine.propagate(from: archive, since: snapshot)
                 }
             } catch {
                 Prompts.showError(error, title: String(localized: "Cannot extract \(archive.lastPathComponent)"), window: nil)

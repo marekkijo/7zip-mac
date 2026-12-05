@@ -30,34 +30,20 @@ enum Quarantine {
         _ = value.withUnsafeBytes { setxattr(file.path, attribute, $0.baseAddress, value.count, 0, 0) }
     }
 
-    /// Paths 7-Zip reported as extracted (-bb1: "- path"), relative to the output folder.
-    static func extractedPaths(_ result: CommandResult) -> [String] {
-        result.output.split(whereSeparator: \.isNewline).compactMap { raw in
-            // Progress output ("  0%\u{8}\u{8}…") can precede the name on the same line.
-            let line = raw.split(separator: "\u{8}", omittingEmptySubsequences: false).last.map(String.init) ?? ""
-            let t = line.drop(while: { $0 == " " })
-            return t.hasPrefix("- ") ? String(t.dropFirst(2)) : nil
-        }
+    /// Before extracting into `folder`: what is there now, or nil if the archive
+    /// passes no quarantine on. `names` are the top-level items the extraction
+    /// writes (nil = unknown: the whole folder is recorded).
+    static func snapshot(for archive: URL, of folder: URL, names: Set<String>?) async -> FolderSnapshot? {
+        guard value(of: archive) != nil else { return nil }
+        return await Task.detached(priority: .userInitiated) { FolderSnapshot(of: folder, names: names) }.value
     }
 
-    /// Marks the files of an extraction into `destination`; `stripPrefix` removes
-    /// a leading archive folder (selection extracted relative to it).
-    static func propagate(from archive: URL, result: CommandResult, destination: URL, stripPrefix: String = "") {
-        guard let v = value(of: archive) else { return }
-        let prefix = stripPrefix.isEmpty ? "" : stripPrefix.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/"
-        for p in extractedPaths(result) {
-            var rel = p
-            if !prefix.isEmpty {
-                guard rel.hasPrefix(prefix) else { continue }
-                rel = String(rel.dropFirst(prefix.count))
-            }
-            var file = destination.appendingPathComponent(rel)
-            // "Extract without paths": files land directly in the destination.
-            if !FileManager.default.fileExists(atPath: file.path) {
-                file = destination.appendingPathComponent((rel as NSString).lastPathComponent)
-            }
-            apply(v, to: file)
-        }
+    /// Marks what the extraction created or replaced since `snapshot`, under
+    /// whatever name it got (auto rename), and nothing else.
+    static func propagate(from archive: URL, since snapshot: FolderSnapshot?) async {
+        guard let snapshot, let v = value(of: archive) else { return }
+        let files = await Task.detached(priority: .userInitiated) { snapshot.changes() }.value
+        for f in files { apply(v, to: f) }
     }
 
     /// Marks `url` and everything inside it (a folder created by the extraction).

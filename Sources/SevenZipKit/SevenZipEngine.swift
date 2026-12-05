@@ -196,7 +196,7 @@ public final class SevenZipEngine: @unchecked Sendable {
         case .this: break
         }
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
-        // -bb1 lists the extracted files ("- path"), used to propagate quarantine.
+        // -bb1 lists the extracted files ("- path").
         var args = [pathMode == .fullPaths ? "x" : "e"] + Self.commonSwitches + ["-bb1", "-spd", "-o\(destination.path)"]
             + readSwitches(archive)
         if let s = overwrite.switchArgument { args.append(s) }

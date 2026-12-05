@@ -256,6 +256,38 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(read(a), "hello")
     }
 
+    func testSnapshotFindsAutoRenamedFiles() async throws {
+        let arc = try await makeArchive()
+        let out = dir.appendingPathComponent("snap")
+        try await engine.extract(archive: arc, to: out)
+        let base = out.appendingPathComponent("src")
+        func names(_ urls: [URL]) -> Set<String> {
+            Set(urls.map { String($0.path.dropFirst(out.path.count + 1)) })
+        }
+
+        // Auto rename: only the new copy is reported, not the file 7zz reported (-bb1).
+        var snap = FolderSnapshot(of: out, names: ["src"])
+        try await engine.extract(archive: arc, items: ["src/a.txt"], to: out, overwrite: .renameExtracted)
+        XCTAssertEqual(names(snap.changes()), ["src/a_1.txt"])
+
+        // Rename existing: the new file, not the moved old one.
+        snap = FolderSnapshot(of: out, names: ["src"])
+        try await engine.extract(archive: arc, items: ["src/a.txt"], to: out, overwrite: .renameExisting)
+        XCTAssertEqual(names(snap.changes()), ["src/a.txt"])
+
+        // Overwrite, a new folder, and the same through FileMerger (extractRelative).
+        snap = FolderSnapshot(of: out, names: ["src"])
+        try await engine.extract(archive: arc, items: ["src/sub/b.txt"], to: out, overwrite: .overwrite)
+        try fm.removeItem(at: base.appendingPathComponent("sub/deeper"))
+        try await engine.extract(archive: arc, items: ["src/sub/deeper"], to: out, overwrite: .overwrite)
+        XCTAssertEqual(names(snap.changes()), ["src/sub/b.txt", "src/sub/deeper", "src/sub/deeper/c.txt"])
+
+        snap = FolderSnapshot(of: base, names: ["a.txt"])
+        try await engine.extractRelative(archive: arc, items: ["src/a.txt"], baseFolder: "src", to: base,
+                                         overwrite: .renameExtracted)
+        XCTAssertEqual(snap.changes().map(\.lastPathComponent), ["a_3.txt"])
+    }
+
     func testOverwriteAskInteractive() async throws {
         let arc = try await makeArchive()
         let out = dir.appendingPathComponent("ask")

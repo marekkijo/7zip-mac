@@ -152,7 +152,7 @@ final class UnarBackend: @unchecked Sendable {
                                                : failures.prefix(30).joined(separator: "\n")
                 throw SevenZipError.failed(code: 2, message: message)
             }
-            // 7zz -bb1 style "- path" lines (quarantine propagation reads them).
+            // 7zz -bb1 style "- path" lines.
             return CommandResult(exitCode: 0, output: listed.map { "- " + $0 }.joined(separator: "\n"), errorOutput: "")
         }
     }
