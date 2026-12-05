@@ -941,10 +941,7 @@ final class ArchiveViewModel: ObservableObject {
                 } else {
                     await Quarantine.propagate(from: rootArchiveURL, since: snapshot)
                 }
-                if result.hasWarnings {
-                    Prompts.showError(SevenZipError.failed(code: 1, message: String(localized: "Completed with warnings:\n") +
-                        Self.summary(result)), title: String(localized: "Warnings"), window: window)
-                }
+                if result.hasWarnings { Self.showWarnings(Self.summary(result), window: window) }
                 if settings.openFolderWhenDone {
                     NSWorkspace.shared.activateFileViewerSelecting([finalFolder])
                 }
@@ -952,6 +949,12 @@ final class ArchiveViewModel: ObservableObject {
                 Prompts.showError(error, title: String(localized: "Extraction failed"), window: window)
             }
         }
+    }
+
+    /// "Completed with warnings" after an extraction that exited with code 1.
+    static func showWarnings(_ summary: String, window: NSWindow?) {
+        Prompts.showError(SevenZipError.failed(code: 1, message: String(localized: "Completed with warnings:\n") + summary),
+                          title: String(localized: "Warnings"), window: window)
     }
 
     static func summary(_ r: CommandResult) -> String {
@@ -1145,16 +1148,20 @@ final class ArchiveViewModel: ObservableObject {
     /// Answer "… to All" given in the replace dialog during the current drag: the
     /// other dragged items use it too. Reset when a new drag starts.
     var dragOverwriteMode: OverwriteMode?
+    /// Warnings of the current drag's items, shown once after the last one.
+    var dragWarnings: [String] = []
+    var dragPending = 0
 
     /// Used by drag-out file promises: extracts `node` into `folder`. Name conflicts
     /// are handled as in Extract: the overwrite mode last chosen there (by default,
     /// ask with Replace / Skip / Auto Rename and "to All").
-    func extractForDrag(_ node: ArchiveNode, into folder: URL) async throws {
+    @discardableResult
+    func extractForDrag(_ node: ArchiveNode, into folder: URL) async throws -> CommandResult {
         let base = node.parent?.path ?? ""
         let mode = dragOverwriteMode ?? AppSettings.lastOverwriteMode
         let snapshot = await Quarantine.snapshot(for: rootArchiveURL, of: folder, names: [node.name])
-        try await withPassword(title: String(localized: "Copying \(node.name)…"), kind: .extracting,
-                               totals: .ofNodes([node], listing: listing)) { pw, c in
+        let r = try await withPassword(title: String(localized: "Copying \(node.name)…"), kind: .extracting,
+                                       totals: .ofNodes([node], listing: listing)) { pw, c in
             c.onOverwriteAnswer = { [weak self] answer in
                 switch answer {
                 case .yesToAll: self?.dragOverwriteMode = .overwrite
@@ -1167,6 +1174,7 @@ final class ArchiveViewModel: ObservableObject {
                                                          to: folder, overwrite: mode, password: pw, job: c.job)
         }
         await Quarantine.propagate(from: rootArchiveURL, since: snapshot)
+        return r
     }
 
     // MARK: Checksums

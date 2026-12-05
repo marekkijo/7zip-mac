@@ -295,6 +295,7 @@ struct ArchiveTableView: NSViewRepresentable {
         func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession, willBeginAt screenPoint: NSPoint,
                        forRowIndexes rowIndexes: IndexSet) {
             model.dragOverwriteMode = nil
+            model.dragWarnings = []
         }
 
         nonisolated func filePromiseProvider(_ provider: NSFilePromiseProvider, fileNameForType fileType: String) -> String {
@@ -308,14 +309,25 @@ struct ArchiveTableView: NSViewRepresentable {
             Task { @MainActor in
                 // One item at a time, so an answer "to All" in the replace dialog applies to the rest.
                 let previous = self.dragTail
+                let model = self.model
+                model.dragPending += 1
                 let task = Task { @MainActor in
                     await previous?.value
-                    guard let node = self.model.listing?.node(at: path) else {
+                    defer {
+                        // Warnings of all items in one alert, after the last one.
+                        model.dragPending -= 1
+                        if model.dragPending == 0, !model.dragWarnings.isEmpty {
+                            ArchiveViewModel.showWarnings(model.dragWarnings.joined(separator: "\n"), window: model.window)
+                            model.dragWarnings = []
+                        }
+                    }
+                    guard let node = model.listing?.node(at: path) else {
                         completionHandler(SevenZipError.failed(code: 0, message: String(localized: "Item not found")))
                         return
                     }
                     do {
-                        try await self.model.extractForDrag(node, into: url.deletingLastPathComponent())
+                        let r = try await model.extractForDrag(node, into: url.deletingLastPathComponent())
+                        if r.hasWarnings { model.dragWarnings.append(ArchiveViewModel.summary(r)) }
                         completionHandler(nil)
                     } catch {
                         completionHandler(error)
