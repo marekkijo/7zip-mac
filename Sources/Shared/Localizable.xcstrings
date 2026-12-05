@@ -76053,6 +76053,16 @@
         }
       }
     },
+    "These files are not in the archive, so they were kept:\n": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tych plików nie ma w archiwum, więc zostały zachowane:\n"
+          }
+        }
+      }
+    },
     "This app is free and made in spare time. If it saves you time, you can support its development with a tip. This message is shown only once.": {
       "localizations": {
         "pl": {

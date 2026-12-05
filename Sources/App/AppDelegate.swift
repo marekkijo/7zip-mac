@@ -203,15 +203,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 Prompts.showError(SevenZipError.failed(code: 1, message: ArchiveViewModel.summary(result)),
                                   title: String(localized: "Compression finished with warnings"), window: nil)
             }
+            let produced = options.volumeSize != nil ? URL(fileURLWithPath: archive.path + ".001") : archive
             if options.deleteAfterCompression {
                 if result.hasWarnings {
                     Prompts.showError(SevenZipError.failed(code: 1, message: String(localized: "The original files were kept because compression finished with warnings.")),
                                       title: String(localized: "Files not deleted"), window: nil)
                 } else {
-                    Self.removeSources(files)
+                    // Remove only what is in the archive now (Freshen skips new files).
+                    let listing = try? await engine.list(archive: produced, password: options.password)
+                    let stored = await Task.detached {
+                        listing?.storedSources(files, pathMode: options.pathMode) ?? []
+                    }.value
+                    Self.removeSources(stored)
+                    let kept = files.filter { !stored.contains($0) }
+                    if !kept.isEmpty {
+                        Prompts.showError(SevenZipError.failed(code: 0, message: String(localized: "These files are not in the archive, so they were kept:\n") +
+                                          kept.map(\.lastPathComponent).joined(separator: "\n")),
+                                          title: String(localized: "Files not deleted"), window: nil)
+                    }
                 }
             }
-            let produced = options.volumeSize != nil ? URL(fileURLWithPath: archive.path + ".001") : archive
             if email, let service = NSSharingService(named: .composeEmail), service.canPerform(withItems: [produced]) {
                 // "Compress and email…"
                 service.perform(withItems: [produced])
