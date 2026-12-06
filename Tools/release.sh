@@ -5,7 +5,10 @@
 #   Tools/release.sh <full|lite> <icon-set> [version]
 #   Tools/release.sh full graphite 1.0.0
 #
-# Output: dist/7-Zip-<icon-set>.dmg (Full) or dist/7-Zip-<icon-set>-lite.dmg (Lite).
+# Output: dist/7-Zip.dmg and dist/7-Zip-lite.dmg for the default Graphite set,
+# dist/7-Zip-<icon-set>.dmg and dist/7-Zip-<icon-set>-lite.dmg for the others.
+# The DMG has the app icon as its volume icon and a laid-out window (background
+# from Tools/make_dmg_background.swift); the layout needs Finder (AppleScript).
 # The version comes from the git tag path of the release, so file names stay the
 # same across versions and README links can use releases/latest/download/<file>.
 #
@@ -32,6 +35,7 @@ fi
 
 NAME="7-Zip-${SET}${SUFFIX}"
 DERIVED="build/release/${NAME}"
+[ "$SET" = graphite ] && NAME="7-Zip${SUFFIX}"
 DIST="dist"
 mkdir -p "$DIST"
 
@@ -47,14 +51,64 @@ xcodebuild "$@" clean build
 APP="$DERIVED/Build/Products/$CONFIG/7-Zip.app"
 codesign --verify --deep --strict "$APP"
 
-# DMG: the app plus a link to /Applications to drag it onto.
+# DMG: the app plus a link to /Applications to drag it onto, in a laid-out window.
 STAGE="$(mktemp -d)"
-trap 'rm -rf "$STAGE"' EXIT
+WORK="$(mktemp -d)"
+MOUNT=""
+cleanup() {
+    [ -n "$MOUNT" ] && hdiutil detach "$MOUNT" -force >/dev/null 2>&1 || true
+    rm -rf "$STAGE" "$WORK"
+}
+trap cleanup EXIT
 ditto "$APP" "$STAGE/7-Zip.app"
 ln -s /Applications "$STAGE/Applications"
+mkdir "$STAGE/.background"
+swift Tools/make_dmg_background.swift "$WORK/bg.png" 1
+swift Tools/make_dmg_background.swift "$WORK/bg@2x.png" 2
+tiffutil -cathidpicheck "$WORK/bg.png" "$WORK/bg@2x.png" -out "$STAGE/.background/background.tiff"
+
+VOLNAME="7-Zip"
+# Room for Finder's .DS_Store.
+SIZE=$(( $(du -sm "$STAGE" | cut -f1) + 20 ))
+hdiutil create -volname "$VOLNAME" -srcfolder "$STAGE" -fs HFS+ -format UDRW -size "${SIZE}m" -ov "$WORK/rw.dmg"
+MOUNT="$(hdiutil attach "$WORK/rw.dmg" -readwrite -noverify -noautoopen | awk -F'\t' '/\/Volumes\//{print $NF}')"
+SetFile -a V "$MOUNT/.background"
+# Window: 660 x 400 pt, icons 128 pt, app left, Applications right (as drawn on the background).
+if ! osascript <<APPLESCRIPT
+tell application "Finder"
+    -- By path: another volume named 7-Zip may be mounted.
+    tell folder (POSIX file "$MOUNT" as alias)
+        open
+        set current view of container window to icon view
+        set toolbar visible of container window to false
+        set statusbar visible of container window to false
+        set the bounds of container window to {200, 120, 860, 548}
+        set opts to the icon view options of container window
+        set arrangement of opts to not arranged
+        set icon size of opts to 128
+        set text size of opts to 13
+        set background picture of opts to file ".background:background.tiff"
+        set position of item "7-Zip.app" of container window to {165, 175}
+        set position of item "Applications" of container window to {495, 175}
+        update without registering applications
+        delay 1
+        close
+    end tell
+end tell
+APPLESCRIPT
+then
+    echo "warning: Finder layout failed (Automation permission for Finder?); the DMG window is not laid out"
+fi
+# Volume icon, added after the layout (Finder removes it while laying out).
+cp "$APP/Contents/Resources/AppIcon.icns" "$MOUNT/.VolumeIcon.icns"
+SetFile -a V "$MOUNT/.VolumeIcon.icns"
+SetFile -a C "$MOUNT"
+sync
+hdiutil detach "$MOUNT" >/dev/null
+MOUNT=""
 DMG="$DIST/${NAME}.dmg"
 rm -f "$DMG"
-hdiutil create -volname "7-Zip" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
+hdiutil convert "$WORK/rw.dmg" -format UDZO -imagekey zlib-level=9 -o "$DMG"
 
 if [ -n "$SIGN_IDENTITY" ]; then
     codesign --force --sign "$SIGN_IDENTITY" --timestamp "$DMG"
