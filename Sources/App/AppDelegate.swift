@@ -39,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(windowWillClose(_:)),
                                                name: NSWindow.willCloseNotification, object: nil)
         RarHelp.refreshAvailability()
+        QuickLookCache.resetIfTypesChanged()
         #if DEBUG
         SelfTest.runIfRequested()
         if ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] != nil { return }
