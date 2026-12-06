@@ -49,9 +49,14 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
 
     private func restoreFrame() {
         guard let window, let saved = UserDefaults.standard.string(forKey: Self.frameKey) else { return }
-        var frame = NSRectFromString(saved)
+        let frame = NSRectFromString(saved)
         guard frame.width >= window.minSize.width, frame.height >= window.minSize.height else { return }
-        // Keep it on a connected screen (a display may have been unplugged).
+        window.setFrame(Self.onScreen(frame), display: false)
+    }
+
+    /// `frame` moved onto a connected screen (a display may have been unplugged).
+    static func onScreen(_ frame: NSRect) -> NSRect {
+        var frame = frame
         let screen = NSScreen.screens.first { $0.visibleFrame.intersects(frame) } ?? NSScreen.main
         if let visible = screen?.visibleFrame {
             frame.size.width = min(frame.width, visible.width)
@@ -59,7 +64,18 @@ final class ArchiveWindowController: NSWindowController, NSToolbarDelegate, NSMe
             frame.origin.x = min(max(frame.minX, visible.minX), visible.maxX - frame.width)
             frame.origin.y = min(max(frame.minY, visible.minY), visible.maxY - frame.height)
         }
-        window.setFrame(frame, display: false)
+        return frame
+    }
+
+    /// Opening the archive again: show the window wherever it went.
+    func bringToFront() {
+        guard let window else { return }
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        if !window.styleMask.contains(.fullScreen) {
+            let frame = Self.onScreen(window.frame)
+            if frame != window.frame { window.setFrame(frame, display: false) }
+        }
+        showWindow(nil)
     }
 
     override func showWindow(_ sender: Any?) {

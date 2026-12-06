@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import AppKit
+import os
 import SevenZipKit
 
 /// Read-only (viewer) NSDocument for an archive. The archive is never loaded
@@ -32,7 +33,12 @@ final class ArchiveDocument: NSDocument {
     }
 
     override func makeWindowControllers() {
-        guard let url = fileURL, let engine = try? SevenZipEngine.located() else { return }
+        guard let url = fileURL, let engine = try? SevenZipEngine.located() else {
+            // Don't keep a document without a window: opening the file again would show nothing.
+            ArchiveDocumentController.log.error("No window for \(self.fileURL?.path ?? "-", privacy: .private): 7zz not found")
+            DispatchQueue.main.async { self.close() }
+            return
+        }
         let model = ArchiveViewModel(archiveURL: url, engine: engine)
         model.document = self
         self.model = model
@@ -95,8 +101,12 @@ final class ArchiveDocument: NSDocument {
 /// here: checksum files go to the verification report, never to an archive window.
 @MainActor
 final class ArchiveDocumentController: NSDocumentController {
+    /// Console: subsystem com.marekkijo.SevenZipManager, category "open".
+    nonisolated static let log = Logger(subsystem: "com.marekkijo.SevenZipManager", category: "open")
+
     override func openDocument(withContentsOf url: URL, display displayDocument: Bool,
                                completionHandler: @escaping (NSDocument?, Bool, Error?) -> Void) {
+        Self.log.notice("Open \(url.path, privacy: .private)")
         AppDelegate.shared?.openedFiles = true
         if FinderMenuSettings.isChecksumFile(url), SevenZipEngine.openType(for: url) == nil {
             AppDelegate.shared?.verifyChecksumFiles([url])
@@ -109,6 +119,28 @@ final class ArchiveDocumentController: NSDocumentController {
             completionHandler(nil, false, nil)
             return
         }
-        super.openDocument(withContentsOf: url, display: displayDocument, completionHandler: completionHandler)
+        if displayDocument, let open = document(for: url) as? ArchiveDocument {
+            if let wc = open.windowControllers.first as? ArchiveWindowController {
+                // Already open: bring its window forward, even when minimized, hidden or off screen.
+                Self.log.notice("Already open, showing its window")
+                if NSApp.isHidden { NSApp.unhide(nil) }
+                wc.bringToFront()
+                NSApp.activate()
+                completionHandler(open, true, nil)
+                return
+            }
+            // A document left without a window would swallow every later open of the file.
+            Self.log.error("Open document without a window, opening it again")
+            open.close()
+        }
+        super.openDocument(withContentsOf: url, display: displayDocument) { doc, wasOpen, error in
+            if let error {
+                Self.log.error("Open failed: \(error.localizedDescription, privacy: .public)")
+            } else if displayDocument, let doc {
+                if doc.windowControllers.isEmpty { Self.log.error("Opened without a window") }
+                NSApp.activate()
+            }
+            completionHandler(doc, wasOpen, error)
+        }
     }
 }
