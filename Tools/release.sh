@@ -120,4 +120,7 @@ if [ -n "$NOTARY_KEY_PATH" ] && [ -n "$NOTARY_KEY_ID" ] && [ -n "$NOTARY_ISSUER_
     xcrun stapler staple "$DMG"
     spctl --assess --type open --context context:primary-signature -v "$DMG"
 fi
+# File icon in Finder (an extended attribute, outside the signed and stapled data).
+xcrun swift Tools/set_file_icon.swift "$APP/Contents/Resources/AppIcon.icns" "$DMG" \
+    || echo "warning: could not set the DMG file icon"
 echo "Built $DMG"
