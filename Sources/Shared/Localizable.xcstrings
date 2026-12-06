@@ -4063,6 +4063,16 @@
         }
       }
     },
+    "After extracting a whole archive:": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po wypakowaniu całego archiwum:"
+          }
+        }
+      }
+    },
     "All files": {
       "localizations": {
         "af": {
@@ -4613,6 +4623,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wszystkie pliki są poprawne"
+          }
+        }
+      }
+    },
+    "All files were extracted. The archive will be moved to the Trash.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie pliki zostały wypakowane. Archiwum zostanie przeniesione do Kosza."
           }
         }
       }
@@ -7833,6 +7853,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "覆寫前先詢問我"
+          }
+        }
+      }
+    },
+    "Ask whether to delete it": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pytaj, czy je usunąć"
           }
         }
       }
@@ -13523,6 +13553,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "找不到完整檔案的其他部分"
+          }
+        }
+      }
+    },
+    "Cannot move “%@” to the Trash": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można przenieść „%@” do Kosza"
           }
         }
       }
@@ -27163,6 +27203,16 @@
         }
       }
     },
+    "Delete Archive": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń archiwum"
+          }
+        }
+      }
+    },
     "Delete Permanently": {
       "localizations": {
         "pl": {
@@ -27473,6 +27523,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usuń zaznaczone elementy (⌘⌫)"
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunąć „%@”?"
           }
         }
       }
@@ -44985,6 +45045,26 @@
         }
       }
     },
+    "Keep": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowaj"
+          }
+        }
+      }
+    },
+    "Keep the archive": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowaj archiwum"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "af": {
@@ -47805,6 +47885,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zmodyfikowany: %@"
+          }
+        }
+      }
+    },
+    "Move the archive to the Trash": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieś archiwum do Kosza"
           }
         }
       }
@@ -51449,6 +51539,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oficjalny 7-Zip (7zz)"
+          }
+        }
+      }
+    },
+    "Only when the whole archive was extracted without errors or warnings. Split and nested archives are always kept.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylko gdy całe archiwum zostało wypakowane bez błędów i ostrzeżeń. Archiwa dzielone i zagnieżdżone są zawsze zachowywane."
           }
         }
       }
