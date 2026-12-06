@@ -199,6 +199,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // so 7zz's -sdel (always permanent) is not used.
         var engineOptions = options
         engineOptions.deleteAfterCompression = false
+        engineOptions.excludedJunk = AppSettings.excludedJunk
         do {
             let result = try await OperationController.run(title: String(localized: "Compressing \(archive.lastPathComponent)…"), parent: nil,
                                                            kind: .compressing, path: archive.path) { c in

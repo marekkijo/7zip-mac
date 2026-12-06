@@ -32,6 +32,19 @@ enum DeleteMode: String, CaseIterable, Identifiable {
     }
 }
 
+/// Which macOS junk files are left out when compressing.
+enum JunkFilesMode: String, CaseIterable, Identifiable {
+    case skipAll, choose, includeAll
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .skipAll: return String(localized: "Skip all")
+        case .choose: return String(localized: "Skip selected")
+        case .includeAll: return String(localized: "Include everything")
+        }
+    }
+}
+
 /// UserDefaults-backed app settings.
 enum AppSettings {
     private static let d = UserDefaults.standard
@@ -51,6 +64,32 @@ enum AppSettings {
         static let warnBeforePermanentDelete = "WarnBeforePermanentDelete"
         static let autoUpdateEasy = "AutoUpdateEasyArchives"
         static let autoUpdateFullRepack = "AutoUpdateFullRepackArchives"
+        static let junkFilesMode = "MacJunkFilesMode"
+        static let junkFilesSkipped = "MacJunkFilesSkipped"
+    }
+
+    /// What happens to .DS_Store and similar files when compressing.
+    static var junkFilesMode: JunkFilesMode {
+        get { JunkFilesMode(rawValue: d.string(forKey: Key.junkFilesMode) ?? "") ?? .includeAll }
+        set { d.set(newValue.rawValue, forKey: Key.junkFilesMode) }
+    }
+
+    /// The junk files skipped in `.choose` mode (all by default).
+    static var junkFilesSkipped: Set<MacJunk> {
+        get {
+            guard let raw = d.stringArray(forKey: Key.junkFilesSkipped) else { return Set(MacJunk.allCases) }
+            return Set(raw.compactMap(MacJunk.init(rawValue:)))
+        }
+        set { d.set(newValue.map(\.rawValue).sorted(), forKey: Key.junkFilesSkipped) }
+    }
+
+    /// The junk files to leave out of a new or updated archive, per the settings above.
+    static var excludedJunk: [MacJunk] {
+        switch junkFilesMode {
+        case .skipAll: return MacJunk.allCases
+        case .choose: return MacJunk.allCases.filter(junkFilesSkipped.contains)
+        case .includeAll: return []
+        }
     }
 
     /// Write edited files back without asking: zip, tar, wim, non-solid 7z.
@@ -198,6 +237,7 @@ enum AppSettings {
     static func saveAddOptions(_ options: AddOptions) {
         var o = options
         o.password = nil
+        o.excludedJunk = []
         if let data = try? JSONEncoder().encode(o) {
             d.set(data, forKey: Key.lastAddOptionsPrefix + o.format.rawValue)
         }

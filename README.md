@@ -86,7 +86,7 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
     <td width="50%"><img src="docs/images/settings-finder-menu.png" alt="Settings: Finder Menu"><br>
       <sub><b>Finder Menu</b>: cascaded or flat, with or without icons, and which items to show.</sub></td>
     <td width="50%"><img src="docs/images/settings-advanced.png" alt="Settings: Advanced"><br>
-      <sub><b>Advanced</b>: write edited files back automatically, Trash or delete after compressing.</sub></td>
+      <sub><b>Advanced</b>: write edited files back automatically, Trash or delete after compressing, skip macOS junk files.</sub></td>
   </tr>
 </table>
 
@@ -296,7 +296,10 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
   - **List:** real file icons; *Ask before adding dropped files*
   - **Advanced:** editing files in archives (auto-update); *Delete files after compression*
     moves the files to the Trash (default, no prompt) or deletes them permanently, with *Warn
-    before deleting* (default on; the warning has *Don't ask again*)
+    before deleting* (default on; the warning has *Don't ask again*); *macOS files when
+    compressing*: `.DS_Store`, `._*`, `__MACOSX`, `.Spotlight-V100`, `.Trashes`, `.fseventsd`,
+    `Icon\r` and similar are kept (*Include everything*, the default, as in 7-Zip), left out of
+    new and updated archives (*Skip all*) or only the chosen ones are left out (*Skip selected*)
 - Temp files go to `<temp>/7-Zip/<process id>/` and are removed when the app quits (after a
   crash, on the next launch).
 

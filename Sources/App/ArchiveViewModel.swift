@@ -1143,6 +1143,7 @@ final class ArchiveViewModel: ObservableObject {
             options.deleteAfterCompression = false
             options.updateMode = .addAndReplace
             options.pathMode = .relative
+            options.excludedJunk = AppSettings.excludedJunk
             // Keep the zip's encryption (the Add dialog's default is ZipCrypto).
             if let m = listing?.zipEncryption { options.encryptionMethod = m }
             do {

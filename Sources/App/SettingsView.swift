@@ -53,6 +53,8 @@ struct SettingsView: View {
     @State private var warnDelete = AppSettings.warnBeforePermanentDelete
     @State private var autoEasy = AppSettings.autoUpdateEasy
     @State private var autoRepack = AppSettings.autoUpdateFullRepack
+    @State private var junkMode = AppSettings.junkFilesMode
+    @State private var junkSkipped = AppSettings.junkFilesSkipped
 
     @State private var icons = FinderMenuSettings.icons(.standard)
     @State private var eliminateRoot = AppSettings.eliminateDuplicateRoot
@@ -274,6 +276,26 @@ struct SettingsView: View {
                 Toggle("Auto-update archives that need a full repack (solid 7z, tar.gz/xz/bz2/zst, gz, xz…)", isOn: $autoRepack)
                     .onChange(of: autoRepack) { _, v in AppSettings.autoUpdateFullRepack = v }
                 Text("When a file you opened from an archive is saved, it is written back to the archive (for an archive inside an archive: all the way up) without asking. Off: you are asked each time.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("macOS files when compressing") {
+                Picker(".DS_Store and similar:", selection: $junkMode) {
+                    ForEach(JunkFilesMode.allCases) { Text($0.title).tag($0) }
+                }
+                .onChange(of: junkMode) { _, v in AppSettings.junkFilesMode = v }
+                if junkMode == .choose {
+                    ForEach(MacJunk.allCases) { item in
+                        Toggle(isOn: Binding(
+                            get: { junkSkipped.contains(item) },
+                            set: { on in
+                                if on { junkSkipped.insert(item) } else { junkSkipped.remove(item) }
+                                AppSettings.junkFilesSkipped = junkSkipped
+                            })) {
+                            Text(item.displayName).font(.body.monospaced())
+                        }
+                    }
+                }
+                Text("Files Finder and Spotlight leave in folders (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Skipped files are not added to new or updated archives.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Delete files after compression") {
