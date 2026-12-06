@@ -177,6 +177,7 @@ struct SettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Support") {
+                LabeledContent("App version:") { Text(Self.appVersion).textSelection(.enabled) }
                 Text("7-Zip for macOS is free. If it is useful to you, you can support its development.")
                     .font(.caption).foregroundStyle(.secondary)
                 HStack {
@@ -187,6 +188,14 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    /// "0.1.0 (1)", as the About panel shows it.
+    static var appVersion: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let short = info["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info["CFBundleVersion"] as? String ?? ""
+        return build.isEmpty ? short : "\(short) (\(build))"
     }
 
     private var extraction: some View {
