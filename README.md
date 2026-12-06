@@ -305,9 +305,12 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 English is the base language. The other languages are those of Windows 7-Zip: wherever the
 app uses the same wording as 7-Zip, the translation comes from 7-Zip's `Lang/*.txt` files
 (GNU LGPL, by the 7-Zip translators). The app's own strings are translated into Polish
-(`Tools/l10n/pl_app.py`), German, French, Spanish, Italian, Brazilian Portuguese, Japanese,
-Simplified Chinese and Russian (`Tools/l10n/app/<code>.json`); in other languages they fall
-back to English. To regenerate the catalog after changing strings:
+(`Tools/l10n/pl_app.py`) and into every other language macOS itself offers: German, French,
+Spanish, Italian, Portuguese (Brazil and Portugal), Dutch, Swedish, Danish, Norwegian, Finnish,
+Czech, Slovak, Croatian, Hungarian, Romanian, Catalan, Turkish, Ukrainian, Russian, Greek,
+Arabic, Hebrew, Hindi, Thai, Vietnamese, Indonesian, Malay, Japanese, Korean and Chinese
+(Simplified and Traditional) (`Tools/l10n/app/<code>.json`). In the remaining 7-Zip languages
+they fall back to English. To regenerate the catalog after changing strings:
 
 ```bash
 xcodebuild -project SevenZipManager.xcodeproj -scheme SevenZipManager -configuration Debug -derivedDataPath build/dbg build
