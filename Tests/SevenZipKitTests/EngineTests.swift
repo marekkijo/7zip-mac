@@ -658,6 +658,28 @@ final class EngineTests: XCTestCase {
         XCTAssertNotNil(l.node(at: String(file.path.drop { $0 == "/" })))
     }
 
+    func testAddSkipsMacJunk() async throws {
+        let folder = dir.appendingPathComponent("junk", isDirectory: true)
+        try fm.createDirectory(at: folder.appendingPathComponent("__MACOSX"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: folder.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        for name in ["keep.txt", ".DS_Store", "._keep.txt", "Icon\r", "sub/.DS_Store", "sub/.hidden", "__MACOSX/x"] {
+            try "j".write(to: folder.appendingPathComponent(name), atomically: false, encoding: .utf8)
+        }
+        for format in [ArchiveFormat.sevenZip, .zip] {
+            let arc = dir.appendingPathComponent("junk.\(format.fileExtension)")
+            var o = AddOptions(format: format)
+            o.excludedJunk = MacJunk.allCases
+            try await engine.add(files: [folder], to: arc, options: o)
+            let names = Set(try await engine.list(archive: arc).entries.map(\.path))
+            XCTAssertEqual(names, ["junk", "junk/keep.txt", "junk/sub", "junk/sub/.hidden"], format.rawValue)
+        }
+        // Nothing skipped without the option.
+        let all = dir.appendingPathComponent("all.7z")
+        try await engine.add(files: [folder], to: all, options: AddOptions())
+        let allCount = try await engine.list(archive: all).entries.count
+        XCTAssertEqual(allCount, 10)
+    }
+
     // MARK: Modify
 
     func testDeleteRenameCreateFolderUpdate() async throws {

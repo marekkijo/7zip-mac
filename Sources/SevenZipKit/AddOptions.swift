@@ -268,6 +268,8 @@ public struct AddOptions: Codable, Equatable, Sendable {
     public var setArchiveTimeToLatest = false
     /// Extra raw parameters, e.g. "-mf=off" (space separated).
     public var extraParameters: String = ""
+    /// macOS files left out of the added folders (an app setting, not saved with the options).
+    public var excludedJunk: [MacJunk] = []
 
     public init(format: ArchiveFormat = .sevenZip) {
         self.format = format
@@ -337,6 +339,7 @@ public struct AddOptions: Codable, Equatable, Sendable {
             if format.supportsHeaderEncryption { args.append(encryptFileNames ? "-mhe=on" : "-mhe=off") }
         }
         if deleteAfterCompression { args.append("-sdel") }
+        args.append(contentsOf: MacJunk.excludeSwitches(excludedJunk))
         args.append(contentsOf: Self.parameterSwitches(extraParameters))
         return args
     }

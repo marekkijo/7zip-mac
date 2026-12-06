@@ -270,6 +270,9 @@ public final class SevenZipEngine: @unchecked Sendable {
         try prepareForUpdate(archive)
         let folder = intoFolder.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         var args = ["a"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + options.switches()
+        if options.excludedJunk.contains(.appleDouble) {
+            args += MacJunk.appleDoubleSwitches(in: files)
+        }
 
         if folder.isEmpty || options.pathMode != .relative {
             // Group by parent directory: 7-Zip stores a relative path for each

@@ -2473,6 +2473,208 @@
         }
       }
     },
+    ".DS_Store and similar:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏.DS_Store وما شابهها:"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store i similars:"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store a podobné:"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store og lignende:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store und Ähnliches:"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store και παρόμοια:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store y similares:"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store ja vastaavat:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store et similaires :"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏.DS_Store וקבצים דומים:"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store और इसी तरह की:"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store i slične:"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store és hasonlók:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store dan sejenisnya:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store e simili:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store などのファイル:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store 및 유사 파일:"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store dan seumpamanya:"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store og lignende:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store en vergelijkbaar:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store i podobne:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store e semelhantes:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store e semelhantes:"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store și similare:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store и подобные:"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store a podobné:"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store och liknande:"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store และไฟล์ที่คล้ายกัน:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store ve benzerleri:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store та подібні:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store và tương tự:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store 等文件："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".DS_Store 等檔案："
+          }
+        }
+      }
+    },
     "1 byte": {
       "localizations": {
         "ar": {
@@ -67631,6 +67833,208 @@
         }
       }
     },
+    "Files Finder and Spotlight leave in folders (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Skipped files are not added to new or updated archives.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملفات يتركها Finder وSpotlight في المجلدات (.DS_Store و._* و__MACOSX و.Spotlight-V100…). لا تُضاف الملفات المتخطاة إلى الأرشيفات الجديدة أو المحدَّثة."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fitxers que el Finder i el Spotlight deixen a les carpetes (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Els fitxers omesos no s'afegeixen als arxius nous o actualitzats."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubory, které Finder a Spotlight nechávají ve složkách (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Vynechané soubory se nepřidávají do nových ani aktualizovaných archivů."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filer, som Finder og Spotlight efterlader i mapper (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Filer, der springes over, føjes ikke til nye eller opdaterede arkiver."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien, die Finder und Spotlight in Ordnern hinterlassen (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Ausgelassene Dateien werden nicht in neue oder aktualisierte Archive aufgenommen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αρχεία που αφήνουν το Finder και το Spotlight στους φακέλους (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Τα αρχεία που παραλείπονται δεν προστίθενται σε νέα ή ενημερωμένα αρχεία συμπίεσης."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos que Finder y Spotlight dejan en las carpetas (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Los archivos omitidos no se añaden a archivos nuevos o actualizados."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiedostot, joita Finder ja Spotlight jättävät kansioihin (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Ohitettuja tiedostoja ei lisätä uusiin tai päivitettäviin arkistoihin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers que Finder et Spotlight laissent dans les dossiers (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Les fichiers ignorés ne sont pas ajoutés aux archives nouvelles ou mises à jour."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קבצים ש-Finder ו-Spotlight משאירים בתיקיות (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). קבצים שדולגו אינם מתווספים לארכיונים חדשים או מעודכנים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वे फ़ाइलें जो Finder और Spotlight फ़ोल्डरों में छोड़ देते हैं (.DS_Store, ._*, __MACOSX, .Spotlight-V100…)। छोड़ी गई फ़ाइलें नए या अपडेट किए जा रहे आर्काइव में नहीं जोड़ी जातीं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datoteke koje Finder i Spotlight ostavljaju u mapama (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Preskočene datoteke ne dodaju se u nove ni ažurirane arhive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fájlok, amelyeket a Finder és a Spotlight a mappákban hagy (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). A kihagyott fájlok nem kerülnek az új vagy frissített archívumokba."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File yang ditinggalkan Finder dan Spotlight di folder (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). File yang dilewati tidak ditambahkan ke arsip baru atau yang diperbarui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File che Finder e Spotlight lasciano nelle cartelle (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). I file omessi non vengono aggiunti agli archivi nuovi o aggiornati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder や Spotlight がフォルダに残すファイル (.DS_Store、._*、__MACOSX、.Spotlight-V100…)。除外したファイルは新規または更新するアーカイブに追加されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder와 Spotlight가 폴더에 남기는 파일(.DS_Store, ._*, __MACOSX, .Spotlight-V100…). 건너뛴 파일은 새 아카이브나 업데이트되는 아카이브에 추가되지 않습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fail yang ditinggalkan oleh Finder dan Spotlight dalam folder (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Fail yang dilangkau tidak ditambah ke arkib baharu atau yang dikemas kini."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filer som Finder og Spotlight etterlater i mapper (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Filer som hoppes over, legges ikke til i nye eller oppdaterte arkiver."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestanden die Finder en Spotlight in mappen achterlaten (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Overgeslagen bestanden worden niet aan nieuwe of bijgewerkte archieven toegevoegd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pliki, które Finder i Spotlight zostawiają w folderach (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Pominięte pliki nie trafiają do nowych ani aktualizowanych archiwów."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficheiros que o Finder e o Spotlight deixam nas pastas (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Os ficheiros ignorados não são adicionados a arquivos novos ou atualizados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos que o Finder e o Spotlight deixam nas pastas (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Os arquivos ignorados não são adicionados a arquivos compactados novos ou atualizados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fișiere pe care Finder și Spotlight le lasă în dosare (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Fișierele omise nu sunt adăugate în arhivele noi sau actualizate."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы, которые Finder и Spotlight оставляют в папках (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Пропущенные файлы не добавляются в новые или обновляемые архивы."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súbory, ktoré Finder a Spotlight nechávajú v priečinkoch (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Vynechané súbory sa nepridávajú do nových ani aktualizovaných archívov."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filer som Finder och Spotlight lämnar i mappar (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Filer som hoppas över läggs inte till i nya eller uppdaterade arkiv."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟล์ที่ Finder และ Spotlight ทิ้งไว้ในโฟลเดอร์ (.DS_Store, ._*, __MACOSX, .Spotlight-V100…) ไฟล์ที่ข้ามจะไม่ถูกเพิ่มลงในไฟล์บีบอัดใหม่หรือที่อัปเดต"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder ve Spotlight'ın klasörlerde bıraktığı dosyalar (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Atlanan dosyalar yeni veya güncellenen arşivlere eklenmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли, які Finder і Spotlight залишають у папках (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Пропущені файли не додаються до нових або оновлюваних архівів."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các tệp mà Finder và Spotlight để lại trong thư mục (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Tệp bị bỏ qua không được thêm vào kho lưu trữ mới hoặc được cập nhật."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder 和 Spotlight 在文件夹中留下的文件（.DS_Store、._*、__MACOSX、.Spotlight-V100…）。跳过的文件不会添加到新建或更新的压缩包中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder 和 Spotlight 留在檔案夾中的檔案（.DS_Store、._*、__MACOSX、.Spotlight-V100⋯）。略過的檔案不會加入新的或更新的封存檔。"
+          }
+        }
+      }
+    },
     "Files and folders": {
       "localizations": {
         "ar": {
@@ -76605,6 +77009,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "在指定的檔案夾中"
+          }
+        }
+      }
+    },
+    "Include everything": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تضمين كل شيء"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclou-ho tot"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahrnout vše"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medtag alt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles einpacken"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συμπερίληψη όλων"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluir todo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sisällytä kaikki"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout inclure"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כלול הכל"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सब कुछ शामिल करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uključi sve"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden belekerül"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sertakan semua"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includi tutto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて含める"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 포함"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sertakan semua"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta med alt"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles opnemen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakuj wszystko"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluir tudo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluir tudo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include tot"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлять всё"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahrnúť všetko"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta med allt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมทั้งหมด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her şeyi ekle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додавати все"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bao gồm tất cả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部包含"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部包含"
           }
         }
       }
@@ -118547,6 +119153,208 @@
         }
       }
     },
+    "Skip all": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخطي الكل"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omet-los tots"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vynechat vše"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring alle over"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle auslassen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Παράλειψη όλων"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir todos"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohita kaikki"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les ignorer"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דלג על הכל"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सभी छोड़ें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preskoči sve"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Összes kihagyása"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lewati semua"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ometti tutti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて除外"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 건너뛰기"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langkau semua"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hopp over alle"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles overslaan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomijaj wszystkie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorar todos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorar todos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omite toate"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропускать все"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vynechať všetky"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoppa över alla"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้ามทั้งหมด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümünü atla"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропускати всі"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua tất cả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部跳过"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部略過"
+          }
+        }
+      }
+    },
     "Skip existing files": {
       "localizations": {
         "af": {
@@ -119081,6 +119889,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "略過現有的檔案"
+          }
+        }
+      }
+    },
+    "Skip selected": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخطي المحدد"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omet els seleccionats"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vynechat vybrané"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring valgte over"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählte auslassen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Παράλειψη επιλεγμένων"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir seleccionados"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohita valitut"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer la sélection"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דלג על הנבחרים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चयनित छोड़ें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preskoči odabrane"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kijelöltek kihagyása"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lewati yang dipilih"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ometti selezionati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択したものを除外"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 항목 건너뛰기"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langkau yang dipilih"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hopp over valgte"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selectie overslaan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomijaj wybrane"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorar selecionados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorar selecionados"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omite selectate"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропускать выбранные"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vynechať vybrané"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoppa över valda"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้ามรายการที่เลือก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçilenleri atla"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропускати вибрані"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua mục đã chọn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过所选"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略過所選"
           }
         }
       }
@@ -148911,6 +149921,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS 會要求你確認每種格式。你也可以在 Finder 中設定：選取封存檔，選擇「檔案 › 取得資訊」，在「打開檔案的應用程式」中選擇 7-Zip，然後按一下「全部更改⋯」。"
+          }
+        }
+      }
+    },
+    "macOS files when compressing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملفات macOS عند الضغط"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fitxers del macOS en comprimir"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubory macOS při komprimaci"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS-filer ved komprimering"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS-Dateien beim Komprimieren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αρχεία macOS κατά τη συμπίεση"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos de macOS al comprimir"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS-tiedostot pakattaessa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers macOS lors de la compression"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קובצי macOS בעת דחיסה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्रेस करते समय macOS फ़ाइलें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS datoteke pri sažimanju"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS-fájlok tömörítéskor"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File macOS saat mengompres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File di macOS durante la compressione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圧縮時の macOS ファイル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "압축 시 macOS 파일"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fail macOS semasa memampatkan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS-filer ved komprimering"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS-bestanden bij comprimeren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pliki macOS przy pakowaniu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficheiros do macOS ao comprimir"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos do macOS ao comprimir"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fișiere macOS la comprimare"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы macOS при сжатии"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súbory macOS pri komprimácii"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS-filer vid komprimering"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟล์ macOS เมื่อบีบอัด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıkıştırırken macOS dosyaları"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли macOS під час стиснення"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp macOS khi nén"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩时的 macOS 文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "壓縮時的 macOS 檔案"
           }
         }
       }

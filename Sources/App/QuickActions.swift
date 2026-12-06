@@ -205,6 +205,7 @@ enum QuickActions {
         options.encryptFileNames = false
         options.updateMode = .addAndReplace
         options.pathMode = .relative
+        options.excludedJunk = AppSettings.excludedJunk
 
         // "Add to name.7z" never targets an existing file (name_2.7z, …), so it can't be a source.
         let archive: URL
