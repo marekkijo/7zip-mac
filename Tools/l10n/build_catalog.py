@@ -6,7 +6,9 @@ Keys: every localizable string the compiler extracted (SWIFT_EMIT_LOC_STRINGS)
 in Debug and Debug-Lite builds. Translations:
   - 7-Zip's own Lang/*.txt files (GNU LGPL, by the 7-Zip translators), where
     the app's English string matches a 7-Zip string (or a template below);
-  - Tools/l10n/pl_app.py for Polish app-specific strings.
+  - Tools/l10n/pl_app.py for Polish app-specific strings;
+  - Tools/l10n/app/<code>.json for app-specific strings in other languages
+    (English key -> translation; these win over 7-Zip's Lang files).
 Other strings fall back to English.
 
 Usage:
@@ -29,6 +31,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from pl_app import PL  # noqa: E402
+
+# Language code -> {English key: translation}, from Tools/l10n/app/<code>.json.
+APP = {os.path.splitext(os.path.basename(p))[0]: json.load(open(p, encoding="utf-8"))
+       for p in sorted(glob.glob(os.path.join(HERE, "app", "*.json")))}
+APP["pl"] = PL
 
 # 7-Zip Lang file name -> Apple language code (None = skip).
 LANG_CODES = {
@@ -93,7 +100,8 @@ def extracted_keys(build_dir):
 
 
 def specifiers(s):
-    return re.findall(r"%(?:\d+\$)?(?:lld|ld|d|@|f|%)", s)
+    """Format specifiers, without positions (%2$@ counts as %@)."""
+    return [re.sub(r"\d+\$", "", m) for m in re.findall(r"%(?:\d+\$)?(?:llu|lld|ld|d|@|f|%)", s)]
 
 
 def main():
@@ -111,8 +119,9 @@ def main():
         strings = {}
         for key in keys:
             loc = dict(old.get(key, {}).get("localizations", {}))
-            if key in PL:
-                loc["pl"] = {"stringUnit": {"state": "translated", "value": PL[key]}}
+            for code, tr in APP.items():
+                if key in tr and tr[key] != key and sorted(specifiers(tr[key])) == sorted(specifiers(key)):
+                    loc[code] = {"stringUnit": {"state": "translated", "value": tr[key]}}
             strings[key] = {"localizations": loc} if loc else {}
         catalog = {"sourceLanguage": "en", "strings": strings, "version": "1.0"}
         with open(out, "w", encoding="utf-8") as f:
@@ -145,8 +154,8 @@ def main():
         sid = tpl[0] if tpl else en_index.get(key, en_index.get(key.lower()))
         for code, tr in sorted(langs.items()):
             value = None
-            if code == "pl" and key in PL:
-                value = PL[key]
+            if key in APP.get(code, {}):
+                value = APP[code][key]
             elif sid is not None and tr.get(sid, "").strip():
                 value = clean_translation(tr[sid])
                 if tpl:
