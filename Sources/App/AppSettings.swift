@@ -70,7 +70,7 @@ enum AppSettings {
 
     /// What happens to .DS_Store and similar files when compressing.
     static var junkFilesMode: JunkFilesMode {
-        get { JunkFilesMode(rawValue: d.string(forKey: Key.junkFilesMode) ?? "") ?? .skipAll }
+        get { JunkFilesMode(rawValue: d.string(forKey: Key.junkFilesMode) ?? "") ?? .includeAll }
         set { d.set(newValue.rawValue, forKey: Key.junkFilesMode) }
     }
 

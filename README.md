@@ -298,8 +298,8 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
     moves the files to the Trash (default, no prompt) or deletes them permanently, with *Warn
     before deleting* (default on; the warning has *Don't ask again*); *macOS files when
     compressing*: `.DS_Store`, `._*`, `__MACOSX`, `.Spotlight-V100`, `.Trashes`, `.fseventsd`,
-    `Icon\r` and similar are left out of new and updated archives (*Skip all*, the default),
-    only the chosen ones (*Skip selected*) or kept (*Include everything*)
+    `Icon\r` and similar are kept (*Include everything*, the default, as in 7-Zip), left out of
+    new and updated archives (*Skip all*) or only the chosen ones are left out (*Skip selected*)
 - Temp files go to `<temp>/7-Zip/<process id>/` and are removed when the app quits (after a
   crash, on the next launch).
 
