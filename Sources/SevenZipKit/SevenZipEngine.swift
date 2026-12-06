@@ -106,6 +106,11 @@ public final class SevenZipEngine: @unchecked Sendable {
         return try await runner.run()
     }
 
+    /// Makes a tar written by macOS tar updatable first (see `TarPaxRepair`).
+    func prepareForUpdate(_ archive: URL) throws {
+        if TarPaxRepair.needsRepair(archive) { try TarPaxRepair.repair(archive) }
+    }
+
     // MARK: RAR
 
     /// Where reads of `archive` go: this 7zz, or — for a RAR archive this 7zz
@@ -262,6 +267,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     public func add(files: [URL], to archive: URL, options: AddOptions, intoFolder: String = "",
                     job: JobController? = nil) async throws -> CommandResult {
         guard !files.isEmpty else { return CommandResult(exitCode: 0, output: "", errorOutput: "") }
+        try prepareForUpdate(archive)
         let folder = intoFolder.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         var args = ["a"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + options.switches()
 
@@ -305,6 +311,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     @discardableResult
     public func update(archive: URL, root: URL, relativePaths: [String], archivePaths: [String]? = nil,
                        context: UpdateContext = UpdateContext(), job: JobController? = nil) async throws -> CommandResult {
+        try prepareForUpdate(archive)
         let renamed = zip(archivePaths ?? relativePaths, relativePaths).filter { $0 != $1 }
         if !renamed.isEmpty {
             try await renameItems(renamed, in: archive, context: context, job: job)
@@ -342,6 +349,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     public func delete(items: [String], from archive: URL, context: UpdateContext = UpdateContext(),
                        job: JobController? = nil) async throws -> CommandResult {
         guard !items.isEmpty else { return CommandResult(exitCode: 0, output: "", errorOutput: "") }
+        try prepareForUpdate(archive)
         // `d` drops "./" from its arguments and then matches nothing: rename such items first.
         let plain = items.map(ListingParser.normalize)
         let renamed = zip(items, plain).filter { $0 != $1 }
@@ -365,6 +373,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     @discardableResult
     public func rename(item: String, to newPath: String, in archive: URL, context: UpdateContext = UpdateContext(),
                        job: JobController? = nil) async throws -> CommandResult {
+        try prepareForUpdate(archive)
         let args = ["rn"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + context.switches + ["--", archive.path, item, newPath]
         return try await run(args, job: job, password: context.password)
     }
