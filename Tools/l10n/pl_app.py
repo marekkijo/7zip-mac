@@ -8,6 +8,7 @@ PL = {
     "macOS files when compressing": "Pliki macOS przy pakowaniu",
     ".DS_Store and similar:": ".DS_Store i podobne:",
     "Files Finder and Spotlight leave in folders (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Skipped files are not added to new or updated archives.": "Pliki, które Finder i Spotlight zostawiają w folderach (.DS_Store, ._*, __MACOSX, .Spotlight-V100…). Pominięte pliki nie trafiają do nowych ani aktualizowanych archiwów.",
+    "App version:": "Wersja aplikacji:",
     "%@ (%@ bytes)": "%@ (%@ bajtów)",
     "%@ bytes": "%@ bajtów",
     "%@ can compress only one file. Use 7z, zip or tar for several files or folders.": "Format %@ kompresuje tylko jeden plik. Dla wielu plików lub folderów użyj 7z, zip lub tar.",

@@ -5,12 +5,12 @@
 #   Tools/release.sh <full|lite> <icon-set> [version]
 #   Tools/release.sh full graphite 1.0.0
 #
-# Output: dist/7-Zip.dmg and dist/7-Zip-lite.dmg for the default Graphite set,
-# dist/7-Zip-<icon-set>.dmg and dist/7-Zip-<icon-set>-lite.dmg for the others.
+# Output: dist/7-Zip-<version>.dmg and dist/7-Zip-<version>-lite.dmg for the default
+# Graphite set, dist/7-Zip-<version>-<icon-set>.dmg and -<icon-set>-lite.dmg for the others.
+# Without [version] the version is MARKETING_VERSION from project.yml.
 # The DMG has the app icon as its volume icon and a laid-out window (background
 # from Tools/make_dmg_background.swift); the layout needs Finder (AppleScript).
-# The version comes from the git tag path of the release, so file names stay the
-# same across versions and README links can use releases/latest/download/<file>.
+# Release builds pass the version from the git tag.
 #
 # Signing and notarization are optional and driven by environment variables:
 #   SIGN_IDENTITY     e.g. "Developer ID Application: Name (TEAMID)"; unset = ad-hoc
@@ -33,9 +33,10 @@ if [ "$VARIANT" = full ] && [ ! -x Vendor/7zz ]; then
     echo "error: Vendor/7zz missing; run Tools/fetch_7zz.sh first"; exit 1
 fi
 
-NAME="7-Zip-${SET}${SUFFIX}"
-DERIVED="build/release/${NAME}"
-[ "$SET" = graphite ] && NAME="7-Zip${SUFFIX}"
+DERIVED="build/release/7-Zip-${SET}${SUFFIX}"
+APPVERSION="${VERSION:-$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' project.yml | head -1)}"
+NAME="7-Zip-${APPVERSION}-${SET}${SUFFIX}"
+[ "$SET" = graphite ] && NAME="7-Zip-${APPVERSION}${SUFFIX}"
 DIST="dist"
 mkdir -p "$DIST"
 
