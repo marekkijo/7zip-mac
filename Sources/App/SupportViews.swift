@@ -14,7 +14,7 @@ struct SupportCard: View {
     private var url: URL { kind == .sponsors ? Support.sponsorsURL : Support.kofiURL }
     private var title: String { kind == .sponsors ? "GitHub Sponsors" : "Ko-fi" }
     private var subtitle: String {
-        kind == .sponsors ? String(localized: "Monthly or one-time") : String(localized: "Buy me a coffee")
+        kind == .sponsors ? String(localized: "One-time support") : String(localized: "Buy me a coffee")
     }
     private var colors: [Color] {
         kind == .sponsors

@@ -447,7 +447,7 @@ PL = {
     "Choose the 7zz file, for example from the 7-Zip for macOS download on 7-zip.org.": "Wybierz plik 7zz, na przykład z 7-Zip dla macOS pobranego z 7-zip.org.",
     "Free software under the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY.": "Wolne oprogramowanie na licencji GNU General Public License w wersji 3 lub późniejszej. Jest dostarczane BEZ JAKIEJKOLWIEK GWARANCJI.",
     "Source code and licenses:": "Kod źródłowy i licencje:",
-    "Monthly or one-time": "Miesięcznie lub jednorazowo",
+    "One-time support": "Jednorazowe wsparcie",
     "Buy me a coffee": "Postaw mi kawę",
     "Credit is also due, perhaps above all, to the original: 7-Zip by Igor Pavlov. Consider thanking its author too.": "Uznanie należy się również, a może przede wszystkim, oryginałowi: 7-Zip Igora Pavlova. Rozważ podziękowanie także jego autorowi.",
     "Thanks for using 7-Zip!": "Dzięki, że używasz 7-Zip!",
