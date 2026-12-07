@@ -6,7 +6,7 @@ import SwiftUI
 /// Links for supporting the app (GitHub Sponsors, Ko-fi) and the 7-Zip project,
 /// and a one-time, easy to dismiss request after the app has been used for a while.
 enum Support {
-    static let sponsorsURL = URL(string: "https://github.com/sponsors/marekkijo")!
+    static let sponsorsURL = URL(string: "https://github.com/sponsors/marekkijo?frequency=one-time")!
     static let kofiURL = URL(string: "https://ko-fi.com/marekkijo")!
     /// 7-Zip's own site, which has Igor Pavlov's donation link.
     static let sevenZipURL = URL(string: "https://www.7-zip.org/")!
