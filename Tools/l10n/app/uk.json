@@ -84,7 +84,7 @@
   "Cannot rename": "Неможливо перейменувати",
   "Cannot save the comment": "Неможливо зберегти коментар",
   "Cannot update the archive": "Неможливо оновити архів",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Змінює іконку в Dock, поки програма працює. Finder і меню Finder зберігають стандартну іконку «Графіт».",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Змінює іконку в Dock, поки програма працює. Finder зберігає іконку, з якою програму було встановлено.",
   "Check Again": "Перевірити ще раз",
   "Checksum calculating…": "Обчислення контрольної суми…",
   "Checksum does not match": "Контрольна сума не збігається",

@@ -84,7 +84,7 @@
   "Cannot rename": "Không thể đổi tên",
   "Cannot save the comment": "Không thể lưu chú thích",
   "Cannot update the archive": "Không thể cập nhật kho lưu trữ",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Thay đổi biểu tượng trên Dock khi ứng dụng đang chạy. Finder và menu Finder vẫn giữ biểu tượng Graphite mặc định.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Thay đổi biểu tượng trên Dock khi ứng dụng đang chạy. Finder vẫn giữ biểu tượng đi kèm khi cài ứng dụng.",
   "Check Again": "Kiểm tra lại",
   "Checksum calculating…": "Đang tính tổng kiểm…",
   "Checksum does not match": "Tổng kiểm không khớp",

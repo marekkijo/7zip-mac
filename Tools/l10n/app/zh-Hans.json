@@ -74,7 +74,7 @@
   "Cannot rename": "无法重命名",
   "Cannot save the comment": "无法存储注释",
   "Cannot update the archive": "无法更新压缩包",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "应用运行时更改程序坞中的图标。访达和访达菜单保留默认的石墨图标。",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "应用运行时更改程序坞中的图标。访达保留应用安装时的图标。",
   "Check Again": "再次检查",
   "Checksum does not match": "校验和不匹配",
   "Checksum files": "校验和文件",

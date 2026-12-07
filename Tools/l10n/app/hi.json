@@ -84,7 +84,7 @@
   "Cannot rename": "नाम नहीं बदला जा सकता",
   "Cannot save the comment": "टिप्पणी सहेजी नहीं जा सकती",
   "Cannot update the archive": "आर्काइव अपडेट नहीं किया जा सकता",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "ऐप चलते समय Dock में आइकन बदलता है। Finder और Finder मेनू में डिफ़ॉल्ट ग्रेफ़ाइट आइकन बना रहता है।",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "ऐप चलते समय Dock में आइकन बदलता है। Finder में वही आइकन रहता है जिसके साथ ऐप इंस्टॉल किया गया था।",
   "Check Again": "फिर से जाँचें",
   "Checksum calculating…": "चेकसम की गणना हो रही है…",
   "Checksum does not match": "चेकसम मेल नहीं खाता",

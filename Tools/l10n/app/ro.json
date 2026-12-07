@@ -84,7 +84,7 @@
   "Cannot rename": "Nu se poate redenumi",
   "Cannot save the comment": "Comentariul nu poate fi salvat",
   "Cannot update the archive": "Arhiva nu poate fi actualizată",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Schimbă pictograma din Dock cât timp rulează aplicația. Finder și meniul Finder păstrează pictograma implicită Grafit.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Schimbă pictograma din Dock cât timp rulează aplicația. Finder păstrează pictograma cu care a fost instalată aplicația.",
   "Check Again": "Verifică din nou",
   "Checksum calculating…": "Se calculează suma de control…",
   "Checksum does not match": "Suma de control nu corespunde",

@@ -84,7 +84,7 @@
   "Cannot rename": "No es pot canviar el nom",
   "Cannot save the comment": "No es pot desar el comentari",
   "Cannot update the archive": "No es pot actualitzar l'arxiu",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Canvia la icona del Dock mentre l'app s'executa. El Finder i el menú del Finder mantenen la icona per omissió Grafit.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Canvia la icona del Dock mentre l'app s'executa. El Finder manté la icona amb què es va instal·lar l'app.",
   "Check Again": "Tornar a comprovar",
   "Checksum calculating…": "S'està calculant la suma de verificació…",
   "Checksum does not match": "La suma de verificació no coincideix",

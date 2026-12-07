@@ -84,7 +84,7 @@
   "Cannot rename": "Nimeä ei voi muuttaa",
   "Cannot save the comment": "Kommenttia ei voi tallentaa",
   "Cannot update the archive": "Arkistoa ei voi päivittää",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Vaihtaa Dockin kuvakkeen apin ollessa käynnissä. Finder ja Finder-valikko käyttävät edelleen oletuskuvaketta Grafiitti.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Vaihtaa Dockin kuvakkeen apin ollessa käynnissä. Finder käyttää edelleen kuvaketta, jolla appi asennettiin.",
   "Check Again": "Tarkista uudelleen",
   "Checksum calculating…": "Lasketaan tarkistussummaa…",
   "Checksum does not match": "Tarkistussumma ei täsmää",

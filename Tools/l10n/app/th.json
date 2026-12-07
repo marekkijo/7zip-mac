@@ -84,7 +84,7 @@
   "Cannot rename": "ไม่สามารถเปลี่ยนชื่อ",
   "Cannot save the comment": "ไม่สามารถบันทึกความคิดเห็น",
   "Cannot update the archive": "ไม่สามารถอัปเดตไฟล์บีบอัด",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "เปลี่ยนไอคอนใน Dock ขณะที่แอปทำงาน Finder และเมนู Finder ยังคงใช้ไอคอนกราไฟต์ตามค่าเริ่มต้น",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "เปลี่ยนไอคอนใน Dock ขณะที่แอปทำงาน Finder ยังคงใช้ไอคอนที่ติดตั้งมากับแอป",
   "Check Again": "ตรวจสอบอีกครั้ง",
   "Checksum calculating…": "กำลังคำนวณค่าตรวจสอบ…",
   "Checksum does not match": "ค่าตรวจสอบไม่ตรงกัน",

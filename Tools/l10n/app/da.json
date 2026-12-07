@@ -84,7 +84,7 @@
   "Cannot rename": "Kan ikke omdøbe",
   "Cannot save the comment": "Kan ikke arkivere kommentaren",
   "Cannot update the archive": "Kan ikke opdatere arkivet",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Ændrer symbolet i Dock, mens appen kører. Finder og Finder-menuen beholder standardsymbolet Grafit.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Ændrer symbolet i Dock, mens appen kører. Finder beholder det symbol, appen blev installeret med.",
   "Check Again": "Kontroller igen",
   "Checksum calculating…": "Beregner kontrolsum…",
   "Checksum does not match": "Kontrolsummen passer ikke",

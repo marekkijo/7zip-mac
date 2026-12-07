@@ -84,7 +84,7 @@
   "Cannot rename": "Nije moguće preimenovati",
   "Cannot save the comment": "Nije moguće spremiti komentar",
   "Cannot update the archive": "Nije moguće ažurirati arhivu",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Mijenja ikonu u Docku dok aplikacija radi. Finder i izbornik Findera zadržavaju zadanu ikonu Grafit.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Mijenja ikonu u Docku dok aplikacija radi. Finder zadržava ikonu s kojom je aplikacija instalirana.",
   "Check Again": "Provjeri ponovno",
   "Checksum calculating…": "Izračun kontrolnog zbroja…",
   "Checksum does not match": "Kontrolni zbroj se ne podudara",

@@ -40,8 +40,21 @@ NAME="7-Zip-${APPVERSION}-${SET}${SUFFIX}"
 DIST="dist"
 mkdir -p "$DIST"
 
+# App icon matching the document icon set: the bundle icon and the Dock icon selected by default.
+case "$SET" in
+    graphite|accent) ICON_STYLE=graphite ;;
+    light|accent-light) ICON_STYLE=light ;;
+    dark|accent-dark) ICON_STYLE=dark ;;
+    classic) ICON_STYLE=classic ;;
+    accent-silver) ICON_STYLE=glass ;;
+    accent-midnight) ICON_STYLE=blue ;;
+    *) echo "unknown icon set: $SET"; exit 2 ;;
+esac
+ICON_NAME="BundleIcon-$ICON_STYLE"
+[ "$ICON_STYLE" = graphite ] && ICON_NAME=AppIcon
+
 set -- -project SevenZipManager.xcodeproj -scheme "$SCHEME" -configuration "$CONFIG" \
-    -derivedDataPath "$DERIVED" DOC_ICON_SET="$SET"
+    -derivedDataPath "$DERIVED" DOC_ICON_SET="$SET" APP_ICON_STYLE="$ICON_STYLE" APP_ICON_NAME="$ICON_NAME"
 [ -n "$VERSION" ] && set -- "$@" MARKETING_VERSION="$VERSION"
 if [ -n "$SIGN_IDENTITY" ]; then
     set -- "$@" CODE_SIGN_IDENTITY="$SIGN_IDENTITY" DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
@@ -51,6 +64,7 @@ xcodebuild "$@" clean build
 
 APP="$DERIVED/Build/Products/$CONFIG/7-Zip.app"
 codesign --verify --deep --strict "$APP"
+ICNS="$APP/Contents/Resources/$ICON_NAME.icns"
 
 # DMG: the app plus a link to /Applications to drag it onto, in a laid-out window.
 STAGE="$(mktemp -d)"
@@ -101,7 +115,7 @@ then
     echo "warning: Finder layout failed (Automation permission for Finder?); the DMG window is not laid out"
 fi
 # Volume icon, added after the layout (Finder removes it while laying out).
-cp "$APP/Contents/Resources/AppIcon.icns" "$MOUNT/.VolumeIcon.icns"
+cp "$ICNS" "$MOUNT/.VolumeIcon.icns"
 SetFile -a V "$MOUNT/.VolumeIcon.icns"
 SetFile -a C "$MOUNT"
 sync
@@ -121,6 +135,6 @@ if [ -n "$NOTARY_KEY_PATH" ] && [ -n "$NOTARY_KEY_ID" ] && [ -n "$NOTARY_ISSUER_
     spctl --assess --type open --context context:primary-signature -v "$DMG"
 fi
 # File icon in Finder (an extended attribute, outside the signed and stapled data).
-xcrun swift Tools/set_file_icon.swift "$APP/Contents/Resources/AppIcon.icns" "$DMG" \
+xcrun swift Tools/set_file_icon.swift "$ICNS" "$DMG" \
     || echo "warning: could not set the DMG file icon"
 echo "Built $DMG"

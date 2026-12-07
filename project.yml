@@ -91,11 +91,16 @@ targets:
         # accent-silver or accent-midnight.
         # Override per build: xcodebuild … DOC_ICON_SET=accent.
         DOC_ICON_SET: graphite
+        # App icon in the bundle (Finder) and the Dock icon selected by default. Release DMGs
+        # set both to match their document icon set (Tools/release.sh). APP_ICON_NAME is
+        # AppIcon (Graphite) or BundleIcon-<style> from Sources/App/BundleIcons.xcassets.
+        APP_ICON_STYLE: graphite
+        APP_ICON_NAME: AppIcon
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_APPICON_NAME: $(APP_ICON_NAME)
   FinderExtension:
     type: app-extension
     platform: macOS

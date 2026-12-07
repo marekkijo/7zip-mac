@@ -84,7 +84,7 @@
   "Cannot rename": "لا يمكن إعادة التسمية",
   "Cannot save the comment": "لا يمكن حفظ التعليق",
   "Cannot update the archive": "لا يمكن تحديث الأرشيف",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "يغيّر الأيقونة في Dock أثناء تشغيل التطبيق. يحتفظ Finder وقائمة Finder بأيقونة الجرافيت الافتراضية.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "يغيّر الأيقونة في Dock أثناء تشغيل التطبيق. يحتفظ Finder بالأيقونة التي ثُبّت بها التطبيق.",
   "Check Again": "التحقق مجددًا",
   "Checksum calculating…": "جارٍ حساب المجموع الاختباري…",
   "Checksum does not match": "المجموع الاختباري غير مطابق",

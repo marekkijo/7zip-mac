@@ -285,14 +285,17 @@ enum AppSettings {
 }
 
 /// Dock icon style chosen in Settings. Only the running app's Dock icon changes:
-/// the bundle on disk (and so Finder) keeps the default Graphite icon, because
+/// the bundle on disk (and so Finder) keeps the icon it was built with, because
 /// rewriting the signed bundle's icon would break its code signature.
 @MainActor
 enum AppIconStyle: String, CaseIterable, Identifiable {
     case graphite, dark, light, blue, green, orange, purple, classic, glass
 
     static let key = "AppIconStyle"
-    static let defaultStyle: AppIconStyle = .graphite
+    /// The style of the bundle's own icon (build setting APP_ICON_STYLE): each release
+    /// DMG preselects the icon that matches its icon set.
+    static let defaultStyle: AppIconStyle =
+        (Bundle.main.object(forInfoDictionaryKey: "SZDefaultAppIconStyle") as? String).flatMap(AppIconStyle.init) ?? .graphite
 
     var id: String { rawValue }
     var title: String {

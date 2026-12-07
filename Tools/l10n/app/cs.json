@@ -84,7 +84,7 @@
   "Cannot rename": "Nelze přejmenovat",
   "Cannot save the comment": "Komentář nelze uložit",
   "Cannot update the archive": "Archiv nelze aktualizovat",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Mění ikonu v Docku, dokud aplikace běží. Finder a nabídka Finderu si ponechají výchozí ikonu Grafit.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Mění ikonu v Docku, dokud aplikace běží. Finder si ponechá ikonu, se kterou byla aplikace nainstalována.",
   "Check Again": "Zkontrolovat znovu",
   "Checksum calculating…": "Výpočet kontrolního součtu…",
   "Checksum does not match": "Kontrolní součet nesouhlasí",

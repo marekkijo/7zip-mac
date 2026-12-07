@@ -106,8 +106,8 @@ make 7-Zip open your archives. You can come back to it any time in **Settings �
 ## Icons
 
 Nine Dock icon styles to choose from in **Settings › General**: Classic, Orange, Green, Light,
-Graphite (default), Dark, Blue, Purple and Glass. The chosen style shows in the Dock while the
-app is running; Finder and Launchpad keep the Graphite icon.
+Graphite, Dark, Blue, Purple and Glass. The chosen style shows in the Dock while the app is
+running; Finder and Launchpad keep the icon of the release you installed.
 
 <p align="center"><img src="docs/images/app-icons.png" width="880" alt="Dock icon styles fanned out: Classic, Orange, Green, Light, Graphite, Dark, Blue, Purple, Glass"></p>
 
@@ -119,7 +119,7 @@ teal, checksum files lime. Finder shows them only for formats where 7-Zip is the
 <p align="center"><img src="docs/images/document-icons.png" width="820" alt="Document icons for .001, .dmg, .zip, .7z, .rar, .tar.gz, .cab and .sha256"></p>
 
 <details>
-<summary>All nine document icon sets: Graphite, Dark, Light, Classic and five Accent variants (each release comes in every set)</summary>
+<summary>All nine document icon sets: Graphite, Dark, Light, Classic and five Accent variants (each release comes in every set, with a matching app icon: Graphite for Graphite and Accent, Light for Light and Accent Light, Dark for Dark and Accent Dark, Classic, Glass for Accent Silver, Blue for Accent Midnight)</summary>
 <p align="center"><img src="docs/images/document-icon-sets.png" width="880" alt="Document icon sets Graphite, Dark, Light, Classic, Accent, Accent Light, Accent Dark, Accent Silver and Accent Midnight for 7z, zip, rar, tar.gz, dmg, cab, 001 and sha256"></p>
 </details>
 
@@ -461,7 +461,8 @@ SEVENZIPMANAGER_SELFTEST=/path/to/archive.7z "<Debug app>/Contents/MacOS/7-Zip"
 | `Tools/l10n/` | Builds `Sources/Shared/Localizable.xcstrings` from 7-Zip's `Lang/*.txt` and the app's own translations |
 | `Tests/SevenZipKitTests` | Engine and parser tests |
 | `Sources/Shared/Assets.xcassets` | App icon, Graphite (app + Finder extension) and Finder menu icon |
-| `Sources/App/IconVariants.xcassets` | Dock icons for Settings › General › Appearance: Graphite (default), Dark, Light, Blue, Green, Orange, Purple, Classic, Glass (runtime only; the bundle icon is unchanged) |
+| `Sources/App/IconVariants.xcassets` | Dock icons for Settings › General › Appearance: Graphite, Dark, Light, Blue, Green, Orange, Purple, Classic, Glass (runtime only; the default is the bundle icon's style) |
+| `Sources/App/BundleIcons.xcassets` | Bundle app icons for release DMGs of other icon sets (build settings `APP_ICON_STYLE`, `APP_ICON_NAME`, set by `Tools/release.sh`); rendered with `swift Tools/make_icon.swift <style> icon_<size>.png <size>` |
 | `Tools/make_icon.swift` | Vector source of the icons: `swift Tools/make_icon.swift graphite out.png 1024` (graphite, dark, light, blue, green, orange, purple, classic, glass) |
 
 ### How the engine works

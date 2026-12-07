@@ -72,7 +72,7 @@
   "Cannot rename": "No se puede cambiar el nombre",
   "Cannot save the comment": "No se puede guardar el comentario",
   "Cannot update the archive": "No se puede actualizar el archivo comprimido",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Cambia el icono del Dock mientras la app está abierta. El Finder y su menú mantienen el icono Grafito predeterminado.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Cambia el icono del Dock mientras la app está abierta. El Finder mantiene el icono con el que se instaló la app.",
   "Check Again": "Volver a comprobar",
   "Checksum does not match": "La suma de verificación no coincide",
   "Checksum files": "Archivos de suma de verificación",

@@ -74,7 +74,7 @@
   "Cannot rename": "名前を変更できません",
   "Cannot save the comment": "コメントを保存できません",
   "Cannot update the archive": "アーカイブを更新できません",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "アプリの実行中に Dock のアイコンを変更します。Finder と Finder メニューはデフォルトのグラファイトアイコンのままです。",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "アプリの実行中に Dock のアイコンを変更します。Finder ではインストール時のアイコンのままです。",
   "Check Again": "再確認",
   "Checksum does not match": "チェックサムが一致しません",
   "Checksum files": "チェックサムファイル",
