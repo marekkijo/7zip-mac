@@ -84,7 +84,7 @@
   "Cannot rename": "Δεν είναι δυνατή η μετονομασία",
   "Cannot save the comment": "Δεν είναι δυνατή η αποθήκευση του σχολίου",
   "Cannot update the archive": "Δεν είναι δυνατή η ενημέρωση της αρχειοθήκης",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Αλλάζει το εικονίδιο στο Dock όσο εκτελείται η εφαρμογή. Το Finder και το μενού του Finder διατηρούν το προεπιλεγμένο εικονίδιο Γραφίτης.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Αλλάζει το εικονίδιο στο Dock όσο εκτελείται η εφαρμογή. Το Finder διατηρεί το εικονίδιο με το οποίο εγκαταστάθηκε η εφαρμογή.",
   "Check Again": "Επανέλεγχος",
   "Checksum calculating…": "Υπολογισμός αθροίσματος ελέγχου…",
   "Checksum does not match": "Το άθροισμα ελέγχου δεν ταιριάζει",

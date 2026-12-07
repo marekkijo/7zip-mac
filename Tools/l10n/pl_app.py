@@ -75,7 +75,7 @@ PL = {
     "Cannot save the comment": "Nie można zapisać komentarza",
     "Cannot update the archive": "Nie można zaktualizować archiwum",
     "Cascaded menu (items in a “7-Zip” submenu)": "Menu kaskadowe (polecenia w podmenu „7-Zip”)",
-    "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Zmienia ikonę w Docku, gdy aplikacja działa. Finder i menu Findera zachowują domyślną ikonę Grafit.",
+    "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Zmienia ikonę w Docku, gdy aplikacja działa. Finder zachowuje ikonę, z którą aplikację zainstalowano.",
     "Check Again": "Sprawdź ponownie",
     "Checksums": "Sumy kontrolne",
     "Choose": "Wybierz",

@@ -84,7 +84,7 @@
   "Cannot rename": "Adı değiştirilemiyor",
   "Cannot save the comment": "Yorum kaydedilemiyor",
   "Cannot update the archive": "Arşiv güncellenemiyor",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Uygulama çalışırken Dock'taki simgeyi değiştirir. Finder ve Finder menüsü saptanmış Grafit simgesini korur.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Uygulama çalışırken Dock'taki simgeyi değiştirir. Finder, uygulamanın yüklendiği simgeyi korur.",
   "Check Again": "Yeniden Denetle",
   "Checksum calculating…": "Sağlama toplamı hesaplanıyor…",
   "Checksum does not match": "Sağlama toplamı eşleşmiyor",

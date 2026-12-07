@@ -84,7 +84,7 @@
   "Cannot rename": "이름을 변경할 수 없음",
   "Cannot save the comment": "주석을 저장할 수 없음",
   "Cannot update the archive": "압축 파일을 업데이트할 수 없음",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "앱이 실행되는 동안 Dock의 아이콘을 변경합니다. Finder와 Finder 메뉴는 기본 그래파이트 아이콘을 유지합니다.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "앱이 실행되는 동안 Dock의 아이콘을 변경합니다. Finder는 앱을 설치할 때의 아이콘을 유지합니다.",
   "Check Again": "다시 확인",
   "Checksum calculating…": "체크섬 계산 중…",
   "Checksum does not match": "체크섬이 일치하지 않음",

@@ -84,7 +84,7 @@
   "Cannot rename": "לא ניתן לשנות שם",
   "Cannot save the comment": "לא ניתן לשמור את ההערה",
   "Cannot update the archive": "לא ניתן לעדכן את הארכיון",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "משנה את הצלמית ב-Dock בזמן שהיישום פועל. Finder ותפריט Finder שומרים על צלמית הגרפיט המוגדרת כברירת מחדל.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "משנה את הצלמית ב-Dock בזמן שהיישום פועל. Finder שומר על הצלמית שאיתה היישום הותקן.",
   "Check Again": "בדוק שוב",
   "Checksum calculating…": "מחשב סכום ביקורת…",
   "Checksum does not match": "סכום הביקורת אינו תואם",

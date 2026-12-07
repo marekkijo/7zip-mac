@@ -84,7 +84,7 @@
   "Cannot rename": "無法重新命名",
   "Cannot save the comment": "無法儲存註解",
   "Cannot update the archive": "無法更新封存檔",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "在 App 執行時更改 Dock 中的圖像。Finder 和 Finder 選單會保留預設的石墨圖像。",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "在 App 執行時更改 Dock 中的圖像。Finder 會保留 App 安裝時的圖像。",
   "Check Again": "重新檢查",
   "Checksum calculating…": "正在計算檢查碼⋯",
   "Checksum does not match": "檢查碼不符",

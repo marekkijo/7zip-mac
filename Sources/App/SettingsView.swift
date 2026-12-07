@@ -158,7 +158,7 @@ struct SettingsView: View {
                     }
                 }
                 .onChange(of: iconStyle) { _, v in AppIconStyle.current = v }
-                Text("Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.")
+                Text("Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("7-Zip engine") {

@@ -84,7 +84,7 @@
   "Cannot rename": "Kan naam niet wijzigen",
   "Cannot save the comment": "Kan de opmerking niet bewaren",
   "Cannot update the archive": "Kan het archief niet bijwerken",
-  "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": "Wijzigt het symbool in het Dock zolang de app actief is. De Finder en het Finder-menu houden het standaardsymbool Grafiet.",
+  "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": "Wijzigt het symbool in het Dock zolang de app actief is. De Finder houdt het symbool waarmee de app is geïnstalleerd.",
   "Check Again": "Opnieuw controleren",
   "Checksum calculating…": "Controlesom berekenen…",
   "Checksum does not match": "Controlesom komt niet overeen",

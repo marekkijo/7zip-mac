@@ -28857,204 +28857,204 @@
         }
       }
     },
-    "Changes the icon in the Dock while the app runs. Finder and the Finder menu keep the default Graphite icon.": {
+    "Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يغيّر الأيقونة في Dock أثناء تشغيل التطبيق. يحتفظ Finder وقائمة Finder بأيقونة الجرافيت الافتراضية."
+            "value": "يغيّر الأيقونة في Dock أثناء تشغيل التطبيق. يحتفظ Finder بالأيقونة التي ثُبّت بها التطبيق."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Canvia la icona del Dock mentre l'app s'executa. El Finder i el menú del Finder mantenen la icona per omissió Grafit."
+            "value": "Canvia la icona del Dock mentre l'app s'executa. El Finder manté la icona amb què es va instal·lar l'app."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mění ikonu v Docku, dokud aplikace běží. Finder a nabídka Finderu si ponechají výchozí ikonu Grafit."
+            "value": "Mění ikonu v Docku, dokud aplikace běží. Finder si ponechá ikonu, se kterou byla aplikace nainstalována."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ændrer symbolet i Dock, mens appen kører. Finder og Finder-menuen beholder standardsymbolet Grafit."
+            "value": "Ændrer symbolet i Dock, mens appen kører. Finder beholder det symbol, appen blev installeret med."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändert das Symbol im Dock, solange die App läuft. Finder und Finder-Menü behalten das Standardsymbol Graphit."
+            "value": "Ändert das Symbol im Dock, solange die App läuft. Der Finder behält das Symbol, mit dem die App installiert wurde."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αλλάζει το εικονίδιο στο Dock όσο εκτελείται η εφαρμογή. Το Finder και το μενού του Finder διατηρούν το προεπιλεγμένο εικονίδιο Γραφίτης."
+            "value": "Αλλάζει το εικονίδιο στο Dock όσο εκτελείται η εφαρμογή. Το Finder διατηρεί το εικονίδιο με το οποίο εγκαταστάθηκε η εφαρμογή."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cambia el icono del Dock mientras la app está abierta. El Finder y su menú mantienen el icono Grafito predeterminado."
+            "value": "Cambia el icono del Dock mientras la app está abierta. El Finder mantiene el icono con el que se instaló la app."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaihtaa Dockin kuvakkeen apin ollessa käynnissä. Finder ja Finder-valikko käyttävät edelleen oletuskuvaketta Grafiitti."
+            "value": "Vaihtaa Dockin kuvakkeen apin ollessa käynnissä. Finder käyttää edelleen kuvaketta, jolla appi asennettiin."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change l’icône du Dock pendant que l’app est ouverte. Le Finder et le menu Finder gardent l’icône Graphite par défaut."
+            "value": "Change l’icône du Dock pendant que l’app est ouverte. Le Finder garde l’icône avec laquelle l’app a été installée."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "משנה את הצלמית ב-Dock בזמן שהיישום פועל. Finder ותפריט Finder שומרים על צלמית הגרפיט המוגדרת כברירת מחדל."
+            "value": "משנה את הצלמית ב-Dock בזמן שהיישום פועל. Finder שומר על הצלמית שאיתה היישום הותקן."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "ऐप चलते समय Dock में आइकन बदलता है। Finder और Finder मेनू में डिफ़ॉल्ट ग्रेफ़ाइट आइकन बना रहता है।"
+            "value": "ऐप चलते समय Dock में आइकन बदलता है। Finder में वही आइकन रहता है जिसके साथ ऐप इंस्टॉल किया गया था।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mijenja ikonu u Docku dok aplikacija radi. Finder i izbornik Findera zadržavaju zadanu ikonu Grafit."
+            "value": "Mijenja ikonu u Docku dok aplikacija radi. Finder zadržava ikonu s kojom je aplikacija instalirana."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Megváltoztatja a Dock ikonját, amíg az alkalmazás fut. A Finder és a Finder-menü megtartja az alapértelmezett Grafit ikont."
+            "value": "Megváltoztatja a Dock ikonját, amíg az alkalmazás fut. A Finder megtartja azt az ikont, amellyel az alkalmazást telepítették."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mengubah ikon di Dock saat app berjalan. Finder dan menu Finder tetap memakai ikon Grafit default."
+            "value": "Mengubah ikon di Dock saat app berjalan. Finder tetap memakai ikon yang terpasang bersama app."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cambia l’icona nel Dock mentre l’app è aperta. Il Finder e il suo menu mantengono l’icona Grafite predefinita."
+            "value": "Cambia l’icona nel Dock mentre l’app è aperta. Il Finder mantiene l’icona con cui l’app è stata installata."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アプリの実行中に Dock のアイコンを変更します。Finder と Finder メニューはデフォルトのグラファイトアイコンのままです。"
+            "value": "アプリの実行中に Dock のアイコンを変更します。Finder ではインストール時のアイコンのままです。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "앱이 실행되는 동안 Dock의 아이콘을 변경합니다. Finder와 Finder 메뉴는 기본 그래파이트 아이콘을 유지합니다."
+            "value": "앱이 실행되는 동안 Dock의 아이콘을 변경합니다. Finder는 앱을 설치할 때의 아이콘을 유지합니다."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menukar ikon dalam Dock semasa app berjalan. Finder dan menu Finder kekal dengan ikon Grafit lalai."
+            "value": "Menukar ikon dalam Dock semasa app berjalan. Finder kekal dengan ikon semasa app dipasang."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Endrer symbolet i Dock mens appen kjører. Finder og Finder-menyen beholder standardsymbolet Grafitt."
+            "value": "Endrer symbolet i Dock mens appen kjører. Finder beholder symbolet appen ble installert med."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wijzigt het symbool in het Dock zolang de app actief is. De Finder en het Finder-menu houden het standaardsymbool Grafiet."
+            "value": "Wijzigt het symbool in het Dock zolang de app actief is. De Finder houdt het symbool waarmee de app is geïnstalleerd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zmienia ikonę w Docku, gdy aplikacja działa. Finder i menu Findera zachowują domyślną ikonę Grafit."
+            "value": "Zmienia ikonę w Docku, gdy aplikacja działa. Finder zachowuje ikonę, z którą aplikację zainstalowano."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Altera o ícone na Dock enquanto a aplicação está em execução. O Finder e o menu do Finder mantêm o ícone predefinido Grafite."
+            "value": "Altera o ícone na Dock enquanto a aplicação está em execução. O Finder mantém o ícone com que a aplicação foi instalada."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muda o ícone no Dock enquanto o app está aberto. O Finder e o menu do Finder mantêm o ícone Grafite padrão."
+            "value": "Muda o ícone no Dock enquanto o app está aberto. O Finder mantém o ícone com que o app foi instalado."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schimbă pictograma din Dock cât timp rulează aplicația. Finder și meniul Finder păstrează pictograma implicită Grafit."
+            "value": "Schimbă pictograma din Dock cât timp rulează aplicația. Finder păstrează pictograma cu care a fost instalată aplicația."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Меняет значок в Dock, пока приложение запущено. Finder и меню Finder сохраняют стандартный значок «Графит»."
+            "value": "Меняет значок в Dock, пока приложение запущено. Finder сохраняет значок, с которым было установлено приложение."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mení ikonu v Docku, kým aplikácia beží. Finder a ponuka Findera si ponechajú predvolenú ikonu Grafit."
+            "value": "Mení ikonu v Docku, kým aplikácia beží. Finder si ponechá ikonu, s ktorou bola aplikácia nainštalovaná."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändrar symbolen i Dock medan appen körs. Finder och Finder-menyn behåller standardsymbolen Grafit."
+            "value": "Ändrar symbolen i Dock medan appen körs. Finder behåller symbolen som appen installerades med."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปลี่ยนไอคอนใน Dock ขณะที่แอปทำงาน Finder และเมนู Finder ยังคงใช้ไอคอนกราไฟต์ตามค่าเริ่มต้น"
+            "value": "เปลี่ยนไอคอนใน Dock ขณะที่แอปทำงาน Finder ยังคงใช้ไอคอนที่ติดตั้งมากับแอป"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uygulama çalışırken Dock'taki simgeyi değiştirir. Finder ve Finder menüsü saptanmış Grafit simgesini korur."
+            "value": "Uygulama çalışırken Dock'taki simgeyi değiştirir. Finder, uygulamanın yüklendiği simgeyi korur."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Змінює іконку в Dock, поки програма працює. Finder і меню Finder зберігають стандартну іконку «Графіт»."
+            "value": "Змінює іконку в Dock, поки програма працює. Finder зберігає іконку, з якою програму було встановлено."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thay đổi biểu tượng trên Dock khi ứng dụng đang chạy. Finder và menu Finder vẫn giữ biểu tượng Graphite mặc định."
+            "value": "Thay đổi biểu tượng trên Dock khi ứng dụng đang chạy. Finder vẫn giữ biểu tượng đi kèm khi cài ứng dụng."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "应用运行时更改程序坞中的图标。访达和访达菜单保留默认的石墨图标。"
+            "value": "应用运行时更改程序坞中的图标。访达保留应用安装时的图标。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 App 執行時更改 Dock 中的圖像。Finder 和 Finder 選單會保留預設的石墨圖像。"
+            "value": "在 App 執行時更改 Dock 中的圖像。Finder 會保留 App 安裝時的圖像。"
           }
         }
       }
