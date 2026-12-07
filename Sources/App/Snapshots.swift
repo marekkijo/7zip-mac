@@ -57,6 +57,7 @@ enum Snapshots {
         await render(ExtractDialog(model: model, request: ExtractRequest(selection: Array(model.items.prefix(2)), baseFolder: "")),
                      name: "extract")
         await render(AddDialog(files: [archive], onCancel: {}, onOK: { _, _ in }), name: "add")
+        await render(SupportPromptView {}, name: "support-prompt")
         let settings = SettingsWindow.make()
         settings.orderFront(nil)
         if let tabs = settings.contentViewController as? SettingsWindow {

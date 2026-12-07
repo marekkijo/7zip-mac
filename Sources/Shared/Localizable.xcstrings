@@ -11535,6 +11535,208 @@
         }
       }
     },
+    "And if you'd like to show that you appreciate it, a sponsorship would mean a lot.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وإن أردت أن تُظهر تقديرك له، فإن الرعاية ستعني الكثير."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I si vols mostrar que l'aprecies, un patrocini significaria molt."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pokud chceš ukázat, že si jí vážíš, sponzorství by pro mě hodně znamenalo."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Og hvis du vil vise, at du sætter pris på den, ville et sponsorat betyde meget."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Und wenn du zeigen möchtest, dass du sie schätzt, würde mir ein Sponsoring viel bedeuten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Και αν θέλεις να δείξεις ότι την εκτιμάς, μια χορηγία θα σήμαινε πολλά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Y si quieres demostrar que la aprecias, un patrocinio significaría mucho."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja jos haluat osoittaa arvostavasi sitä, sponsorointi merkitsisi paljon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et si tu veux montrer que tu l'apprécies, un parrainage me ferait très plaisir."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ואם תרצה להראות שאתה מעריך אותה, חסות תשמח אותי מאוד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "और अगर आप दिखाना चाहें कि आप इसकी क़द्र करते हैं, तो एक स्पॉन्सरशिप बहुत मायने रखेगी।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A ako želiš pokazati da je cijeniš, sponzorstvo bi mi puno značilo."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "És ha szeretnéd megmutatni, hogy értékeled, egy támogatás sokat jelentene."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dan jika kamu ingin menunjukkan bahwa kamu menghargainya, sponsor akan sangat berarti."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E se vuoi dimostrare che l'apprezzi, una sponsorizzazione significherebbe molto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そして感謝の気持ちを示したいと思ったら、スポンサーになっていただけるととても励みになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그리고 고마움을 표현하고 싶다면 후원이 큰 힘이 됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dan jika anda ingin menunjukkan penghargaan, tajaan amat bermakna."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Og om du vil vise at du setter pris på den, ville et sponsorat bety mye."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En als je wilt laten zien dat je het waardeert, zou een sponsoring veel voor me betekenen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A jeśli chcesz pokazać, że ją doceniasz, sponsoring bardzo by mnie ucieszył."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E se quiseres mostrar que a aprecias, um patrocínio significaria muito."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E se quiser mostrar que você gosta dele, um patrocínio significaria muito."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Și dacă vrei să arăți că o apreciezi, o sponsorizare ar însemna mult."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "А если хочешь показать, что ценишь его, спонсорство очень много для меня значило бы."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A ak chceš ukázať, že si ju vážiš, sponzorstvo by pre mňa veľa znamenalo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Och om du vill visa att du uppskattar den skulle en sponsring betyda mycket."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "และถ้าคุณอยากแสดงว่าชื่นชมแอปนี้ การสนับสนุนจะมีความหมายมาก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve takdir ettiğini göstermek istersen, bir sponsorluk çok şey ifade eder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "А якщо хочеш показати, що цінуєш його, спонсорство багато б для мене означало."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Và nếu bạn muốn thể hiện sự trân trọng, một khoản tài trợ sẽ rất có ý nghĩa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你想表达对它的认可,一份赞助会意义重大。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你想表達對它的認可,一份贊助會意義重大。"
+          }
+        }
+      }
+    },
     "App icon:": {
       "localizations": {
         "ar": {
@@ -22147,208 +22349,6 @@
         }
       }
     },
-    "Buy Me a Coffee (Ko-fi)": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اشترِ لي قهوة (Ko-fi)"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convida'm a un cafè (Ko-fi)"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kupte mi kávu (Ko-fi)"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giv mig en kop kaffe (Ko-fi)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spendier mir einen Kaffee (Ko-fi)"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Κέρασέ με έναν καφέ (Ko-fi)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Invítame a un café (Ko-fi)"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tarjoa kahvi (Ko-fi)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offrez-moi un café (Ko-fi)"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "קנה לי קפה (Ko-fi)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मुझे एक कॉफ़ी पिलाएँ (Ko-fi)"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Častite me kavom (Ko-fi)"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hívj meg egy kávéra (Ko-fi)"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Belikan Saya Kopi (Ko-fi)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offrimi un caffè (Ko-fi)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コーヒーをおごる (Ko-fi)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "커피 한 잔 사 주기(Ko-fi)"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Belanja Saya Kopi (Ko-fi)"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spander en kaffe (Ko-fi)"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trakteer me op koffie (Ko-fi)"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Postaw kawę (Ko-fi)"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pague-me um café (Ko-fi)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Me pague um café (Ko-fi)"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fă-mi cinste cu o cafea (Ko-fi)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Угостить кофе (Ko-fi)"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kúpte mi kávu (Ko-fi)"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bjud mig på en kaffe (Ko-fi)"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "เลี้ยงกาแฟฉันสักแก้ว (Ko-fi)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bana Bir Kahve Ismarla (Ko-fi)"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пригостіть мене кавою (Ko-fi)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mời tôi một ly cà phê (Ko-fi)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请我喝杯咖啡 (Ko-fi)"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請我喝杯咖啡（Ko-fi）"
-          }
-        }
-      }
-    },
     "Buy Me a Coffee (Ko-fi)…": {
       "localizations": {
         "ar": {
@@ -22547,6 +22547,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "請我喝杯咖啡（Ko-fi）⋯"
+          }
+        }
+      }
+    },
+    "Buy me a coffee": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشترِ لي قهوة"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convida'm a un cafè"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kup mi kávu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giv mig en kop kaffe"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spendier mir einen Kaffee"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κέρασέ με έναν καφέ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invítame a un café"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjoa minulle kahvi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offre-moi un café"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קנה לי קפה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मुझे एक कॉफ़ी पिलाएँ"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počasti me kavom"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hívj meg egy kávéra"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traktir aku kopi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offrimi un caffè"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コーヒーをおごる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "커피 한 잔 사주기"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belanja saya kopi"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spander en kaffe på meg"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trakteer me op koffie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postaw mi kawę"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paga-me um café"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me pague um café"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fă-mi cinste cu o cafea"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Угости меня кофе"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kúp mi kávu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bjud mig på en kaffe"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลี้ยงกาแฟฉันสักแก้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bana bir kahve ısmarla"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пригости мене кавою"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mời tôi một ly cà phê"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请我喝杯咖啡"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請我喝杯咖啡"
           }
         }
       }
@@ -45641,6 +45843,208 @@
         }
       }
     },
+    "Credit is also due, perhaps above all, to the original: 7-Zip by Igor Pavlov. Consider thanking its author too.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفضل يعود أيضًا، وربما قبل كل شيء، إلى الأصل: 7-Zip من إيغور بافلوف. فكّر في شكر مؤلفه أيضًا."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El mèrit també és, potser sobretot, de l'original: el 7-Zip d'Igor Pavlov. Considera agrair-ho també al seu autor."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uznání patří také, a možná především, originálu: 7-Zip od Igora Pavlova. Zvaž poděkování i jeho autorovi."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Æren tilkommer også, måske især, originalen: 7-Zip af Igor Pavlov. Overvej også at takke dens forfatter."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anerkennung gebührt auch, vielleicht sogar vor allem, dem Original: 7-Zip von Igor Pavlov. Bedank dich doch auch bei seinem Autor."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα εύσημα ανήκουν επίσης, ίσως πάνω απ' όλα, στο πρωτότυπο: το 7-Zip του Igor Pavlov. Σκέψου να ευχαριστήσεις και τον δημιουργό του."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El mérito también es, quizá sobre todo, del original: 7-Zip de Igor Pavlov. Considera agradecérselo también a su autor."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunnia kuuluu myös, ehkä ennen kaikkea, alkuperäiselle: Igor Pavlovin 7-Zipille. Harkitse kiittämistä myös sen tekijää."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mérite revient aussi, et peut-être surtout, à l'original : 7-Zip d'Igor Pavlov. Pense aussi à remercier son auteur."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הקרדיט מגיע גם, ואולי בעיקר, למקור: 7-Zip של איגור פבלוב. שקול להודות גם ליוצר שלו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "श्रेय मूल को भी, और शायद सबसे पहले, जाता है: इगोर पावलोव का 7-Zip। उसके लेखक को भी धन्यवाद देने पर विचार करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zasluge pripadaju i, možda ponajprije, originalu: 7-Zipu Igora Pavlova. Razmisli o tome da zahvališ i njegovom autoru."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az elismerés az eredetit is, sőt talán elsősorban azt illeti: Igor Pavlov 7-Zipjét. Fontold meg, hogy a szerzőjének is köszönetet mondj."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penghargaan juga, bahkan mungkin terutama, untuk aslinya: 7-Zip karya Igor Pavlov. Pertimbangkan untuk berterima kasih juga kepada pembuatnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il merito va anche, forse soprattutto, all'originale: 7-Zip di Igor Pavlov. Pensa di ringraziare anche il suo autore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "功績は、そしておそらく何よりも、オリジナルである Igor Pavlov 氏の 7-Zip にもあります。作者への感謝もぜひご検討ください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공로는 원작에도, 어쩌면 무엇보다 원작에 있습니다: Igor Pavlov의 7-Zip. 원작자에게도 감사를 전해 보세요."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penghargaan juga, malah mungkin terutamanya, kepada yang asal: 7-Zip oleh Igor Pavlov. Pertimbangkan untuk berterima kasih kepada penciptanya juga."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Æren tilhører også, kanskje først og fremst, originalen: 7-Zip av Igor Pavlov. Vurder å takke opphavspersonen også."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De eer gaat ook, misschien wel vooral, naar het origineel: 7-Zip van Igor Pavlov. Overweeg ook de maker daarvan te bedanken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uznanie należy się również, a może przede wszystkim, oryginałowi: 7-Zip Igora Pavlova. Rozważ podziękowanie także jego autorowi."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O mérito é também, talvez sobretudo, do original: o 7-Zip de Igor Pavlov. Considera agradecer também ao seu autor."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O crédito também é, talvez acima de tudo, do original: o 7-Zip de Igor Pavlov. Considere agradecer ao autor dele também."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meritul îi aparține și, poate mai ales, originalului: 7-Zip de Igor Pavlov. Gândește-te să-i mulțumești și autorului său."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Признание принадлежит также, а может быть, и прежде всего, оригиналу — 7-Zip Игоря Павлова. Подумай о том, чтобы поблагодарить и его автора."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uznanie patrí aj, a možno najmä, originálu: 7-Zip od Igora Pavlova. Zváž poďakovanie aj jeho autorovi."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Äran tillhör också, kanske framför allt, originalet: 7-Zip av Igor Pavlov. Fundera på att tacka dess upphovsman också."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เครดิตยังเป็นของต้นฉบับด้วย และอาจเหนือสิ่งอื่นใด: 7-Zip ของ Igor Pavlov ลองพิจารณาขอบคุณผู้สร้างด้วยนะ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takdir ayrıca, belki de her şeyden önce, orijinale aittir: Igor Pavlov'un 7-Zip'i. Onun yazarına da teşekkür etmeyi düşün."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Визнання належить також, а може, й насамперед, оригіналу — 7-Zip Ігоря Павлова. Подумай про те, щоб подякувати і його авторові."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công lao cũng thuộc về, và có lẽ trước hết, bản gốc: 7-Zip của Igor Pavlov. Hãy cân nhắc cảm ơn cả tác giả của nó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "功劳也属于——或许首先属于——原作:Igor Pavlov 的 7-Zip。也请考虑感谢它的作者。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "功勞也屬於——或許首先屬於——原作:Igor Pavlov 的 7-Zip。也請考慮感謝它的作者。"
+          }
+        }
+      }
+    },
     "Custom 7zz path:": {
       "localizations": {
         "ar": {
@@ -59375,208 +59779,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "加密方式："
-          }
-        }
-      }
-    },
-    "Enjoying 7-Zip?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هل يعجبك 7-Zip؟"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "T'agrada el 7-Zip?"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Líbí se vám 7-Zip?"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kan du lide 7-Zip?"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gefällt dir 7-Zip?"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Σας αρέσει το 7-Zip;"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Te gusta 7-Zip?"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pidätkö 7-Zipistä?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vous aimez 7-Zip ?"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "נהנה מ-7-Zip?"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-Zip पसंद आ रहा है?"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sviđa li vam se 7-Zip?"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tetszik a 7-Zip?"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suka dengan 7-Zip?"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ti piace 7-Zip?"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-Zip を気に入っていただけましたか?"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-Zip이 마음에 드십니까?"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suka 7-Zip?"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liker du 7-Zip?"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bevalt 7-Zip je?"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podoba ci się 7-Zip?"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Está a gostar do 7-Zip?"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Está gostando do 7-Zip?"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vă place 7-Zip?"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нравится 7-Zip?"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Páči sa vám 7-Zip?"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gillar du 7-Zip?"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ชอบ 7-Zip ไหม"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-Zip'i beğendiniz mi?"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подобається 7-Zip?"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bạn thích 7-Zip chứ?"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "喜欢 7-Zip 吗？"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "喜歡 7-Zip 嗎？"
           }
         }
       }
@@ -75571,6 +75773,208 @@
         }
       }
     },
+    "Have an idea that keeps the app close to the original 7-Zip (that's the whole point of it), or something else to report? Let me know on [GitHub](https://github.com/marekkijo/7zip-mac/issues).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل لديك فكرة تُبقي التطبيق قريبًا من 7-Zip الأصلي (وهذا هو الهدف منه) أو شيء آخر تود الإبلاغ عنه؟ أخبرني على [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tens una idea que mantingui l'app propera al 7-Zip original (aquest és el seu objectiu) o alguna altra cosa a comentar? Explica-m'ho a [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máš nápad, který udrží aplikaci blízko originálnímu 7-Zipu (o to tu jde), nebo chceš nahlásit něco jiného? Napiš mi na [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Har du en idé, der holder appen tæt på det originale 7-Zip (det er hele pointen), eller noget andet at rapportere? Skriv til mig på [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hast du eine Idee, die die App nah am Original-7-Zip hält (genau darum geht es), oder etwas anderes zu melden? Schreib mir auf [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έχεις μια ιδέα που κρατά την εφαρμογή κοντά στο αρχικό 7-Zip (αυτός είναι ο σκοπός της) ή κάτι άλλο να αναφέρεις; Πες μου στο [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tienes una idea que mantenga la app fiel al 7-Zip original (ese es su propósito) o algo más que comentar? Cuéntamelo en [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onko sinulla idea, joka pitää sovelluksen lähellä alkuperäistä 7-Zipiä (se on koko pointti), tai jotain muuta ilmoitettavaa? Kerro [GitHub](https://github.com/marekkijo/7zip-mac/issues)issa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as une idée qui garde l'app proche du 7-Zip original (c'est tout son intérêt), ou autre chose à signaler ? Dis-le-moi sur [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לך רעיון שישאיר את האפליקציה קרובה ל־7-Zip המקורי (זו כל המטרה), או משהו אחר לדווח? ספר לי ב־[GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई ऐसा सुझाव है जो ऐप को मूल 7-Zip के क़रीब रखे (यही इसका उद्देश्य है), या कुछ और बताना है? मुझे [GitHub](https://github.com/marekkijo/7zip-mac/issues) पर बताएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imaš ideju koja aplikaciju drži blizu originalnog 7-Zipa (to je i cilj) ili nešto drugo za prijaviti? Javi mi na [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Van egy ötleted, ami közel tartja az appot az eredeti 7-Ziphez (épp ez a lényeg), vagy más jeleznivalód? Írd meg a [GitHub](https://github.com/marekkijo/7zip-mac/issues) oldalon."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punya ide yang membuat app tetap dekat dengan 7-Zip asli (itulah tujuannya), atau hal lain untuk dilaporkan? Beri tahu aku di [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai un'idea che mantenga l'app vicina al 7-Zip originale (è proprio questo lo scopo) o qualcos'altro da segnalare? Scrivimi su [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オリジナルの 7-Zip から離れすぎない改善のアイデア(それがこのアプリの目的です)や、その他のご報告があれば [GitHub](https://github.com/marekkijo/7zip-mac/issues) でお知らせください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱을 원래 7-Zip과 가깝게 유지하는 아이디어(그게 이 앱의 목적입니다)나 다른 제보가 있나요? [GitHub](https://github.com/marekkijo/7zip-mac/issues)에서 알려 주세요."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada idea yang mengekalkan apl ini dekat dengan 7-Zip asal (itulah tujuannya), atau perkara lain untuk dilaporkan? Beritahu saya di [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Har du en idé som holder appen nær originalen 7-Zip (det er hele poenget), eller noe annet å melde fra om? Si fra på [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heb je een idee dat de app dicht bij het originele 7-Zip houdt (daar draait het om) of iets anders te melden? Laat het me weten op [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masz pomysł, który nie oddala aplikacji od oryginalnego 7-Zip (bo o to w niej chodzi), albo chcesz zgłosić coś innego? Napisz na [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tens uma ideia que mantenha a app próxima do 7-Zip original (é esse o objetivo) ou outra coisa a reportar? Diz-me no [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tem uma ideia que mantenha o app próximo do 7-Zip original (esse é o objetivo) ou outra coisa para relatar? Me conte no [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ai o idee care păstrează aplicația aproape de 7-Zip original (asta e ideea) sau altceva de semnalat? Spune-mi pe [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Есть идея, которая сохранит приложение близким к оригинальному 7-Zip (в этом весь смысл), или хочешь сообщить о чём-то другом? Напиши мне на [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máš nápad, ktorý udrží aplikáciu blízko originálneho 7-Zipu (o to tu ide), alebo chceš nahlásiť niečo iné? Napíš mi na [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Har du en idé som håller appen nära originalet 7-Zip (det är hela poängen) eller något annat att rapportera? Hör av dig på [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มีไอเดียที่ทำให้แอปยังใกล้เคียงกับ 7-Zip ต้นฉบับ (ซึ่งเป็นเป้าหมายหลัก) หรือมีเรื่องอื่นจะแจ้งไหม? บอกฉันได้ที่ [GitHub](https://github.com/marekkijo/7zip-mac/issues)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamayı orijinal 7-Zip'e yakın tutan bir fikrin (amacı da bu) ya da bildirmek istediğin başka bir şey mi var? [GitHub](https://github.com/marekkijo/7zip-mac/issues) üzerinden yaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Маєш ідею, яка збереже застосунок близьким до оригінального 7-Zip (у цьому вся суть), або хочеш повідомити про щось інше? Напиши мені на [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có ý tưởng giữ ứng dụng gần với 7-Zip gốc (đó chính là mục đích) hay điều gì khác muốn báo? Hãy cho tôi biết trên [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有让应用贴近原版 7-Zip 的改进想法(这正是它的目标),或想反馈其他问题?请在 [GitHub](https://github.com/marekkijo/7zip-mac/issues) 上告诉我。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有讓 App 貼近原版 7-Zip 的改進想法(這正是它的目標),或想回報其他問題?請在 [GitHub](https://github.com/marekkijo/7zip-mac/issues) 上告訴我。"
+          }
+        }
+      }
+    },
     "Help": {
       "localizations": {
         "af": {
@@ -76507,6 +76911,208 @@
         }
       }
     },
+    "I see you've been using it for a while now. I hope you like it!": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرى أنك تستخدمه منذ فترة. آمل أن يعجبك!"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veig que el fas servir des de fa un temps. Espero que t'agradi!"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidím, že ho používáš už nějakou dobu. Doufám, že se ti líbí!"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeg kan se, at du har brugt det et stykke tid. Jeg håber, du kan lide det!"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du nutzt es schon eine Weile. Ich hoffe, es gefällt dir!"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βλέπω ότι το χρησιμοποιείς εδώ και καιρό. Ελπίζω να σου αρέσει!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veo que lo usas desde hace un tiempo. ¡Espero que te guste!"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huomaan, että olet käyttänyt sitä jo jonkin aikaa. Toivottavasti pidät siitä!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je vois que tu l'utilises depuis un moment. J'espère qu'il te plaît !"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אני רואה שאתה משתמש בו כבר זמן מה. מקווה שהוא מוצא חן בעיניך!"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मैं देख रहा हूँ कि आप इसे कुछ समय से इस्तेमाल कर रहे हैं। आशा है आपको यह पसंद आ रहा है!"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidim da ga koristiš već neko vrijeme. Nadam se da ti se sviđa!"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Látom, hogy már egy ideje használod. Remélem, tetszik!"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulihat kamu sudah memakainya cukup lama. Semoga kamu suka!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedo che lo usi già da un po'. Spero che ti piaccia!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しばらく使っていただいているようですね。気に入っていただけていれば嬉しいです!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한동안 사용해 오신 것 같네요. 마음에 드셨으면 좋겠습니다!"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya lihat anda sudah menggunakannya agak lama. Harap anda menyukainya!"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeg ser at du har brukt det en stund. Jeg håper du liker det!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ik zie dat je het al een tijdje gebruikt. Ik hoop dat je het fijn vindt!"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widzę, że używasz go już od jakiegoś czasu. Mam nadzieję, że ci się podoba!"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vejo que já o usas há algum tempo. Espero que estejas a gostar!"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vejo que você já usa há algum tempo. Espero que esteja gostando!"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Văd că îl folosești de ceva vreme. Sper să-ți placă!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вижу, ты пользуешься им уже какое-то время. Надеюсь, тебе нравится!"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidím, že ho používaš už nejaký čas. Dúfam, že sa ti páči!"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jag ser att du har använt det ett tag nu. Jag hoppas att du gillar det!"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เห็นว่าคุณใช้มาสักพักแล้ว หวังว่าคุณจะชอบนะ!"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir süredir kullandığını görüyorum. Umarım beğeniyorsundur!"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бачу, ти користуєшся ним уже деякий час. Сподіваюся, тобі подобається!"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tôi thấy bạn đã dùng nó được một thời gian. Hy vọng bạn thích nó!"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看来你已经用了一段时间了,希望你喜欢它!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看來你已經用了一段時間了,希望你喜歡它!"
+          }
+        }
+      }
+    },
     "Icons in context menu": {
       "localizations": {
         "ar": {
@@ -76807,6 +77413,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "在快速選單中顯示圖像"
+          }
+        }
+      }
+    },
+    "Ideas or problems? Let me know on [GitHub](https://github.com/marekkijo/7zip-mac/issues).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أفكار أو مشكلات؟ أخبرني على [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idees o problemes? Explica-m'ho a [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nápady nebo problémy? Napiš mi na [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idéer eller problemer? Skriv til mig på [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideen oder Probleme? Schreib mir auf [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ιδέες ή προβλήματα; Πες μου στο [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ideas o problemas? Cuéntamelo en [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideoita tai ongelmia? Kerro [GitHub](https://github.com/marekkijo/7zip-mac/issues)issa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des idées ou des problèmes ? Dis-le-moi sur [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רעיונות או בעיות? ספר לי ב־[GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुझाव या समस्याएँ? मुझे [GitHub](https://github.com/marekkijo/7zip-mac/issues) पर बताएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideje ili problemi? Javi mi na [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ötletek vagy problémák? Írd meg a [GitHub](https://github.com/marekkijo/7zip-mac/issues) oldalon."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ide atau masalah? Beri tahu aku di [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idee o problemi? Scrivimi su [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイデアや問題があれば [GitHub](https://github.com/marekkijo/7zip-mac/issues) でお知らせください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이디어나 문제가 있나요? [GitHub](https://github.com/marekkijo/7zip-mac/issues)에서 알려 주세요."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idea atau masalah? Beritahu saya di [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idéer eller problemer? Si fra på [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideeën of problemen? Laat het me weten op [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomysły lub problemy? Napisz na [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideias ou problemas? Diz-me no [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideias ou problemas? Me conte no [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idei sau probleme? Spune-mi pe [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идеи или проблемы? Напиши мне на [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nápady alebo problémy? Napíš mi na [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idéer eller problem? Hör av dig på [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มีไอเดียหรือปัญหา? บอกฉันได้ที่ [GitHub](https://github.com/marekkijo/7zip-mac/issues)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fikirler veya sorunlar? [GitHub](https://github.com/marekkijo/7zip-mac/issues) üzerinden yaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ідеї чи проблеми? Напиши мені на [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ý tưởng hay sự cố? Hãy cho tôi biết trên [GitHub](https://github.com/marekkijo/7zip-mac/issues)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有想法或问题?请在 [GitHub](https://github.com/marekkijo/7zip-mac/issues) 上告诉我。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有想法或問題?請在 [GitHub](https://github.com/marekkijo/7zip-mac/issues) 上告訴我。"
           }
         }
       }
@@ -78863,6 +79671,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "反向選擇(I)"
+          }
+        }
+      }
+    },
+    "It's great when you tell your friends about it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيكون رائعًا أن تخبر أصدقاءك عنه."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M'agrada molt que en parlis als teus amics."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je skvělé, když o ní řekneš přátelům."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det er dejligt, hvis du fortæller dine venner om den."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es freut mich, wenn du deinen Freunden davon erzählst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Είναι υπέροχο αν μιλήσεις γι' αυτήν στους φίλους σου."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me alegra mucho que se lo cuentes a tus amigos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On mukavaa, jos kerrot siitä ystävillesi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est super si tu en parles à tes amis."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יהיה נהדר אם תספר עליה לחברים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अच्छा लगेगा अगर आप अपने दोस्तों को इसके बारे में बताएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super je kad o njoj kažeš prijateljima."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nagyszerű, ha elmondod róla a barátaidnak."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senang sekali kalau kamu menceritakannya ke teman-temanmu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È bello se ne parli ai tuoi amici."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "友人に紹介していただけると嬉しいです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "친구들에게 소개해 주시면 정말 기쁩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seronok jika anda memberitahu kawan-kawan tentangnya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det er fint om du forteller vennene dine om den."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het is fijn als je er je vrienden over vertelt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fajnie, jeśli powiesz o niej znajomym."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É ótimo se falares dela aos teus amigos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É ótimo quando você conta para os seus amigos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E grozav dacă le spui prietenilor despre ea."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здорово, если ты расскажешь о нём друзьям."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je super, keď o nej povieš priateľom."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det är kul om du berättar om den för dina vänner."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดีมากถ้าคุณบอกเพื่อน ๆ เกี่ยวกับแอปนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkadaşlarına anlatırsan çok sevinirim."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чудово, якщо ти розкажеш про нього друзям."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thật tuyệt nếu bạn kể cho bạn bè về nó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你能告诉朋友们,那就太好了。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你能告訴朋友們,那就太好了。"
           }
         }
       }
@@ -84397,6 +85407,208 @@
         }
       }
     },
+    "Monthly or one-time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهريًا أو لمرة واحدة"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensual o puntual"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Měsíčně nebo jednorázově"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Månedligt eller engangsbeløb"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatlich oder einmalig"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μηνιαία ή εφάπαξ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensual o única vez"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuukausittain tai kertaluonteisesti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensuel ou ponctuel"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חודשי או חד־פעמי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मासिक या एक बार"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mjesečno ili jednokratno"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Havonta vagy egyszeri"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulanan atau sekali"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensile o una tantum"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎月または1回のみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매월 또는 일회성"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulanan atau sekali"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Månedlig eller engangsbeløp"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maandelijks of eenmalig"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miesięcznie lub jednorazowo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensal ou único"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensal ou única vez"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunar sau o singură dată"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ежемесячно или разово"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesačne alebo jednorazovo"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Månadsvis eller engång"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายเดือนหรือครั้งเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık veya tek seferlik"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щомісяця або разово"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hằng tháng hoặc một lần"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按月或一次性"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按月或一次性"
+          }
+        }
+      }
+    },
     "Move the archive to the Trash": {
       "localizations": {
         "ar": {
@@ -87997,208 +89209,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "未選取檔案"
-          }
-        }
-      }
-    },
-    "No Thanks": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا، شكرًا"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No, gràcies"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ne, děkuji"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nej tak"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nein, danke"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Όχι, ευχαριστώ"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No, gracias"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ei kiitos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non merci"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "לא תודה"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नहीं, धन्यवाद"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ne, hvala"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nem, köszönöm"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tidak, Terima Kasih"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No, grazie"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "結構です"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "괜찮습니다"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tidak, Terima Kasih"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nei takk"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nee, bedankt"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie, dziękuję"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não, obrigado"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não, obrigado"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nu, mulțumesc"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нет, спасибо"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie, ďakujem"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nej tack"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ไม่ ขอบคุณ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hayır, Teşekkürler"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ні, дякую"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không, cảm ơn"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "不用了"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "不用了，謝謝"
           }
         }
       }
@@ -124445,208 +125455,6 @@
         }
       }
     },
-    "Sponsor on GitHub": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الرعاية على GitHub"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patrocinar al GitHub"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponzorovat na GitHubu"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponsorer på GitHub"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf GitHub sponsern"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Χορηγία στο GitHub"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patrocinar en GitHub"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponsoroi GitHubissa"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponsoriser sur GitHub"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "חסות ב-GitHub"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub पर प्रायोजित करें"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponzoriraj na GitHubu"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Támogatás a GitHubon"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponsori di GitHub"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponsorizza su GitHub"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub でスポンサーになる"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub에서 후원"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taja di GitHub"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spons på GitHub"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponsor op GitHub"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wesprzyj na GitHubie"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patrocinar no GitHub"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patrocinar no GitHub"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponsorizează pe GitHub"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Поддержать на GitHub"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponzorovať na GitHube"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sponsra på GitHub"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "สนับสนุนบน GitHub"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub'da Sponsor Ol"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Підтримати на GitHub"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài trợ trên GitHub"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 GitHub 上赞助"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 GitHub 上贊助"
-          }
-        }
-      }
-    },
     "Sponsor on GitHub…": {
       "localizations": {
         "ar": {
@@ -125855,6 +126663,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "支持 7-Zip："
+          }
+        }
+      }
+    },
+    "Support this app": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادعم هذا التطبيق"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dona suport a aquesta app"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podpořit tuto aplikaci"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Støt denne app"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App unterstützen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Υποστήριξε αυτήν την εφαρμογή"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoya esta app"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tue tätä sovellusta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soutenir cette app"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תמוך באפליקציה הזו"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस ऐप का समर्थन करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrži ovu aplikaciju"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Támogasd ezt az appot"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dukung app ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostieni questa app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリを支援"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱 후원하기"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sokong apl ini"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Støtt denne appen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steun deze app"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wesprzyj tę aplikację"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoiar esta app"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoie este app"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susține această aplicație"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поддержать приложение"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podporiť túto aplikáciu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stöd den här appen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สนับสนุนแอปนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu uygulamayı destekle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підтримати застосунок"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ủng hộ ứng dụng này"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持此应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支援此 App"
           }
         }
       }
@@ -129627,6 +130637,208 @@
         }
       }
     },
+    "Thanks for using 7-Zip!": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكرًا لاستخدامك 7-Zip!"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gràcies per fer servir el 7-Zip!"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Díky, že používáš 7-Zip!"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tak fordi du bruger 7-Zip!"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danke, dass du 7-Zip verwendest!"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ευχαριστώ που χρησιμοποιείς το 7-Zip!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Gracias por usar 7-Zip!"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiitos, että käytät 7-Zipiä!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merci d'utiliser 7-Zip !"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תודה שאתה משתמש ב־7-Zip!"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip इस्तेमाल करने के लिए धन्यवाद!"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvala što koristiš 7-Zip!"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Köszönöm, hogy a 7-Zipet használod!"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terima kasih telah memakai 7-Zip!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grazie per usare 7-Zip!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip をご利用いただきありがとうございます!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip을 사용해 주셔서 감사합니다!"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terima kasih kerana menggunakan 7-Zip!"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takk for at du bruker 7-Zip!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedankt dat je 7-Zip gebruikt!"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzięki, że używasz 7-Zip!"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrigado por usares o 7-Zip!"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrigado por usar o 7-Zip!"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulțumesc că folosești 7-Zip!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спасибо, что пользуешься 7-Zip!"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vďaka, že používaš 7-Zip!"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tack för att du använder 7-Zip!"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ขอบคุณที่ใช้ 7-Zip!"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip'i kullandığın için teşekkürler!"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дякую, що користуєшся 7-Zip!"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảm ơn bạn đã dùng 7-Zip!"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "感谢使用 7-Zip!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "感謝使用 7-Zip!"
+          }
+        }
+      }
+    },
     "The 7-Zip command line tool (7zz) was not found. Install it with: brew install sevenzip": {
       "localizations": {
         "ar": {
@@ -132859,6 +134071,208 @@
         }
       }
     },
+    "The original 7-Zip": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip الأصلي"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El 7-Zip original"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originální 7-Zip"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det originale 7-Zip"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Original-7-Zip"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το αρχικό 7-Zip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El 7-Zip original"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alkuperäinen 7-Zip"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le 7-Zip original"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip המקורי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मूल 7-Zip"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originalni 7-Zip"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az eredeti 7-Zip"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip asli"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il 7-Zip originale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オリジナルの 7-Zip"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원래 7-Zip"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip asal"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originalen 7-Zip"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het originele 7-Zip"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oryginalny 7-Zip"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O 7-Zip original"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O 7-Zip original"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip original"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оригинальный 7-Zip"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originálny 7-Zip"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originalet 7-Zip"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip ต้นฉบับ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orijinal 7-Zip"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оригінальний 7-Zip"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip gốc"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原版 7-Zip"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原版 7-Zip"
+          }
+        }
+      }
+    },
     "The original files were kept because compression finished with warnings.": {
       "localizations": {
         "ar": {
@@ -134615,208 +136029,6 @@
         }
       }
     },
-    "This app is free and made in spare time. If it saves you time, you can support its development with a tip. This message is shown only once.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هذا التطبيق مجاني وتم إنشاؤه في وقت الفراغ. إذا وفّر عليك الوقت، يمكنك دعم تطويره بإكرامية. تظهر هذه الرسالة مرة واحدة فقط."
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aquesta app és gratuïta i es fa en el temps lliure. Si t'estalvia temps, pots donar suport al seu desenvolupament amb una propina. Aquest missatge només es mostra una vegada."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tato aplikace je zdarma a vzniká ve volném čase. Pokud vám šetří čas, můžete její vývoj podpořit malým příspěvkem. Tato zpráva se zobrazí jen jednou."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Denne app er gratis og laves i fritiden. Hvis den sparer dig tid, kan du støtte udviklingen med drikkepenge. Denne besked vises kun én gang."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese App ist kostenlos und entsteht in der Freizeit. Wenn sie dir Zeit spart, kannst du die Entwicklung mit einem Trinkgeld unterstützen. Diese Nachricht erscheint nur einmal."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Αυτή η εφαρμογή είναι δωρεάν και φτιάχνεται στον ελεύθερο χρόνο. Αν σας γλιτώνει χρόνο, μπορείτε να υποστηρίξετε την ανάπτυξή της με ένα φιλοδώρημα. Αυτό το μήνυμα εμφανίζεται μόνο μία φορά."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta app es gratuita y se hace en el tiempo libre. Si te ahorra tiempo, puedes apoyar su desarrollo con una propina. Este mensaje solo se muestra una vez."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tämä appi on ilmainen ja tehty vapaa-ajalla. Jos se säästää aikaasi, voit tukea sen kehitystä pienellä summalla. Tämä viesti näytetään vain kerran."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette app est gratuite et développée sur du temps libre. Si elle vous fait gagner du temps, vous pouvez soutenir son développement par un pourboire. Ce message ne s’affiche qu’une fois."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "יישום זה חינמי ונוצר בזמן הפנוי. אם הוא חוסך לך זמן, תוכל לתמוך בפיתוחו בטיפ. הודעה זו מוצגת פעם אחת בלבד."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "यह ऐप मुफ़्त है और खाली समय में बनाया गया है। अगर इससे आपका समय बचता है, तो आप टिप देकर इसके विकास में सहयोग कर सकते हैं। यह संदेश केवल एक बार दिखाया जाता है।"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ova aplikacija je besplatna i nastaje u slobodno vrijeme. Ako vam štedi vrijeme, možete podržati njezin razvoj napojnicom. Ova poruka prikazuje se samo jednom."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ez az alkalmazás ingyenes, és szabadidőben készül. Ha időt spórol vele, borravalóval támogathatja a fejlesztését. Ez az üzenet csak egyszer jelenik meg."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App ini gratis dan dibuat di waktu luang. Jika app ini menghemat waktu Anda, Anda dapat mendukung pengembangannya dengan tip. Pesan ini hanya ditampilkan sekali."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questa app è gratuita ed è sviluppata nel tempo libero. Se ti fa risparmiare tempo, puoi sostenerne lo sviluppo con una mancia. Questo messaggio viene mostrato una sola volta."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このアプリは無料で、空き時間に開発されています。時間の節約になったなら、チップで開発を支援していただけます。このメッセージは一度だけ表示されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 앱은 무료이며 여가 시간에 만들어집니다. 시간을 절약해 준다면 팁으로 개발을 후원할 수 있습니다. 이 메시지는 한 번만 표시됩니다."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App ini percuma dan dibuat pada masa lapang. Jika ia menjimatkan masa anda, anda boleh menyokong pembangunannya dengan tip. Mesej ini hanya ditunjukkan sekali."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Denne appen er gratis og lages på fritiden. Hvis den sparer deg for tid, kan du støtte utviklingen med tips. Denne meldingen vises bare én gang."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deze app is gratis en wordt in de vrije tijd gemaakt. Als hij je tijd bespaart, kun je de ontwikkeling steunen met een fooi. Dit bericht verschijnt maar één keer."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ta aplikacja jest darmowa i powstaje po godzinach. Jeśli oszczędza ci czas, możesz wesprzeć jej rozwój napiwkiem. Ten komunikat pojawia się tylko raz."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta aplicação é gratuita e feita nos tempos livres. Se lhe poupa tempo, pode apoiar o seu desenvolvimento com uma gorjeta. Esta mensagem só é mostrada uma vez."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este app é gratuito e feito no tempo livre. Se ele economiza seu tempo, você pode apoiar o desenvolvimento com uma gorjeta. Esta mensagem é mostrada só uma vez."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Această aplicație este gratuită și este făcută în timpul liber. Dacă vă economisește timp, puteți susține dezvoltarea ei cu un bacșiș. Acest mesaj este afișat o singură dată."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Это приложение бесплатное и создается в свободное время. Если оно экономит вам время, вы можете поддержать разработку чаевыми. Это сообщение показывается только один раз."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Táto aplikácia je zadarmo a vzniká vo voľnom čase. Ak vám šetrí čas, môžete jej vývoj podporiť malým príspevkom. Táto správa sa zobrazí len raz."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Den här appen är gratis och görs på fritiden. Om den sparar tid åt dig kan du stödja utvecklingen med dricks. Det här meddelandet visas bara en gång."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "แอปนี้ใช้งานฟรีและสร้างขึ้นในเวลาว่าง หากช่วยประหยัดเวลาของคุณ คุณสามารถสนับสนุนการพัฒนาด้วยทิป ข้อความนี้จะแสดงเพียงครั้งเดียว"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu uygulama ücretsizdir ve boş zamanlarda geliştirilir. Size zaman kazandırıyorsa bahşişle geliştirilmesini destekleyebilirsiniz. Bu ileti yalnızca bir kez gösterilir."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ця програма безкоштовна і створюється у вільний час. Якщо вона заощаджує вам час, ви можете підтримати розробку чайовими. Це повідомлення показується лише раз."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ứng dụng này miễn phí và được làm trong thời gian rảnh. Nếu nó giúp bạn tiết kiệm thời gian, bạn có thể ủng hộ việc phát triển bằng một khoản tip. Thông báo này chỉ hiển thị một lần."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此应用免费，并利用业余时间开发。如果它为你节省了时间，你可以通过打赏支持开发。此消息只显示一次。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此 App 免費且利用空閒時間製作。如果它為你節省了時間，你可以透過小費支持它的開發。此訊息只會顯示一次。"
-          }
-        }
-      }
-    },
     "This app uses the official 7-Zip command line tool (7zz). Install it with Homebrew:": {
       "localizations": {
         "ar": {
@@ -135621,6 +136833,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "已略過此項目："
+          }
+        }
+      }
+    },
+    "This message is shown only once.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تظهر هذه الرسالة مرة واحدة فقط."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest missatge només es mostra una vegada."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato zpráva se zobrazí jen jednou."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne besked vises kun én gang."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Meldung wird nur einmal angezeigt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό το μήνυμα εμφανίζεται μόνο μία φορά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mensaje solo se muestra una vez."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä viesti näytetään vain kerran."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce message ne s'affiche qu'une fois."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הודעה זו מוצגת פעם אחת בלבד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह संदेश केवल एक बार दिखाया जाता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova poruka prikazuje se samo jednom."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez az üzenet csak egyszer jelenik meg."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan ini hanya ditampilkan sekali."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo messaggio viene mostrato una sola volta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメッセージは一度だけ表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 메시지는 한 번만 표시됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesej ini dipaparkan sekali sahaja."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne meldingen vises bare én gang."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit bericht wordt maar één keer getoond."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten komunikat pokazuje się tylko raz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta mensagem é mostrada apenas uma vez."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta mensagem é exibida apenas uma vez."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest mesaj este afișat o singură dată."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это сообщение показывается только один раз."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Táto správa sa zobrazí iba raz."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här meddelandet visas bara en gång."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อความนี้จะแสดงเพียงครั้งเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu mesaj yalnızca bir kez gösterilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це повідомлення показується лише один раз."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo này chỉ hiện một lần."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此消息只显示一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此訊息只會顯示一次。"
           }
         }
       }
