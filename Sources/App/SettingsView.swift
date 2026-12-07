@@ -7,7 +7,7 @@ import FinderSync
 
 /// Settings tabs, shown as toolbar tabs (SettingsWindow).
 enum SettingsTab: String, CaseIterable {
-    case general, extraction, finderMenu, permissions, list, advanced
+    case general, extraction, finderMenu, permissions, list, advanced, support
 
     var title: String {
         switch self {
@@ -17,6 +17,7 @@ enum SettingsTab: String, CaseIterable {
         case .permissions: return String(localized: "Permissions")
         case .list: return String(localized: "List")
         case .advanced: return String(localized: "Advanced")
+        case .support: return String(localized: "Support")
         }
     }
 
@@ -28,6 +29,7 @@ enum SettingsTab: String, CaseIterable {
         case .permissions: return "lock.shield"
         case .list: return "list.bullet"
         case .advanced: return "slider.horizontal.3"
+        case .support: return "heart"
         }
     }
 }
@@ -77,6 +79,7 @@ struct SettingsView: View {
             case .permissions: page { PermissionsView() }
             case .list: listTab
             case .advanced: advanced
+            case .support: support
             }
         }
         .frame(width: SettingsWindow.width)
@@ -176,16 +179,29 @@ struct SettingsView: View {
                 Text("For example the official 7-Zip for macOS from 7-zip.org, which also reads RAR archives.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section("Support") {
-                LabeledContent("App version:") { Text(Self.appVersion).textSelection(.enabled) }
-                Text("7-Zip for macOS is free. If it is useful to you, you can support its development.")
-                    .font(.caption).foregroundStyle(.secondary)
-                HStack {
-                    Button("Sponsor on GitHub") { Support.openSponsors(nil) }
-                    Button("Buy Me a Coffee (Ko-fi)") { Support.openKofi(nil) }
-                    Spacer()
-                    Link("Support 7-Zip", destination: Support.sevenZipURL)
+        }
+    }
+
+    private var support: some View {
+        page {
+            Section {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("7-Zip for macOS is free. If it is useful to you, you can support its development.")
+                        .fixedSize(horizontal: false, vertical: true)
+                    SupportCards()
                 }
+                .padding(.vertical, 4)
+            } header: {
+                Text("Support this app")
+            } footer: {
+                Text("Ideas or problems? Let me know on [GitHub](https://github.com/marekkijo/7zip-mac/issues).")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("The original 7-Zip") {
+                OriginalCredit(boxed: false)
+            }
+            Section {
+                LabeledContent("App version:") { Text(Self.appVersion).textSelection(.enabled) }
             }
         }
     }

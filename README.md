@@ -347,7 +347,7 @@ his 7-Zip engine. — Marek
 
 7-Zip for macOS is free. If it is useful to you, you can support its development:
 
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/marekkijo)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/marekkijo?frequency=one-time)
 [![Ko-fi](https://img.shields.io/badge/Buy%20me%20a%20coffee-Ko--fi-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/marekkijo)
 
 The engine is 7-Zip by Igor Pavlov; please consider supporting [7-Zip](https://www.7-zip.org/) too.

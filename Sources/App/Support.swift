@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import AppKit
+import SwiftUI
 
 /// Links for supporting the app (GitHub Sponsors, Ko-fi) and the 7-Zip project,
 /// and a one-time, easy to dismiss request after the app has been used for a while.
 enum Support {
-    static let sponsorsURL = URL(string: "https://github.com/sponsors/marekkijo")!
+    static let sponsorsURL = URL(string: "https://github.com/sponsors/marekkijo?frequency=one-time")!
     static let kofiURL = URL(string: "https://ko-fi.com/marekkijo")!
     /// 7-Zip's own site, which has Igor Pavlov's donation link.
     static let sevenZipURL = URL(string: "https://www.7-zip.org/")!
     /// The app's source code, license and third-party notices.
     static let sourceURL = URL(string: "https://github.com/marekkijo/7zip-mac")!
+    static let issuesURL = URL(string: "https://github.com/marekkijo/7zip-mac/issues")!
 
     /// After this many opened archives the request is shown once.
     static let promptAfterArchives = 50
@@ -29,20 +31,24 @@ enum Support {
         guard count >= promptAfterArchives else { return }
         d.set(true, forKey: Key.promptShown)
         // Let the archive window appear first.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { showPrompt() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { MainActor.assumeIsolated { showPrompt() } }
     }
 
-    static func showPrompt() {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Enjoying 7-Zip?")
-        alert.informativeText = String(localized: "This app is free and made in spare time. If it saves you time, you can support its development with a tip. This message is shown only once.")
-        alert.addButton(withTitle: String(localized: "Sponsor on GitHub"))
-        alert.addButton(withTitle: String(localized: "Buy Me a Coffee (Ko-fi)"))
-        alert.addButton(withTitle: String(localized: "No Thanks"))
-        switch alert.runModal() {
-        case .alertFirstButtonReturn: openSponsors(nil)
-        case .alertSecondButtonReturn: openKofi(nil)
-        default: break
+    @MainActor private static var promptWindow: NSWindow?
+
+    /// A small, normal window (not modal): it can be closed or ignored.
+    @MainActor static func showPrompt() {
+        if let promptWindow { promptWindow.makeKeyAndOrderFront(nil); return }
+        let hosting = NSHostingController(rootView: SupportPromptView { promptWindow?.close() })
+        let w = NSWindow(contentViewController: hosting)
+        w.title = String(localized: "Support 7-Zip")
+        w.styleMask = [.titled, .closable]
+        w.isReleasedWhenClosed = false
+        w.center()
+        w.makeKeyAndOrderFront(nil)
+        promptWindow = w
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { _ in
+            MainActor.assumeIsolated { promptWindow = nil }
         }
     }
 
