@@ -362,6 +362,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         files.filter { !FinderMenuSettings.isChecksumFile($0) }.forEach { openArchive($0) }
     }
 
+    /// Double-clicked archive with Settings › Extraction › "Double-clicking an archive"
+    /// set to extract: extracts it like the Finder menu's Extract commands (which also
+    /// apply "After extracting a whole archive").
+    func extractOnDoubleClick(_ url: URL) {
+        guard ensureEngine(), let engine = try? SevenZipEngine.located() else { return }
+        launchedForCommand = true
+        closeWelcome()
+        let toSubfolder = AppSettings.doubleClickAction == .extractToFolder
+        Task { await QuickActions.extract([url], engine: engine, toSubfolder: toSubfolder) }
+    }
+
     /// Opens an archive window; optionally shows its Extract dialog once loaded.
     /// `type`: "Open as archive ›" (7zz -t); applies to this file until the app quits.
     func openArchive(_ url: URL, thenExtract: Bool = false, type: String? = nil) {

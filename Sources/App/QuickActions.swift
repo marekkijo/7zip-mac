@@ -63,7 +63,7 @@ enum QuickActions {
 
     // MARK: Extract
 
-    private static func extract(_ archives: [URL], engine: SevenZipEngine, toSubfolder: Bool) async {
+    static func extract(_ archives: [URL], engine: SevenZipEngine, toSubfolder: Bool) async {
         for archive in archives {
             var password: String?
             do {

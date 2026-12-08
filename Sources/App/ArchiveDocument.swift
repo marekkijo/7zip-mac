@@ -104,6 +104,13 @@ final class ArchiveDocumentController: NSDocumentController {
     /// Console: subsystem com.marekkijo.SevenZipManager, category "open".
     nonisolated static let log = Logger(subsystem: "com.marekkijo.SevenZipManager", category: "open")
 
+    /// True while handling an "open documents" Apple event (Finder, Dock, `open`), as
+    /// opposed to the app's own Open panel, Open Recent or the Finder menu's URL commands.
+    private static var isOpenDocumentsEvent: Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent else { return false }
+        return event.eventClass == AEEventClass(kCoreEventClass) && event.eventID == AEEventID(kAEOpenDocuments)
+    }
+
     override func openDocument(withContentsOf url: URL, display displayDocument: Bool,
                                completionHandler: @escaping (NSDocument?, Bool, Error?) -> Void) {
         Self.log.notice("Open \(url.path, privacy: .private)")
@@ -116,6 +123,14 @@ final class ArchiveDocumentController: NSDocumentController {
         // Lite: RAR needs a tool the user installs; explain instead of a cryptic error.
         if RarHelp.needsTool(for: url) {
             RarHelp.showMissingAlert(for: url, window: nil)
+            completionHandler(nil, false, nil)
+            return
+        }
+        // Opened from Finder (double-click, Open With, Dock): extract instead if the user chose so.
+        // File › Open…, Open Recent and the Finder menu's "Open archive" always show the archive.
+        if displayDocument, AppSettings.doubleClickAction != .browse, Self.isOpenDocumentsEvent {
+            Self.log.notice("Extracting on double-click (\(AppSettings.doubleClickAction.rawValue, privacy: .public))")
+            AppDelegate.shared?.extractOnDoubleClick(url)
             completionHandler(nil, false, nil)
             return
         }

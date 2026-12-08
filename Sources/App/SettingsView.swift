@@ -50,6 +50,7 @@ struct SettingsView: View {
     @State private var extensionEnabled = FIFinderSyncController.isExtensionEnabled
     @State private var iconStyle = AppIconStyle.current
     @State private var uniqueFolder = AppSettings.extractToFolderUnique
+    @State private var doubleClick = AppSettings.doubleClickAction
     @State private var afterExtraction = AppSettings.archiveAfterExtraction
     @State private var deleteMode = AppSettings.deleteAfterCompressionMode
     @State private var warnDelete = AppSettings.warnBeforePermanentDelete
@@ -105,6 +106,7 @@ struct SettingsView: View {
         update(&icons, FinderMenuSettings.icons(.standard))
         update(&iconStyle, AppIconStyle.current)
         update(&uniqueFolder, AppSettings.extractToFolderUnique)
+        update(&doubleClick, AppSettings.doubleClickAction)
         update(&afterExtraction, AppSettings.archiveAfterExtraction)
         update(&deleteMode, AppSettings.deleteAfterCompressionMode)
         update(&warnDelete, AppSettings.warnBeforePermanentDelete)
@@ -229,6 +231,14 @@ struct SettingsView: View {
                 }
                 .onChange(of: afterExtraction) { _, v in AppSettings.archiveAfterExtraction = v }
                 Text("Only when the whole archive was extracted without errors or warnings. Split and nested archives are always kept.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Opening archives") {
+                Picker("Double-clicking an archive:", selection: $doubleClick) {
+                    ForEach(DoubleClickAction.allCases) { Text($0.title).tag($0) }
+                }
+                .onChange(of: doubleClick) { _, v in AppSettings.doubleClickAction = v }
+                Text("Used when 7-Zip is the archive's default app. You can still browse it with File › Open… or from the Finder menu.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Extract to “name/”") {
