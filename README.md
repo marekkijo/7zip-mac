@@ -118,9 +118,14 @@ teal, checksum files lime. Finder shows them only for formats where 7-Zip is the
 
 <p align="center"><img src="docs/images/document-icons.png" width="820" alt="Document icons for .001, .dmg, .zip, .7z, .rar, .tar.gz, .cab and .sha256"></p>
 
+The 16 and 32 px sizes have their own pixel-aligned drawing, so the format stays readable in
+Finder's list and column views:
+
+<p align="center"><img src="docs/images/document-icons-list.png" width="532" alt="Small document icons in a Finder-style list, light and dark: 7z, zip, rar, tar.gz, dmg, cab, 001 and sha256"></p>
+
 <details>
 <summary>All nine document icon sets: Graphite, Dark, Light, Classic and five Accent variants (each release comes in every set, with a matching app icon: Graphite for Graphite and Accent, Light for Light and Accent Light, Dark for Dark and Accent Dark, Classic, Glass for Accent Silver, Blue for Accent Midnight)</summary>
-<p align="center"><img src="docs/images/document-icon-sets.png" width="880" alt="Document icon sets Graphite, Dark, Light, Classic, Accent, Accent Light, Accent Dark, Accent Silver and Accent Midnight for 7z, zip, rar, tar.gz, dmg, cab, 001 and sha256"></p>
+<p align="center"><img src="docs/images/document-icon-sets.png" width="880" alt="Document icon sets Graphite, Dark, Light, Classic, Accent, Accent Light, Accent Dark, Accent Silver and Accent Midnight for 7z, zip, rar, tar.gz, dmg, cab, 001 and sha256, each with its 32 and 16 px drawing below"></p>
 </details>
 
 ## Features
