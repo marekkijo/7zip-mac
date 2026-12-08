@@ -20,6 +20,20 @@ enum DefaultExtractLocation: String, CaseIterable, Identifiable {
     }
 }
 
+/// What double-clicking an archive in Finder does (when 7-Zip opens it).
+enum DoubleClickAction: String, CaseIterable, Identifiable {
+    case browse, extractToFolder, extractHere
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .browse: return String(localized: "Open in the archive browser")
+        case .extractToFolder: return String(localized: "Extract to “name/”")
+        case .extractHere: return String(localized: "Extract Here")
+        }
+    }
+}
+
 /// How source files are removed after "Delete files after compression".
 enum DeleteMode: String, CaseIterable, Identifiable {
     case trash, permanent
@@ -66,6 +80,13 @@ enum AppSettings {
         static let autoUpdateFullRepack = "AutoUpdateFullRepackArchives"
         static let junkFilesMode = "MacJunkFilesMode"
         static let junkFilesSkipped = "MacJunkFilesSkipped"
+        static let doubleClickAction = "ArchiveDoubleClickAction"
+    }
+
+    /// What double-clicking an archive in Finder does.
+    static var doubleClickAction: DoubleClickAction {
+        get { DoubleClickAction(rawValue: d.string(forKey: Key.doubleClickAction) ?? "") ?? .browse }
+        set { d.set(newValue.rawValue, forKey: Key.doubleClickAction) }
     }
 
     /// What happens to .DS_Store and similar files when compressing.

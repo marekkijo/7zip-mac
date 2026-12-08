@@ -287,7 +287,8 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 - Settings (⌘,), in tabs:
   - **General:** language (*System default* or any of the app's languages; the app offers to
     restart), Dock icon style, custom `7zz` path and the detected version, support links
-  - **Extraction:** default extract location; *Extract to “name/”* into a new folder
+  - **Extraction:** what double-clicking an archive does (open it in the archive browser, the
+    default; *Extract to “name/”*; *Extract Here*); default extract location; *Extract to “name/”* into a new folder
     (“name 2”) when the folder exists, like Archive Utility (off by default: 7-Zip merges and
     asks before replacing); Eliminate duplication of root folder; quarantine propagation
     (Zone.Id); max RAM for extraction (`-smemx`)

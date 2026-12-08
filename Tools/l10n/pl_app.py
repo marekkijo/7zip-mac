@@ -459,4 +459,8 @@ PL = {
     "Ideas or problems? Let me know on [GitHub](https://github.com/marekkijo/7zip-mac/issues).": "Pomysły lub problemy? Napisz na [GitHub](https://github.com/marekkijo/7zip-mac/issues).",
     "Support this app": "Wesprzyj tę aplikację",
     "The original 7-Zip": "Oryginalny 7-Zip",
+    "Double-clicking an archive:": "Dwukrotne kliknięcie archiwum:",
+    "Open in the archive browser": "Otwórz w przeglądarce archiwum",
+    "Used when 7-Zip is the archive's default app. You can still browse it with File › Open… or from the Finder menu.": "Działa, gdy 7-Zip jest domyślną aplikacją dla archiwum. Nadal możesz je przeglądać przez Plik › Otwórz… lub z menu Findera.",
+    "Opening archives": "Otwieranie archiwów",
 }
