@@ -82,13 +82,18 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
     <td width="50%"><img src="docs/images/settings-general.png" alt="Settings: General"><br>
       <sub><b>General</b>: language, Dock icon, the 7-Zip engine.</sub></td>
     <td width="50%"><img src="docs/images/settings-extraction.png" alt="Settings: Extraction"><br>
-      <sub><b>Extraction</b>: where files go, root folder, quarantine.</sub></td>
+      <sub><b>Extraction</b>: where files go, what double-click does, trash the archive after extracting.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/settings-finder-menu.png" alt="Settings: Finder Menu"><br>
       <sub><b>Finder Menu</b>: cascaded or flat, with or without icons, and which items to show.</sub></td>
     <td width="50%"><img src="docs/images/settings-advanced.png" alt="Settings: Advanced"><br>
       <sub><b>Advanced</b>: write edited files back automatically, Trash or delete after compressing, skip macOS junk files.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/settings-support.png" alt="Settings: Support"><br>
+      <sub><b>Support</b>: GitHub Sponsors, Ko-fi and a credit to the original 7-Zip.</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
 
