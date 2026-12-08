@@ -431,8 +431,10 @@ let pixelFont: [Character: [String]] = [
     ".": ["...", "...", "...", "...", ".#."],
 ]
 
-/// The label shown at 16/32 px: at most four characters (SHA256 → 256; the seal says checksum).
+/// The label shown at 16/32 px: at most four characters (SHA256 → 256, the seal says checksum;
+/// TAR.GZ → GZ, as Finder shows .tar.gz files with the .gz icon).
 func shortLabel(_ label: String) -> String {
+    if let dot = label.lastIndex(of: ".") { return shortLabel(String(label[label.index(after: dot)...])) }
     if label.count > 4 && label.hasPrefix("SHA") { return String(label.dropFirst(3)) }
     return label.count > 4 ? String(label.prefix(4)) : label
 }
