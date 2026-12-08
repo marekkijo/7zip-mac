@@ -124,3 +124,43 @@ let appOrder = ["classic", "orange", "green", "light", "graphite", "dark", "blue
 fan(appOrder.map { "\(src)/app/\($0).png" }, icon: 380, radius: 2000, step: 8, name: "app-icons.png")
 let docOrder = ["001", "dmg", "zip", "7z", "rar", "tar_gz", "cab", "sha256"]
 fan(docOrder.map { "\(src)/doc/graphite/\($0)-512.png" }, icon: 360, radius: 1900, step: 8, name: "document-icons.png")
+
+// 3. Small icons as Finder's list view shows them (16 pt, the 32 px icons at 2x), one panel per set.
+do {
+    let files = [("7z", "Project.7z"), ("zip", "Fonts.zip"), ("rar", "Scans.rar"), ("tar_gz", "Source.tar.gz"),
+                 ("dmg", "Installer.dmg"), ("cab", "Drivers.cab"), ("001", "Backup.7z.001"),
+                 ("sha256", "Backup.sha256")]
+    let lightSets: Set = ["light", "classic", "accent-light", "accent-silver"]
+    let cols = 3, rowH: CGFloat = 44, headH: CGFloat = 56, panelW: CGFloat = 520, gap: CGFloat = 24
+    let panelH = headH + rowH * CGFloat(files.count) + 12
+    let rows = (sets.count + cols - 1) / cols
+    let w = CGFloat(cols) * panelW + CGFloat(cols - 1) * gap, h = CGFloat(rows) * panelH + CGFloat(rows - 1) * gap
+    save(canvas(w, h) { fy in
+        for (i, (set, name)) in sets.enumerated() {
+            let light = lightSets.contains(set)
+            let px = CGFloat(i % cols) * (panelW + gap), py = CGFloat(i / cols) * (panelH + gap)
+            let panel = fy(NSRect(x: px, y: py, width: panelW, height: panelH))
+            (light ? NSColor(calibratedWhite: 1, alpha: 1) : NSColor(calibratedRed: 0.12, green: 0.12, blue: 0.12, alpha: 1)).setFill()
+            NSBezierPath(roundedRect: panel, xRadius: 20, yRadius: 20).fill()
+            NSColor(calibratedWhite: light ? 0 : 1, alpha: 0.1).setStroke()
+            NSBezierPath(roundedRect: panel.insetBy(dx: 1, dy: 1), xRadius: 19, yRadius: 19).stroke()
+            let text = light ? NSColor(calibratedWhite: 0.11, alpha: 1) : NSColor(calibratedWhite: 0.87, alpha: 1)
+            (name as NSString).draw(at: fy(NSRect(x: px + 24, y: py + 14, width: 0, height: 30)).origin, withAttributes: [
+                .font: NSFont.systemFont(ofSize: 24, weight: .bold), .foregroundColor: text])
+            for (r, (fmt, file)) in files.enumerated() {
+                let ry = py + headH + CGFloat(r) * rowH
+                if r % 2 == 0 {
+                    NSColor(calibratedWhite: light ? 0 : 1, alpha: light ? 0.04 : 0.05).setFill()
+                    NSRect(x: px + 10, y: h - ry - rowH, width: panelW - 20, height: rowH).fill()
+                }
+                // Exact pixels: the 32 px icon at 32 px, no resampling.
+                let icon = NSImage(contentsOfFile: "\(src)/doc/\(set)/\(fmt)-32.png")!
+                NSGraphicsContext.current!.imageInterpolation = .none
+                icon.draw(in: fy(NSRect(x: px + 24, y: ry + 6, width: 32, height: 32)))
+                NSGraphicsContext.current!.imageInterpolation = .high
+                (file as NSString).draw(at: fy(NSRect(x: px + 70, y: ry + 8, width: 0, height: 30)).origin, withAttributes: [
+                    .font: NSFont.systemFont(ofSize: 26), .foregroundColor: text])
+            }
+        }
+    }, "document-icons-small.png")
+}
