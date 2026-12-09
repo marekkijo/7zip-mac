@@ -60,6 +60,7 @@ struct SettingsView: View {
     @State private var junkSkipped = AppSettings.junkFilesSkipped
 
     @State private var icons = FinderMenuSettings.icons(.standard)
+    @State private var iconColor = FinderMenuSettings.iconColor(.standard)
     @State private var eliminateRoot = AppSettings.eliminateDuplicateRoot
     @State private var quarantine = AppSettings.quarantineMode
     @State private var realIcons = AppSettings.showRealIcons
@@ -104,6 +105,7 @@ struct SettingsView: View {
         update(&cascaded, FinderMenuSettings.cascaded(.standard))
         update(&hidden, FinderMenuSettings.hidden(.standard))
         update(&icons, FinderMenuSettings.icons(.standard))
+        update(&iconColor, FinderMenuSettings.iconColor(.standard))
         update(&iconStyle, AppIconStyle.current)
         update(&uniqueFolder, AppSettings.extractToFolderUnique)
         update(&doubleClick, AppSettings.doubleClickAction)
@@ -281,6 +283,11 @@ struct SettingsView: View {
                     .onChange(of: cascaded) { _, v in UserDefaults.standard.set(v, forKey: FinderMenuSettings.cascadedKey) }
                 Toggle("Icons in context menu", isOn: $icons)
                     .onChange(of: icons) { _, v in UserDefaults.standard.set(v, forKey: FinderMenuSettings.iconsKey) }
+                Picker("Icon color:", selection: $iconColor) {
+                    ForEach(MenuIconColor.allCases) { Text($0.title).tag($0) }
+                }
+                .disabled(!icons)
+                .onChange(of: iconColor) { _, v in UserDefaults.standard.set(v.rawValue, forKey: FinderMenuSettings.iconColorKey) }
             }
             Section("Context menu items:") {
                 ForEach(FinderAction.allCases.filter { !$0.isChecksum }) { itemToggle($0) }

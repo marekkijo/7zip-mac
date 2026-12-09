@@ -184,12 +184,27 @@ enum OpenAsTypes {
     }
 }
 
+/// Color of the 7-Zip icon in the Finder menu. Finder ignores template images
+/// from Finder Sync extensions, so the extension tints the icon itself.
+enum MenuIconColor: String, CaseIterable, Identifiable {
+    case auto, black, white
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .auto: "Auto"
+        case .black: "Black"
+        case .white: "White"
+        }
+    }
+}
+
 /// Settings shared between the app (read/write) and the Finder extension (read-only,
 /// via a sandbox shared-preference exception for the app's defaults domain).
 enum FinderMenuSettings {
     static let appDomain = "com.marekkijo.SevenZipManager"
     static let cascadedKey = "FinderMenuCascaded"
     static let iconsKey = "FinderMenuIcons"
+    static let iconColorKey = "FinderMenuIconColor"
     static let hiddenKey = "FinderMenuHiddenItems"
     static let tokenKey = "FinderMenuToken"
     static let urlScheme = "sevenzipmanager"
@@ -225,6 +240,10 @@ enum FinderMenuSettings {
 
     static func icons(_ d: UserDefaults) -> Bool {
         d.object(forKey: iconsKey) as? Bool ?? true
+    }
+
+    static func iconColor(_ d: UserDefaults) -> MenuIconColor {
+        d.string(forKey: iconColorKey).flatMap(MenuIconColor.init(rawValue:)) ?? .auto
     }
 
     static func hidden(_ d: UserDefaults) -> Set<FinderAction> {
