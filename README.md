@@ -35,11 +35,13 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
 7-Zip's own File Manager and dialogs, running on the 7-Zip engine:
 
 - **Look before you extract.** Double-click any archive and browse it like a folder: sizes,
-  packed sizes, dates, CRC, method, encryption. Nested archives open in place.
+  packed sizes, dates, CRC, method, encryption. Nested archives open in place. Prefer
+  the Mac way? Set double-click to extract right away instead.
 - **Work inside the archive.** Quick Look with Space, drag files out to Finder or in from it,
   rename, delete, new folder. Edit a file in any app and ⌘S writes it back into the archive.
 - **The 7-Zip dialogs you know.** *Add to Archive* with format, level, method, dictionary,
-  word size, solid blocks, threads, volumes and AES-256; *Extract* with path and overwrite modes.
+  word size, solid blocks, threads, volumes and AES-256; *Extract* with path and overwrite modes,
+  and the option to trash the archive once everything is extracted.
 - **Finder integration.** A 7-Zip submenu in Finder's right-click menu: Extract Here,
   Extract to "name/", Add to "name.7z", Compress and email, CRC SHA and more.
 - **Checksums.** CRC-32 to SHA-512, SHA3 and BLAKE2sp, `.sha256` files you can create and
@@ -80,13 +82,18 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
     <td width="50%"><img src="docs/images/settings-general.png" alt="Settings: General"><br>
       <sub><b>General</b>: language, Dock icon, the 7-Zip engine.</sub></td>
     <td width="50%"><img src="docs/images/settings-extraction.png" alt="Settings: Extraction"><br>
-      <sub><b>Extraction</b>: where files go, root folder, quarantine.</sub></td>
+      <sub><b>Extraction</b>: where files go, what double-click does, trash the archive after extracting.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/settings-finder-menu.png" alt="Settings: Finder Menu"><br>
       <sub><b>Finder Menu</b>: cascaded or flat, with or without icons, and which items to show.</sub></td>
     <td width="50%"><img src="docs/images/settings-advanced.png" alt="Settings: Advanced"><br>
       <sub><b>Advanced</b>: write edited files back automatically, Trash or delete after compressing, skip macOS junk files.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/settings-support.png" alt="Settings: Support"><br>
+      <sub><b>Support</b>: GitHub Sponsors, Ko-fi and a credit to the original 7-Zip.</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
 
@@ -131,6 +138,10 @@ teal, checksum files lime. Finder shows them only for formats where 7-Zip is the
 ## Features
 
 ### Archive browser (double-click an archive)
+
+Double-clicking opens the archive here by default. In Settings › Extraction you can make it
+*Extract to “name/”* or *Extract Here* instead; File › Open…, Open Recent and the Finder
+menu's *Open archive* still open the browser.
 
 - Declared for every format it opens (rank *Alternate*: it shows up in *Open With* and
   Get Info › *Change All…* without taking over): 7z, zip, zipx, tar, gz/tgz, bz2/tbz, xz/txz,
@@ -237,6 +248,10 @@ teal, checksum files lime. Finder shows them only for formats where 7-Zip is the
 - Selected files or all files. Password. *Show in Finder when done*.
 - If you extract a selection from inside a folder, paths are relative to that folder, as in
   the Windows File Manager.
+- **Delete the archive after extraction:** when the whole archive was extracted without errors
+  or warnings, 7-Zip asks whether to move it to the Trash (with *Don't ask again*). Settings ›
+  Extraction: ask, keep the archive, or always move it to the Trash. Split and nested archives
+  are always kept.
 
 ### Progress and prompts
 
@@ -286,12 +301,13 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 - Menus as in Windows 7-Zip (see above); the Archive menu has Add, Extract, Test.
 - Settings (⌘,), in tabs:
   - **General:** language (*System default* or any of the app's languages; the app offers to
-    restart), Dock icon style, custom `7zz` path and the detected version, support links
+    restart), Dock icon style, custom `7zz` path and the detected version
   - **Extraction:** what double-clicking an archive does (open it in the archive browser, the
     default; *Extract to “name/”*; *Extract Here*); default extract location; *Extract to “name/”* into a new folder
     (“name 2”) when the folder exists, like Archive Utility (off by default: 7-Zip merges and
     asks before replacing); Eliminate duplication of root folder; quarantine propagation
-    (Zone.Id); max RAM for extraction (`-smemx`)
+    (Zone.Id); max RAM for extraction (`-smemx`); after extracting a whole archive: ask,
+    keep it, or move it to the Trash
   - **Finder Menu:** extension status, cascaded/flat menu, icons in the menu, items (CRC SHA
     items in a collapsible group)
   - **Permissions:** Finder extension, default app per format, Files & Folders, RAR support; each with its
@@ -306,6 +322,8 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
     compressing*: `.DS_Store`, `._*`, `__MACOSX`, `.Spotlight-V100`, `.Trashes`, `.fseventsd`,
     `Icon\r` and similar are kept (*Include everything*, the default, as in 7-Zip), left out of
     new and updated archives (*Skip all*) or only the chosen ones are left out (*Skip selected*)
+  - **Support:** GitHub Sponsors and Ko-fi, where to report problems, and a link to the
+    original 7-Zip. The same links come up once in a small window after 50 opened archives
 - Temp files go to `<temp>/7-Zip/<process id>/` and are removed when the app quits (after a
   crash, on the next launch).
 
