@@ -23,7 +23,7 @@ final class FinderSync: FIFinderSync {
         MenuLanguage.select(settings.string(forKey: MenuLanguage.key))
         let hidden = FinderMenuSettings.hidden(settings)
         let cascaded = FinderMenuSettings.cascaded(settings)
-        let icons = FinderMenuSettings.icons(settings)
+        let icon = FinderMenuSettings.icons(settings) ? Self.menuIcon(FinderMenuSettings.iconColor(settings)) : nil
         let archives = urls.filter(FinderMenuSettings.isArchive)
         let checksumFiles = urls.filter(FinderMenuSettings.isChecksumFile)
         let multiple = urls.count > 1
@@ -87,13 +87,13 @@ final class FinderSync: FIFinderSync {
             let sub = NSMenu(title: "7-Zip")
             main.forEach(sub.addItem)
             let top = NSMenuItem(title: "7-Zip", action: nil, keyEquivalent: "")
-            if icons { top.image = Self.menuIcon }
+            top.image = icon
             top.submenu = sub
             menu.addItem(top)
         } else {
             for item in main {
                 item.title = "7-Zip: " + item.title
-                if icons { item.image = Self.menuIcon }
+                item.image = icon
                 menu.addItem(item)
             }
         }
@@ -129,11 +129,32 @@ final class FinderSync: FIFinderSync {
         NSWorkspace.shared.open(url)
     }
 
-    /// Monochrome "7z" template icon from the extension's own asset catalog.
-    static let menuIcon: NSImage? = {
-        let image = Bundle(for: FinderSync.self).image(forResource: "MenuIcon") ?? NSImage(named: "MenuIcon")
-        image?.isTemplate = true
-        image?.size = NSSize(width: 16, height: 16)
+    /// Monochrome "7z" icon from the extension's own asset catalog.
+    static let baseIcon: NSImage? = Bundle(for: FinderSync.self).image(forResource: "MenuIcon") ?? NSImage(named: "MenuIcon")
+
+    /// Finder draws Finder Sync menu images as they are (isTemplate is ignored),
+    /// so tint the icon black or white here to match the menu.
+    static func menuIcon(_ color: MenuIconColor) -> NSImage? {
+        guard let base = baseIcon else { return nil }
+        let white: Bool
+        switch color {
+        case .black: white = false
+        case .white: white = true
+        case .auto: white = isDarkMode
+        }
+        let size = NSSize(width: 16, height: 16)
+        let image = NSImage(size: size, flipped: false) { rect in
+            base.draw(in: rect)
+            (white ? NSColor.white : NSColor.black).set()
+            rect.fill(using: .sourceAtop)
+            return true
+        }
+        image.isTemplate = false
         return image
-    }()
+    }
+
+    static var isDarkMode: Bool {
+        if UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark" { return true }
+        return NSApplication.shared.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+    }
 }
