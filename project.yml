@@ -96,7 +96,7 @@ targets:
         # AppIcon (Graphite) or BundleIcon-<style> from Sources/App/BundleIcons.xcassets.
         APP_ICON_STYLE: graphite
         APP_ICON_NAME: AppIcon
-        MARKETING_VERSION: "0.1.6"
+        MARKETING_VERSION: "0.1.7"
         CURRENT_PROJECT_VERSION: "7"
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
@@ -115,7 +115,7 @@ targets:
         INFOPLIST_FILE: Sources/FinderExtension/Info.plist
         CODE_SIGN_ENTITLEMENTS: Sources/FinderExtension/FinderExtension.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "0.1.6"
+        MARKETING_VERSION: "0.1.7"
         CURRENT_PROJECT_VERSION: "7"
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
