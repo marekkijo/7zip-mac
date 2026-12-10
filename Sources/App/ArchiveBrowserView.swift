@@ -48,12 +48,17 @@ struct PathBar: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Button { model.goUp() } label: { Image(systemName: "chevron.up") }
+            Button { model.goUp() } label: {
+                // Borderless buttons only react on the glyph itself, so give it a real target.
+                Image(systemName: "chevron.up")
+                    .frame(width: 26, height: 22)
+                    .contentShape(Rectangle())
+            }
                 .buttonStyle(.borderless)
                 .disabled(model.currentFolder?.parent == nil && !model.isNested)
                 .help("Up one level")
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 2) {
+                HStack(spacing: 0) {
                     let crumbs = model.crumbs
                     ForEach(Array(crumbs.enumerated()), id: \.offset) { i, c in
                         if i > 0 {
@@ -86,6 +91,9 @@ struct PathBar: View {
     private func crumb(_ c: ArchiveViewModel.Crumb, isLast: Bool) -> some View {
         Button { model.open(crumb: c) } label: {
             Label(c.title, systemImage: c.isArchive ? "archivebox" : "folder").lineLimit(1)
+                .padding(.horizontal, 4)
+                .frame(minHeight: 22)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
         .foregroundStyle(isLast ? .primary : .secondary)
