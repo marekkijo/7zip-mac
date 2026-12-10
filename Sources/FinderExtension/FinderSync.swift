@@ -10,8 +10,30 @@ final class FinderSync: FIFinderSync {
 
     override init() {
         super.init()
-        // Offer the menu everywhere (all mounted volumes are below "/").
-        FIFinderSyncController.default().directoryURLs = [URL(fileURLWithPath: "/")]
+        updateDirectoryURLs()
+        // "/" only covers the startup volume: Finder Sync needs every other volume
+        // (external drives, disk images, network shares) listed by its own URL.
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification,
+                     NSWorkspace.didRenameVolumeNotification] {
+            center.addObserver(self, selector: #selector(volumesChanged(_:)), name: name, object: nil)
+        }
+    }
+
+    deinit {
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+    }
+
+    @objc private func volumesChanged(_ note: Notification) {
+        updateDirectoryURLs()
+    }
+
+    private func updateDirectoryURLs() {
+        var urls: Set<URL> = [URL(fileURLWithPath: "/")]
+        let volumes = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil,
+                                                            options: [.skipHiddenVolumes]) ?? []
+        for url in volumes { urls.insert(url.standardizedFileURL) }
+        FIFinderSyncController.default().directoryURLs = urls
     }
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
