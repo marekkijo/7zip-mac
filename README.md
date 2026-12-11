@@ -102,6 +102,7 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
 > [!IMPORTANT]
 > This is a **beta**. Builds are not yet signed with an Apple Developer ID or notarized,
 > so macOS blocks the first launch. See [Opening the unsigned beta](#opening-the-unsigned-beta).
+> I've applied to Apple for a Developer ID and will sign and notarize the app as soon as I get it.
 
 Download the DMG from [Releases](https://github.com/marekkijo/7zip-mac/releases) and drag
 **7-Zip** to Applications.
