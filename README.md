@@ -13,7 +13,7 @@
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple">
   <img alt="Apple silicon and Intel" src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-555">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white">
-  <a href="#install"><img alt="Homebrew" src="https://img.shields.io/badge/brew-marekkijo%2Ftap%2F7zip-FBB040?logo=homebrew&logoColor=white"></a>
+  <a href="#install"><img alt="Homebrew: coming soon" src="https://img.shields.io/badge/brew-coming%20soon-FBB040?logo=homebrew&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
   <a href="#support"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white"></a>
 </p>
@@ -99,13 +99,36 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
 
 ## Install
 
+> [!IMPORTANT]
+> This is a **beta**. Builds are not yet signed with an Apple Developer ID or notarized,
+> so macOS blocks the first launch. See [Opening the unsigned beta](#opening-the-unsigned-beta).
+
+Download the DMG from [Releases](https://github.com/marekkijo/7zip-mac/releases) and drag
+**7-Zip** to Applications.
+
+Homebrew is coming soon, with the first signed release:
+
 ```bash
 brew install --cask marekkijo/tap/7zip
 ```
 
-Homebrew installs the Lite variant, with Homebrew's `sevenzip` and `unar` (for RAR) as dependencies.
-Or download the DMG from [Releases](https://github.com/marekkijo/7zip-mac/releases) and drag
-**7-Zip** to Applications.
+Homebrew will install the Lite variant, with Homebrew's `sevenzip` and `unar` (for RAR) as dependencies.
+
+### Opening the unsigned beta
+
+On first launch macOS says it cannot verify that 7-Zip is free of malware. To open it anyway:
+
+1. Open 7-Zip once and close the warning.
+2. Go to **System Settings › Privacy & Security**, scroll down to the message about 7-Zip and
+   click **Open Anyway**, then confirm with your password or Touch ID.
+
+Or remove the quarantine flag in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/7-Zip.app
+```
+
+You only need to do this once per downloaded version.
 
 On first launch, 7-Zip shows a short setup screen. Follow it to turn on the Finder menu and to
 make 7-Zip open your archives. You can come back to it any time in **Settings › Permissions**.
