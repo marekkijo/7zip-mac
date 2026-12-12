@@ -175,12 +175,22 @@ struct SettingsView: View {
                 Text("When off, 7-Zip keeps running with no windows open until you quit it.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section("7-Zip engine") {
-                LabeledContent("Detected:") {
-                    Text(detected ?? String(localized: "Not found — brew install sevenzip")).textSelection(.enabled)
+            if SevenZipLocator.bundledPath != nil {
+                // Full: the bundled official 7zz, nothing to choose.
+                Section {
+                    LabeledContent("Version:") { Text(version ?? "").textSelection(.enabled) }
+                } header: {
+                    Text("7-Zip engine")
+                } footer: {
+                    Text("This version includes the official 7-Zip (7zz), which also reads RAR archives.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-                if let version { LabeledContent("Version:") { Text(version) } }
-                if SevenZipLocator.bundledPath == nil {
+            } else {
+                Section("7-Zip engine") {
+                    LabeledContent("Detected:") {
+                        Text(detected ?? String(localized: "Not found — brew install sevenzip")).textSelection(.enabled)
+                    }
+                    if let version { LabeledContent("Version:") { Text(version) } }
                     LabeledContent("Custom 7zz:") {
                         HStack {
                             TextField("Custom 7zz path:", text: $exePath, prompt: Text("Automatic"))
@@ -192,11 +202,9 @@ struct SettingsView: View {
                         }
                     }
                 }
-            }
-            Section {
-                LabeledContent("Detected:") { Text(rarDetected).textSelection(.enabled) }
-                if let rarVersion { LabeledContent("Version:") { Text(rarVersion) } }
-                if !rarBuiltIn {
+                Section {
+                    LabeledContent("Detected:") { Text(rarDetected).textSelection(.enabled) }
+                    if let rarVersion { LabeledContent("Version:") { Text(rarVersion) } }
                     LabeledContent("Custom unar:") {
                         HStack {
                             TextField("Custom unar path:", text: $unarPath, prompt: Text("Automatic"))
@@ -207,19 +215,14 @@ struct SettingsView: View {
                             if !unarPath.isEmpty { Button("Reset") { unarPath = "" } }
                         }
                     }
+                } header: {
+                    Text("RAR archives")
+                } footer: {
+                    Text("This version uses Homebrew's sevenzip (7zz) for archives and unar for RAR archives.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-            } header: {
-                Text("RAR archives")
-            } footer: {
-                #if LITE
-                Text("This version uses Homebrew's sevenzip (7zz) for archives and unar for RAR archives.")
-                    .font(.caption).foregroundStyle(.secondary)
-                #else
-                Text("This version includes the official 7-Zip (7zz), which also reads RAR archives.")
-                    .font(.caption).foregroundStyle(.secondary)
-                #endif
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refreshRar() }
             }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refreshRar() }
         }
     }
 
@@ -437,8 +440,6 @@ struct SettingsView: View {
         guard let e = try? SevenZipEngine.located() else { version = nil; return }
         version = await e.version()
     }
-
-    private var rarBuiltIn: Bool { if case .builtIn? = rarStatus { return true } else { return false } }
 
     private var rarDetected: String {
         switch rarStatus {

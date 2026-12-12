@@ -305,8 +305,8 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 - Menus as in Windows 7-Zip (see above); the Archive menu has Add, Extract, Test.
 - Settings (⌘,), in tabs:
   - **General:** language (*System default* or any of the app's languages; the app offers to
-    restart), Dock icon style, quit after the last window, the detected `7zz` and RAR tool with
-    their versions (Lite: custom `7zz` and `unar` paths)
+    restart), Dock icon style, quit after the last window, the 7-Zip engine version (Lite: the
+    detected `7zz` and RAR tool, with custom `7zz` and `unar` paths)
   - **Extraction:** what double-clicking an archive does (open it in the archive browser, the
     default; *Extract to “name/”*; *Extract Here*); default extract location; *Extract to “name/”* into a new folder
     (“name 2”) when the folder exists, like Archive Utility (off by default: 7-Zip merges and
