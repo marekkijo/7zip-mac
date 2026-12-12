@@ -180,14 +180,16 @@ struct SettingsView: View {
                     Text(detected ?? String(localized: "Not found — brew install sevenzip")).textSelection(.enabled)
                 }
                 if let version { LabeledContent("Version:") { Text(version) } }
-                LabeledContent("Custom 7zz:") {
-                    HStack {
-                        TextField("Custom 7zz path:", text: $exePath, prompt: Text("Automatic"))
-                            .labelsHidden()
-                            .onSubmit(applyExe)
-                            .onChange(of: exePath) { _, _ in applyExe() }
-                        Button("Choose…") { chooseExe() }
-                        if !exePath.isEmpty { Button("Reset") { exePath = "" } }
+                if SevenZipLocator.bundledPath == nil {
+                    LabeledContent("Custom 7zz:") {
+                        HStack {
+                            TextField("Custom 7zz path:", text: $exePath, prompt: Text("Automatic"))
+                                .labelsHidden()
+                                .onSubmit(applyExe)
+                                .onChange(of: exePath) { _, _ in applyExe() }
+                            Button("Choose…") { chooseExe() }
+                            if !exePath.isEmpty { Button("Reset") { exePath = "" } }
+                        }
                     }
                 }
             }

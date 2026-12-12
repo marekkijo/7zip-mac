@@ -305,8 +305,8 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 - Menus as in Windows 7-Zip (see above); the Archive menu has Add, Extract, Test.
 - Settings (⌘,), in tabs:
   - **General:** language (*System default* or any of the app's languages; the app offers to
-    restart), Dock icon style, quit after the last window, custom `7zz` path and the detected version,
-    the RAR tool (built into `7zz`, or `unar` with an optional custom path)
+    restart), Dock icon style, quit after the last window, the detected `7zz` and RAR tool with
+    their versions (Lite: custom `7zz` and `unar` paths)
   - **Extraction:** what double-clicking an archive does (open it in the archive browser, the
     default; *Extract to “name/”*; *Extract Here*); default extract location; *Extract to “name/”* into a new folder
     (“name 2”) when the folder exists, like Archive Utility (off by default: 7-Zip merges and
@@ -432,11 +432,10 @@ warning and works like Lite at runtime (Homebrew `7zz`, no RAR).
 - Lite (and Full without `Vendor/7zz`): `brew install sevenzip`, plus `brew install unar`
   for reading RAR (Homebrew's `sevenzip` has no RAR codec)
 
-The app looks for `7zz` in this order: the custom path from Settings, the bundled one (Full),
-`/opt/homebrew/bin/7zz`, `/usr/local/bin/7zz`, then `PATH`. For RAR, Lite also looks for an
-official (RAR-capable) `7zz` in `~/bin` and `/Applications/7-Zip*`, and otherwise uses `unar`.
-You can set a custom path in Settings. If `7zz` is missing, the app shows a screen explaining
-how to install it.
+Full always uses its bundled `7zz`. Lite looks for `7zz` in this order: the custom path from
+Settings, `/opt/homebrew/bin/7zz`, `/usr/local/bin/7zz`, then `PATH`. For RAR, Lite uses the
+custom `unar` from Settings, an official (RAR-capable) `7zz` in `~/bin` or `/Applications/7-Zip*`,
+or `unar` from Homebrew. If `7zz` is missing, the app shows a screen explaining how to install it.
 
 ### Build
 

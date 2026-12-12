@@ -156,9 +156,7 @@ public enum RarSupport {
         var best: (URL, SevenZipInfo)?
         var seen = Set<String>()
         var candidates = sevenZipCandidates
-        if let custom = UserDefaults.standard.string(forKey: SevenZipLocator.overrideKey), !custom.isEmpty {
-            candidates.insert(custom, at: 0)
-        }
+        if let custom = SevenZipLocator.overridePath { candidates.insert(custom, at: 0) }
         for p in candidates where fm.isExecutableFile(atPath: p) {
             let url = URL(fileURLWithPath: p)
             let real = url.resolvingSymlinksInPath().path
