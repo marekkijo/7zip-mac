@@ -95,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
-    /// Closing the last window quits, as in Preview. Checked after any window
+    /// Closing the last window quits, as in Preview (unless turned off in Settings). Checked after any window
     /// closes (not via applicationShouldTerminateAfterLastWindowClosed): a window
     /// is often replaced by another one (Add dialog → progress window), and a
     /// running operation or a minimized progress window keeps the app alive.
@@ -116,7 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
         if ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] != nil { return }
         #endif
-        guard !OperationController.isAnyRunning, NSApp.modalWindow == nil else { return }
+        guard AppSettings.quitAfterLastWindow, !OperationController.isAnyRunning, NSApp.modalWindow == nil else { return }
         let open = NSApp.windows.contains { w in
             (w.isVisible || w.isMiniaturized) && w.canBecomeMain || (w.isVisible && w.styleMask.contains(.titled))
         }
