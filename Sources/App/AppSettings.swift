@@ -305,14 +305,16 @@ enum AppSettings {
     }
 }
 
-/// Dock icon style chosen in Settings. Only the running app's Dock icon changes:
-/// the bundle on disk (and so Finder) keeps the icon it was built with, because
-/// rewriting the signed bundle's icon would break its code signature.
+/// Dock icon style chosen in Settings. The bundle on disk (and so Finder) keeps the
+/// icon it was built with, because rewriting the signed bundle's icon would break its
+/// code signature. While the app runs it sets its Dock icon itself; when it is not
+/// running the Dock draws the tile with the Dock tile plug-in (Sources/DockTilePlugin).
 @MainActor
 enum AppIconStyle: String, CaseIterable, Identifiable {
     case graphite, dark, light, blue, green, orange, purple, classic, glass
 
     static let key = "AppIconStyle"
+    static let changedNotification = Notification.Name("com.marekkijo.SevenZipManager.AppIconStyleChanged")
     /// The style of the bundle's own icon (build setting APP_ICON_STYLE): each release
     /// DMG preselects the icon that matches its icon set.
     static let defaultStyle: AppIconStyle =
@@ -338,6 +340,9 @@ enum AppIconStyle: String, CaseIterable, Identifiable {
         set {
             UserDefaults.standard.set(newValue.rawValue, forKey: key)
             newValue.apply()
+            // Tells the Dock tile plug-in to redraw the tile.
+            DistributedNotificationCenter.default().postNotificationName(
+                changedNotification, object: nil, userInfo: nil, deliverImmediately: true)
         }
     }
 

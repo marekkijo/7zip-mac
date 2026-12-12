@@ -67,7 +67,7 @@ APP="$DERIVED/Build/Products/$CONFIG/7-Zip.app"
 codesign --verify --deep --strict "$APP"
 # Notarization rejects executables with the debugging entitlement.
 if [ -n "$SIGN_IDENTITY" ]; then
-    for BIN in "$APP" "$APP/Contents/PlugIns/FinderExtension.appex"; do
+    for BIN in "$APP" "$APP/Contents/PlugIns/FinderExtension.appex" "$APP/Contents/PlugIns/DockTilePlugin.docktileplugin"; do
         if codesign -d --entitlements - "$BIN" 2>/dev/null | grep -q get-task-allow; then
             echo "error: $BIN has the get-task-allow entitlement"; exit 1
         fi
