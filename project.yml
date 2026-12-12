@@ -103,8 +103,8 @@ targets:
         # AppIcon (Graphite) or BundleIcon-<style> from Sources/App/BundleIcons.xcassets.
         APP_ICON_STYLE: graphite
         APP_ICON_NAME: AppIcon
-        MARKETING_VERSION: "1.0.2"
-        CURRENT_PROJECT_VERSION: "15"
+        MARKETING_VERSION: "1.0.3"
+        CURRENT_PROJECT_VERSION: "16"
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: $(APP_ICON_NAME)
@@ -122,8 +122,8 @@ targets:
         INFOPLIST_FILE: Sources/FinderExtension/Info.plist
         CODE_SIGN_ENTITLEMENTS: Sources/FinderExtension/FinderExtension.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "1.0.2"
-        CURRENT_PROJECT_VERSION: "15"
+        MARKETING_VERSION: "1.0.3"
+        CURRENT_PROJECT_VERSION: "16"
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
   DockTilePlugin:
@@ -137,8 +137,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.marekkijo.SevenZipManager.DockTilePlugin
         INFOPLIST_FILE: Sources/DockTilePlugin/Info.plist
         WRAPPER_EXTENSION: docktileplugin
-        MARKETING_VERSION: "1.0.2"
-        CURRENT_PROJECT_VERSION: "15"
+        MARKETING_VERSION: "1.0.3"
+        CURRENT_PROJECT_VERSION: "16"
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
   SevenZipKitTests:

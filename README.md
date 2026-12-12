@@ -90,11 +90,6 @@ browse archives too, each in its own way. This one is a free, open-source Mac ve
     <td width="50%"><img src="docs/images/settings-advanced.png" alt="Settings: Advanced"><br>
       <sub><b>Advanced</b>: write edited files back automatically, Trash or delete after compressing, skip macOS junk files.</sub></td>
   </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/settings-support.png" alt="Settings: Support"><br>
-      <sub><b>Support</b>: GitHub Sponsors, Ko-fi and a credit to the original 7-Zip.</sub></td>
-    <td width="50%"></td>
-  </tr>
 </table>
 
 ## Install
