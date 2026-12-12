@@ -191,7 +191,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            Section("RAR archives") {
+            Section {
                 LabeledContent("Detected:") { Text(rarDetected).textSelection(.enabled) }
                 if let rarVersion { LabeledContent("Version:") { Text(rarVersion) } }
                 if !rarBuiltIn {
@@ -206,6 +206,9 @@ struct SettingsView: View {
                         }
                     }
                 }
+            } header: {
+                Text("RAR archives")
+            } footer: {
                 #if LITE
                 Text("This version uses Homebrew's sevenzip (7zz) for archives and unar for RAR archives.")
                     .font(.caption).foregroundStyle(.secondary)
