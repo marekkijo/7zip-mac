@@ -67,7 +67,7 @@ enum RarHelp {
     }
 }
 
-/// RAR support status, with how to get it (Settings › Permissions).
+/// RAR support status, with how to get it (Settings › General).
 struct RarSupportRows: View {
     @State private var status: RarSupport.Status?
 

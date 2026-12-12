@@ -138655,6 +138655,208 @@
         }
       }
     },
+    "This version uses Homebrew's sevenzip (7zz) for archives and unar for RAR archives.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم هذا الإصدار sevenzip (7zz) من Homebrew للأرشيفات و unar لأرشيفات RAR."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta versió fa servir el sevenzip (7zz) de Homebrew per als arxius i l’unar per als arxius RAR."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato verze používá pro archivy sevenzip (7zz) z Homebrew a pro archivy RAR unar."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne version bruger Homebrews sevenzip (7zz) til arkiver og unar til RAR-arkiver."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version verwendet sevenzip (7zz) aus Homebrew für Archive und unar für RAR-Archive."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτή η έκδοση χρησιμοποιεί το sevenzip (7zz) του Homebrew για τα αρχεία και το unar για τα αρχεία RAR."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versión usa sevenzip (7zz) de Homebrew para los archivos y unar para los archivos RAR."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä versio käyttää arkistoille Homebrew’n sevenzip-pakettia (7zz) ja RAR-arkistoille unaria."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version utilise sevenzip (7zz) de Homebrew pour les archives et unar pour les archives RAR."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גרסה זו משתמשת ב־sevenzip‏ (7zz) של Homebrew לארכיונים וב־unar לארכיוני RAR."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह संस्करण आर्काइव के लिए Homebrew का sevenzip (7zz) और RAR आर्काइव के लिए unar इस्तेमाल करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova verzija koristi Homebrewov sevenzip (7zz) za arhive i unar za RAR arhive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a verzió az archívumokhoz a Homebrew sevenzip (7zz) csomagját, a RAR-archívumokhoz az unart használja."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi ini memakai sevenzip (7zz) dari Homebrew untuk arsip dan unar untuk arsip RAR."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa versione usa sevenzip (7zz) di Homebrew per gli archivi e unar per gli archivi RAR."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバージョンは、アーカイブに Homebrew の sevenzip（7zz）を、RAR アーカイブに unar を使用します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 버전은 아카이브에 Homebrew의 sevenzip(7zz)을, RAR 아카이브에 unar를 사용합니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi ini menggunakan sevenzip (7zz) daripada Homebrew untuk arkib dan unar untuk arkib RAR."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne versjonen bruker sevenzip (7zz) fra Homebrew for arkiver og unar for RAR-arkiver."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze versie gebruikt sevenzip (7zz) van Homebrew voor archieven en unar voor RAR-archieven."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja używa sevenzip (7zz) z Homebrew do archiwów i unar do archiwów RAR."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versão usa o sevenzip (7zz) do Homebrew para arquivos e o unar para arquivos RAR."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versão usa o sevenzip (7zz) do Homebrew para arquivos e o unar para arquivos RAR."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această versiune folosește sevenzip (7zz) din Homebrew pentru arhive și unar pentru arhivele RAR."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта версия использует sevenzip (7zz) из Homebrew для архивов и unar для архивов RAR."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Táto verzia používa pre archívy sevenzip (7zz) z Homebrew a pre archívy RAR unar."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här versionen använder sevenzip (7zz) från Homebrew för arkiv och unar för RAR-arkiv."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เวอร์ชันนี้ใช้ sevenzip (7zz) จาก Homebrew สำหรับไฟล์บีบอัด และ unar สำหรับไฟล์ RAR"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sürüm arşivler için Homebrew’un sevenzip (7zz) paketini, RAR arşivleri için unar’ı kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця версія використовує sevenzip (7zz) із Homebrew для архівів і unar для архівів RAR."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản này dùng sevenzip (7zz) của Homebrew cho tệp nén và unar cho tệp RAR."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本使用 Homebrew 的 sevenzip（7zz）处理归档，使用 unar 处理 RAR 归档。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本使用 Homebrew 的 sevenzip（7zz）處理封存檔，使用 unar 處理 RAR 封存檔。"
+          }
+        }
+      }
+    },
     "Tip: drop files on the Dock icon to open archives.": {
       "localizations": {
         "ar": {

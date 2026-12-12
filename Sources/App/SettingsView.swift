@@ -189,6 +189,11 @@ struct SettingsView: View {
                 }
                 Text("For example the official 7-Zip for macOS from 7-zip.org, which also reads RAR archives.")
                     .font(.caption).foregroundStyle(.secondary)
+                RarSupportRows()
+                #if LITE
+                Text("This version uses Homebrew's sevenzip (7zz) for archives and unar for RAR archives.")
+                    .font(.caption).foregroundStyle(.secondary)
+                #endif
             }
         }
     }
