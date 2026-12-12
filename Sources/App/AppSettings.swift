@@ -410,6 +410,11 @@ extension AppSettings {
         get { bool("AutoRefresh", true) }
         set { set(newValue, "AutoRefresh") }
     }
+    /// Quit after the last window closes (default, as in Preview); off keeps the app running.
+    static var quitAfterLastWindow: Bool {
+        get { bool("QuitAfterLastWindow", true) }
+        set { set(newValue, "QuitAfterLastWindow") }
+    }
     /// Pushes engine-level options (memory limit) to SevenZipKit. Updated
     /// archives are built in the system temp folder (7-Zip's default).
     static func applyEngineOptions() {

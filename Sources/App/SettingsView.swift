@@ -49,6 +49,7 @@ struct SettingsView: View {
     @State private var hidden = FinderMenuSettings.hidden(.standard)
     @State private var extensionEnabled = FIFinderSyncController.isExtensionEnabled
     @State private var iconStyle = AppIconStyle.current
+    @State private var quitAfterLastWindow = AppSettings.quitAfterLastWindow
     @State private var uniqueFolder = AppSettings.extractToFolderUnique
     @State private var doubleClick = AppSettings.doubleClickAction
     @State private var afterExtraction = AppSettings.archiveAfterExtraction
@@ -163,6 +164,12 @@ struct SettingsView: View {
                 }
                 .onChange(of: iconStyle) { _, v in AppIconStyle.current = v }
                 Text("Changes the icon in the Dock while the app runs. Finder keeps the icon the app was installed with.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Behavior") {
+                Toggle("Quit 7-Zip when the last window is closed", isOn: $quitAfterLastWindow)
+                    .onChange(of: quitAfterLastWindow) { _, v in AppSettings.quitAfterLastWindow = v }
+                Text("When off, 7-Zip keeps running with no windows open until you quit it.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("7-Zip engine") {
