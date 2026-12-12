@@ -45,6 +45,9 @@ struct SettingsView: View {
     @State private var exePath = AppSettings.executablePathOverride
     @State private var detected = SevenZipLocator.locate()?.path
     @State private var version: String?
+    @State private var unarPath = UserDefaults.standard.string(forKey: RarSupport.unarOverrideKey) ?? ""
+    @State private var rarStatus: RarSupport.Status?
+    @State private var rarVersion: String?
     @State private var cascaded = FinderMenuSettings.cascaded(.standard)
     @State private var hidden = FinderMenuSettings.hidden(.standard)
     @State private var extensionEnabled = FIFinderSyncController.isExtensionEnabled
@@ -172,23 +175,53 @@ struct SettingsView: View {
                 Text("When off, 7-Zip keeps running with no windows open until you quit it.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section("7-Zip engine") {
-                LabeledContent("Detected:") {
-                    Text(detected ?? String(localized: "Not found — brew install sevenzip")).textSelection(.enabled)
+            if SevenZipLocator.bundledPath != nil {
+                // Full: the bundled official 7zz, nothing to choose.
+                Section {
+                    LabeledContent("Version:") { Text(version ?? "").textSelection(.enabled) }
+                } header: {
+                    Text("7-Zip engine")
+                } footer: {
+                    Text("This version includes the official 7-Zip (7zz), which also reads RAR archives.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-                if let version { LabeledContent("Version:") { Text(version) } }
-                LabeledContent("Custom 7zz:") {
-                    HStack {
-                        TextField("Custom 7zz path:", text: $exePath, prompt: Text("Automatic"))
-                            .labelsHidden()
-                            .onSubmit(applyExe)
-                            .onChange(of: exePath) { _, _ in applyExe() }
-                        Button("Choose…") { chooseExe() }
-                        if !exePath.isEmpty { Button("Reset") { exePath = "" } }
+            } else {
+                Section("7-Zip engine") {
+                    LabeledContent("Detected:") {
+                        Text(detected ?? String(localized: "Not found — brew install sevenzip")).textSelection(.enabled)
+                    }
+                    if let version { LabeledContent("Version:") { Text(version) } }
+                    LabeledContent("Custom 7zz:") {
+                        HStack {
+                            TextField("Custom 7zz path:", text: $exePath, prompt: Text("Automatic"))
+                                .labelsHidden()
+                                .onSubmit(applyExe)
+                                .onChange(of: exePath) { _, _ in applyExe() }
+                            Button("Choose…") { chooseExe() }
+                            if !exePath.isEmpty { Button("Reset") { exePath = "" } }
+                        }
                     }
                 }
-                Text("For example the official 7-Zip for macOS from 7-zip.org, which also reads RAR archives.")
-                    .font(.caption).foregroundStyle(.secondary)
+                Section {
+                    LabeledContent("Detected:") { Text(rarDetected).textSelection(.enabled) }
+                    if let rarVersion { LabeledContent("Version:") { Text(rarVersion) } }
+                    LabeledContent("Custom unar:") {
+                        HStack {
+                            TextField("Custom unar path:", text: $unarPath, prompt: Text("Automatic"))
+                                .labelsHidden()
+                                .onSubmit(applyUnar)
+                                .onChange(of: unarPath) { _, _ in applyUnar() }
+                            Button("Choose…") { chooseUnar() }
+                            if !unarPath.isEmpty { Button("Reset") { unarPath = "" } }
+                        }
+                    }
+                } header: {
+                    Text("RAR archives")
+                } footer: {
+                    Text("This version uses Homebrew's sevenzip (7zz) for archives and unar for RAR archives.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refreshRar() }
             }
         }
     }
@@ -403,8 +436,55 @@ struct SettingsView: View {
     }
 
     private func loadVersion() async {
+        refreshRar()
         guard let e = try? SevenZipEngine.located() else { version = nil; return }
         version = await e.version()
+    }
+
+    private var rarDetected: String {
+        switch rarStatus {
+        case .builtIn?: return String(localized: "Built into 7zz")
+        case .tool(let t)?: return t.path
+        case .missing?: return String(localized: "Not found — brew install unar")
+        case nil: return ""
+        }
+    }
+
+    private func refreshRar() {
+        let status = RarSupport.status()
+        rarStatus = status
+        switch status {
+        case .tool(.unar(let u, _)): rarVersion = RarSupport.unarVersion(u)
+        case .tool(.sevenZip(let u)): rarVersion = SevenZipProbe.info(for: u)?.version.map { "7-Zip " + $0 }
+        default: rarVersion = nil
+        }
+        RarHelp.refreshAvailability()
+    }
+
+    private func applyUnar() {
+        let path = unarPath.trimmingCharacters(in: .whitespaces)
+        if path.isEmpty { UserDefaults.standard.removeObject(forKey: RarSupport.unarOverrideKey) }
+        else { UserDefaults.standard.set(path, forKey: RarSupport.unarOverrideKey) }
+        refreshRar()
+    }
+
+    private func chooseUnar() {
+        let p = NSOpenPanel()
+        p.canChooseFiles = true
+        p.canChooseDirectories = false
+        p.showsHiddenFiles = true
+        p.treatsFilePackagesAsDirectories = true
+        p.message = String(localized: "Choose the unar command line tool")
+        if !unarPath.isEmpty { p.directoryURL = URL(fileURLWithPath: unarPath).deletingLastPathComponent() }
+        guard p.runModal() == .OK, let url = p.url else { return }
+        guard RarSupport.unarPair(url) != nil, RarSupport.unarVersion(url) != nil else {
+            let a = NSAlert()
+            a.messageText = String(localized: "This is not the unar command line tool.")
+            a.informativeText = String(localized: "Choose the unar file, for example from Homebrew (brew install unar). lsar must be in the same folder.")
+            a.runModal()
+            return
+        }
+        unarPath = url.path
     }
 
     private func folderRow(_ label: LocalizedStringKey, text: Binding<String>, placeholder: LocalizedStringKey = "",

@@ -411,9 +411,11 @@ public enum SevenZipLocator {
         return paths
     }
 
-    /// The 7zz chosen in Settings, if any.
+    /// The 7zz chosen in Settings, if any. Ignored when the app bundles its own 7zz
+    /// (Full): that one always reads RAR, a Homebrew 7zz would not.
     public static var overridePath: String? {
-        guard let p = UserDefaults.standard.string(forKey: overrideKey), !p.isEmpty else { return nil }
+        guard bundledPath == nil,
+              let p = UserDefaults.standard.string(forKey: overrideKey), !p.isEmpty else { return nil }
         return p
     }
 

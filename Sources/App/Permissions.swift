@@ -189,10 +189,6 @@ struct PermissionsView: View {
             } header: { Text("Default app") }
 
             Section {
-                RarSupportRows()
-            } header: { Text("Formats") }
-
-            Section {
                 row(ok: nil, title: "Files and folders",
                     status: "Asked when needed") {
                     Button("Open System Settings…") { PermissionsModel.openPrivacyPane("Privacy_FilesAndFolders") }
