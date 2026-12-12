@@ -156,7 +156,7 @@ struct SettingsView: View {
                         Label {
                             Text(style.title)
                         } icon: {
-                            if let img = style.image { Image(nsImage: img).resizable().frame(width: 16, height: 16) }
+                            if let img = style.menuImage { Image(nsImage: img) }
                         }
                         .tag(style)
                     }

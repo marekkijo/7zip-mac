@@ -343,6 +343,14 @@ enum AppIconStyle: String, CaseIterable, Identifiable {
 
     var image: NSImage? { NSImage(named: "AppIcon-\(rawValue)") }
 
+    /// 16 pt copy for menus: a menu picker ignores SwiftUI's resizable/frame
+    /// and would draw the 512 pt image squeezed into the row.
+    var menuImage: NSImage? {
+        guard let copy = image?.copy() as? NSImage else { return nil }
+        copy.size = NSSize(width: 16, height: 16)
+        return copy
+    }
+
     /// Sets the Dock icon. Always set explicitly (also for the default style):
     /// resetting to nil makes the Dock fall back to its cached bundle icon, which
     /// can be a stale or system-restyled (white) image.
