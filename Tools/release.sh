@@ -58,12 +58,21 @@ set -- -project SevenZipManager.xcodeproj -scheme "$SCHEME" -configuration "$CON
 [ -n "$VERSION" ] && set -- "$@" MARKETING_VERSION="$VERSION"
 if [ -n "$SIGN_IDENTITY" ]; then
     set -- "$@" CODE_SIGN_IDENTITY="$SIGN_IDENTITY" DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
-        CODE_SIGN_STYLE=Manual OTHER_CODE_SIGN_FLAGS="--timestamp"
+        CODE_SIGN_STYLE=Manual OTHER_CODE_SIGN_FLAGS="--timestamp" \
+        CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
 fi
 xcodebuild "$@" clean build
 
 APP="$DERIVED/Build/Products/$CONFIG/7-Zip.app"
 codesign --verify --deep --strict "$APP"
+# Notarization rejects executables with the debugging entitlement.
+if [ -n "$SIGN_IDENTITY" ]; then
+    for BIN in "$APP" "$APP/Contents/PlugIns/FinderExtension.appex"; do
+        if codesign -d --entitlements - "$BIN" 2>/dev/null | grep -q get-task-allow; then
+            echo "error: $BIN has the get-task-allow entitlement"; exit 1
+        fi
+    done
+fi
 ICNS="$APP/Contents/Resources/$ICON_NAME.icns"
 
 # DMG: the app plus a link to /Applications to drag it onto, in a laid-out window.
@@ -129,8 +138,15 @@ if [ -n "$SIGN_IDENTITY" ]; then
     codesign --force --sign "$SIGN_IDENTITY" --timestamp "$DMG"
 fi
 if [ -n "$NOTARY_KEY_PATH" ] && [ -n "$NOTARY_KEY_ID" ] && [ -n "$NOTARY_ISSUER_ID" ]; then
-    xcrun notarytool submit "$DMG" --key "$NOTARY_KEY_PATH" --key-id "$NOTARY_KEY_ID" \
-        --issuer "$NOTARY_ISSUER_ID" --wait
+    set -- --key "$NOTARY_KEY_PATH" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID"
+    OUT="$(xcrun notarytool submit "$DMG" "$@" --wait --output-format json)"
+    echo "$OUT"
+    ID="$(echo "$OUT" | /usr/bin/plutil -extract id raw -o - -)"
+    STATUS="$(echo "$OUT" | /usr/bin/plutil -extract status raw -o - -)"
+    if [ "$STATUS" != "Accepted" ]; then
+        xcrun notarytool log "$ID" "$@"
+        echo "error: notarization $STATUS"; exit 1
+    fi
     xcrun stapler staple "$DMG"
     spctl --assess --type open --context context:primary-signature -v "$DMG"
 fi
