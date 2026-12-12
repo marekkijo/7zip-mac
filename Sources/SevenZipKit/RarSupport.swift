@@ -73,14 +73,14 @@ public enum SevenZipProbe {
     public static func invalidate() { lock.withLock { cache.removeAll() } }
 
     /// Runs a tool synchronously (short commands only) and returns stdout.
-    static func run(_ url: URL, _ args: [String], timeout: TimeInterval = 5) -> String? {
+    static func run(_ url: URL, _ args: [String], timeout: TimeInterval = 5, includeStderr: Bool = false) -> String? {
         guard FileManager.default.isExecutableFile(atPath: url.path) else { return nil }
         let p = Process()
         p.executableURL = url
         p.arguments = args
         let out = Pipe()
         p.standardOutput = out
-        p.standardError = FileHandle.nullDevice
+        p.standardError = includeStderr ? out : FileHandle.nullDevice
         p.standardInput = FileHandle.nullDevice
         do { try p.run() } catch { return nil }
         let deadline = DispatchTime.now() + timeout
@@ -171,8 +171,33 @@ public enum RarSupport {
         return best.map { (url: $0.0, info: $0.1) }
     }
 
-    /// unar and lsar from the same folder (Homebrew formula "unar").
+    /// unar chosen in Settings › General (lsar must be in the same folder).
+    public static let unarOverrideKey = "UnarExecutablePath"
+
+    static var unarOverride: RarTool? {
+        guard let p = UserDefaults.standard.string(forKey: unarOverrideKey), !p.isEmpty else { return nil }
+        return unarPair(URL(fileURLWithPath: p))
+    }
+
+    /// unar plus the lsar next to it, if both are executable.
+    public static func unarPair(_ unar: URL) -> RarTool? {
+        let lsar = unar.deletingLastPathComponent().appendingPathComponent("lsar")
+        let fm = FileManager.default
+        guard fm.isExecutableFile(atPath: unar.path), fm.isExecutableFile(atPath: lsar.path) else { return nil }
+        return .unar(unar: unar, lsar: lsar)
+    }
+
+    /// "unar v1.10.8" from `unar -v`.
+    public static func unarVersion(_ unar: URL) -> String? {
+        guard let out = SevenZipProbe.run(unar, ["-v"], includeStderr: true) else { return nil }
+        let line = out.split(whereSeparator: \.isNewline).first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+        guard !line.isEmpty else { return nil }
+        return line.hasPrefix("unar") ? line : "unar " + line
+    }
+
+    /// unar and lsar from the same folder (Homebrew formula "unar"), or the one chosen in Settings.
     public static func findUnar() -> RarTool? {
+        if let custom = unarOverride { return custom }
         let fm = FileManager.default
         for d in searchDirectories {
             let u = d + "/unar", l = d + "/lsar"
@@ -187,6 +212,7 @@ public enum RarSupport {
     /// nil if `primary` can, or if nothing is installed (see `status`).
     public static func tool(for primary: URL?) -> RarTool? {
         if let primary, SevenZipProbe.supportsRar(primary) { return nil }
+        if let custom = unarOverride { return custom }
         if let s = findRarCapableSevenZip(excluding: primary) { return .sevenZip(s.url) }
         return findUnar()
     }

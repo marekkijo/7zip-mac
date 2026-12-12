@@ -306,7 +306,7 @@ extension. If Finder doesn't show the menu, run `killall Finder`.
 - Settings (⌘,), in tabs:
   - **General:** language (*System default* or any of the app's languages; the app offers to
     restart), Dock icon style, quit after the last window, custom `7zz` path and the detected version,
-    RAR support (built in, official `7zz` or `unar`)
+    the RAR tool (built into `7zz`, or `unar` with an optional custom path)
   - **Extraction:** what double-clicking an archive does (open it in the archive browser, the
     default; *Extract to “name/”*; *Extract Here*); default extract location; *Extract to “name/”* into a new folder
     (“name 2”) when the folder exists, like Archive Utility (off by default: 7-Zip merges and
