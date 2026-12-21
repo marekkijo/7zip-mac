@@ -376,6 +376,11 @@ his 7-Zip engine. — Marek
 
 The engine is 7-Zip by Igor Pavlov; please consider supporting [7-Zip](https://www.7-zip.org/) too.
 
+## Privacy
+
+The app collects no data: no telemetry, no analytics, no network connections. See the
+[Privacy Policy](PRIVACY.md).
+
 ## License
 
 The app's own code is © 2026 Marek Kijo and licensed under the

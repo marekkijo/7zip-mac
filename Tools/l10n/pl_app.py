@@ -463,4 +463,6 @@ PL = {
     "Open in the archive browser": "Otwórz w przeglądarce archiwum",
     "Used when 7-Zip is the archive's default app. You can still browse it with File › Open… or from the Finder menu.": "Działa, gdy 7-Zip jest domyślną aplikacją dla archiwum. Nadal możesz je przeglądać przez Plik › Otwórz… lub z menu Findera.",
     "Opening archives": "Otwieranie archiwów",
+    "Privacy Policy": "Polityka prywatności",
+    "Privacy Policy…": "Polityka prywatności…",
 }

@@ -13,6 +13,7 @@ enum Support {
     /// The app's source code, license and third-party notices.
     static let sourceURL = URL(string: "https://github.com/marekkijo/7zip-mac")!
     static let issuesURL = URL(string: "https://github.com/marekkijo/7zip-mac/issues")!
+    static let privacyURL = URL(string: "https://github.com/marekkijo/7zip-mac/blob/main/PRIVACY.md")!
 
     /// After this many opened archives the request is shown once.
     static let promptAfterArchives = 50
@@ -69,6 +70,8 @@ enum Support {
             attributes: base))
         s.append(NSAttributedString(string: String(localized: "Source code and licenses:") + " ", attributes: base))
         link("GitHub", sourceURL)
+        s.append(NSAttributedString(string: "\n", attributes: base))
+        link(String(localized: "Privacy Policy"), privacyURL)
         s.append(NSAttributedString(string: "\n\n", attributes: base))
         s.append(NSAttributedString(string: String(localized: "Support this app:") + " ", attributes: base))
         link("GitHub Sponsors", sponsorsURL)
@@ -82,6 +85,7 @@ enum Support {
 
     static func openSponsors(_ sender: Any?) { NSWorkspace.shared.open(sponsorsURL) }
     static func openKofi(_ sender: Any?) { NSWorkspace.shared.open(kofiURL) }
+    static func openPrivacy(_ sender: Any?) { NSWorkspace.shared.open(privacyURL) }
 }
 
 /// Menu target for the support links (Help menu).
@@ -89,4 +93,5 @@ final class SupportLinks: NSObject {
     static let shared = SupportLinks()
     @objc func openSponsors(_ sender: Any?) { Support.openSponsors(sender) }
     @objc func openKofi(_ sender: Any?) { Support.openKofi(sender) }
+    @objc func openPrivacy(_ sender: Any?) { Support.openPrivacy(sender) }
 }

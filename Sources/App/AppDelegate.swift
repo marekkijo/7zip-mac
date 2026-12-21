@@ -539,6 +539,7 @@ enum MainMenu {
         help.addItem(withTitle: String(localized: "Sponsor on GitHub…"), action: #selector(SupportLinks.openSponsors(_:)), keyEquivalent: "").target = SupportLinks.shared
         help.addItem(withTitle: String(localized: "Buy Me a Coffee (Ko-fi)…"), action: #selector(SupportLinks.openKofi(_:)), keyEquivalent: "").target = SupportLinks.shared
         help.addItem(.separator())
+        help.addItem(withTitle: String(localized: "Privacy Policy…"), action: #selector(SupportLinks.openPrivacy(_:)), keyEquivalent: "").target = SupportLinks.shared
         help.addItem(withTitle: String(localized: "About \(appName)"), action: #selector(A.showAbout(_:)), keyEquivalent: "")
         add(help, title: String(localized: "Help"), to: main)
         NSApp.helpMenu = help
