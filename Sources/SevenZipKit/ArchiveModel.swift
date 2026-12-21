@@ -184,6 +184,11 @@ public struct ArchiveListing {
         return methods.isEmpty ? nil : .zipCrypto
     }
 
+    /// The smallest encrypted file: a cheap item to check a password against.
+    public var smallestEncryptedFile: ArchiveEntry? {
+        entries.filter { $0.encrypted && !$0.isDirectory }.min { ($0.size ?? 0) < ($1.size ?? 0) }
+    }
+
     /// Whether 7-Zip can modify archives of this type (add / delete / rename).
     /// zstd is read-only: 7zz can't write it (E_NOTIMPL).
     public var isUpdatable: Bool {
