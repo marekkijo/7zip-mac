@@ -73,6 +73,7 @@ struct AddDialog: View {
     }
 
     private var passwordMismatch: Bool { !showPassword && password != password2 }
+    private var passwordProblem: ZipPasswordProblem? { options.zipPasswordProblem }
     /// Something typed in "Split to volumes" that is not a size (presets: "650M - CD").
     private var volumeProblem: Bool {
         guard let first = volumes.split(separator: " ").first else { return false }
@@ -114,7 +115,7 @@ struct AddDialog: View {
                 .keyboardShortcut(.cancelAction)
                 Button("OK") { submit() }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(archivePath.isEmpty || singleFileProblem || passwordMismatch || volumeProblem)
+                    .disabled(archivePath.isEmpty || singleFileProblem || passwordMismatch || passwordProblem != nil || volumeProblem)
             }
         }
         .padding(20)
@@ -249,6 +250,10 @@ struct AddDialog: View {
                     Toggle("Show password", isOn: $showPassword)
                     if passwordMismatch && !password2.isEmpty {
                         Text("Passwords do not match.").font(.caption).foregroundStyle(.red)
+                    }
+                    if format.supportsEncryption, let problem = passwordProblem {
+                        Text(problem.message).font(.caption).foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Picker("Encryption method:", selection: $encryptionMethod) {
                         ForEach(format.encryptionMethods) { Text($0.rawValue).tag($0) }
