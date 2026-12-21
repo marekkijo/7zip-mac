@@ -509,7 +509,21 @@ struct OperationProgressView: View {
 /// Native prompt dialogs.
 @MainActor
 enum Prompts {
+    #if DEBUG
+    /// Self-test answers for password prompts (first one used first) and confirmations.
+    static var debugPasswords: [String]?
+    static var debugConfirm = false
+    #endif
+
     static func password(message: String, note: String? = nil, window: NSWindow?) async -> String? {
+        #if DEBUG
+        if var answers = debugPasswords {
+            let answer = answers.isEmpty ? nil : answers.removeFirst()
+            debugPasswords = answers
+            FileHandle.standardError.write(Data("SELFTEST prompt \"\(message)\" -> \(answer ?? "cancel")\n".utf8))
+            return answer
+        }
+        #endif
         let alert = NSAlert()
         alert.messageText = message
         alert.informativeText = String(localized: "The archive is encrypted.")
@@ -628,6 +642,9 @@ enum Prompts {
 
     static func confirm(_ message: String, info: String = "", ok: String = String(localized: "OK"), destructive: Bool = false,
                         window: NSWindow?) async -> Bool {
+        #if DEBUG
+        if debugConfirm { return true }
+        #endif
         let alert = NSAlert()
         alert.messageText = message
         alert.informativeText = info

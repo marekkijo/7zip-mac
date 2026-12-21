@@ -42,7 +42,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         QuickLookCache.resetIfTypesChanged()
         #if DEBUG
         SelfTest.runIfRequested()
-        if ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] != nil { return }
+        EncryptionSelfTest.runIfRequested()
+        let env = ProcessInfo.processInfo.environment
+        if env["SEVENZIPMANAGER_SELFTEST"] != nil || env["SEVENZIPMANAGER_ENCTEST"] != nil { return }
         #endif
         // First run: offer the macOS settings the app needs.
         if !UserDefaults.standard.bool(forKey: "OnboardingShown") && !launchedForCommand {
@@ -114,7 +116,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func quitIfNoWindows() {
         #if DEBUG
-        if ProcessInfo.processInfo.environment["SEVENZIPMANAGER_SELFTEST"] != nil { return }
+        let env = ProcessInfo.processInfo.environment
+        if env["SEVENZIPMANAGER_SELFTEST"] != nil || env["SEVENZIPMANAGER_ENCTEST"] != nil { return }
         #endif
         guard AppSettings.quitAfterLastWindow, !OperationController.isAnyRunning, NSApp.modalWindow == nil else { return }
         let open = NSApp.windows.contains { w in
