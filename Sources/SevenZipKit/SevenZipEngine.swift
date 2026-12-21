@@ -267,6 +267,7 @@ public final class SevenZipEngine: @unchecked Sendable {
     public func add(files: [URL], to archive: URL, options: AddOptions, intoFolder: String = "",
                     job: JobController? = nil) async throws -> CommandResult {
         guard !files.isEmpty else { return CommandResult(exitCode: 0, output: "", errorOutput: "") }
+        if let problem = options.zipPasswordProblem { throw SevenZipError.failed(code: 7, message: problem.message) }
         try prepareForUpdate(archive)
         let folder = intoFolder.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         var args = ["a"] + Self.commonSwitches + ["-spd"] + workSwitch(archive) + options.switches()
@@ -314,6 +315,10 @@ public final class SevenZipEngine: @unchecked Sendable {
     @discardableResult
     public func update(archive: URL, root: URL, relativePaths: [String], archivePaths: [String]? = nil,
                        context: UpdateContext = UpdateContext(), job: JobController? = nil) async throws -> CommandResult {
+        if context.zipEncryption != nil, let pw = context.password, !pw.isEmpty,
+           let problem = ZipPasswordProblem.check(pw, method: context.zipEncryption) {
+            throw SevenZipError.failed(code: 7, message: problem.message)
+        }
         try prepareForUpdate(archive)
         let renamed = zip(archivePaths ?? relativePaths, relativePaths).filter { $0 != $1 }
         if !renamed.isEmpty {

@@ -226,6 +226,49 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(read(out.appendingPathComponent("src/a.txt")), "hello")
     }
 
+    func testZipPasswordRules() async throws {
+        XCTAssertEqual(ZipPasswordProblem.check("zażółć", method: .zipCrypto), .notASCII)
+        XCTAssertEqual(ZipPasswordProblem.check("пароль", method: .aes256), .notASCII)
+        XCTAssertEqual(ZipPasswordProblem.check("日本語", method: .aes256), .notASCII)
+        XCTAssertEqual(ZipPasswordProblem.check("emoji😀", method: .zipCrypto), .notASCII)
+        XCTAssertEqual(ZipPasswordProblem.check("tab\tx", method: .aes256), .notASCII)
+        XCTAssertEqual(ZipPasswordProblem.check(String(repeating: "x", count: 100), method: .aes256), .tooLong)
+
+        // Every password the check accepts works with 7zz.
+        let accepted: [(String, EncryptionMethod)] = [
+            (" Plain ~!#$%^&*()[]{}<>?/\\|'\"`;:,.=+-_ 7", .aes256),
+            (" Plain ~!#$%^&*()[]{}<>?/\\|'\"`;:,.=+-_ 7", .zipCrypto),
+            (String(repeating: "x", count: 99), .aes256),
+            (String(repeating: "x", count: 300), .zipCrypto),
+        ]
+        for (i, (pw, method)) in accepted.enumerated() {
+            XCTAssertNil(ZipPasswordProblem.check(pw, method: method))
+            var o = AddOptions(format: .zip)
+            o.password = pw
+            o.encryptionMethod = method
+            let arc = try await makeArchive("ok\(i).zip", options: o)
+            let r = try await engine.test(archive: arc, password: pw)
+            XCTAssertEqual(r.exitCode, 0, "\(method) \(pw.count)")
+        }
+
+        // A rejected one fails before 7zz runs, with a readable message.
+        var bad = AddOptions(format: .zip)
+        bad.password = "zażółć"
+        do {
+            _ = try await makeArchive("bad.zip", options: bad)
+            XCTFail("expected failure")
+        } catch let e as SevenZipError {
+            XCTAssertEqual(e, .failed(code: 7, message: ZipPasswordProblem.notASCII.message))
+        }
+
+        // 7z takes any password.
+        var s = AddOptions()
+        s.password = "zażółć пароль 日本語 😀\t"
+        let arc = try await makeArchive("any.7z", options: s)
+        let r = try await engine.test(archive: arc, password: s.password)
+        XCTAssertEqual(r.exitCode, 0)
+    }
+
     func testZipAESEncryption() async throws {
         var o = AddOptions(format: .zip)
         o.password = "pw"

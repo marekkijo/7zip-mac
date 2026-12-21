@@ -150,6 +150,29 @@ public enum EncryptionMethod: String, CaseIterable, Codable, Identifiable, Senda
     public var id: String { rawValue }
 }
 
+/// Why 7-Zip can't encrypt a zip with a password. As in Windows 7-Zip, zip
+/// passwords may use only printable ASCII (7zz fails with E_INVALIDARG otherwise),
+/// and AES-256 takes at most 99 characters. 7z takes any password.
+public enum ZipPasswordProblem: Equatable, Sendable {
+    case notASCII
+    case tooLong
+
+    public static let maxAESLength = 99
+
+    public static func check(_ password: String, method: EncryptionMethod?) -> ZipPasswordProblem? {
+        if password.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value > 0x7F }) { return .notASCII }
+        if method == .aes256, password.unicodeScalars.count > maxAESLength { return .tooLong }
+        return nil
+    }
+
+    public var message: String {
+        switch self {
+        case .notASCII: return String(localized: "Use only English letters, numbers and special characters (!, #, $, …) for password")
+        case .tooLong: return String(localized: "Password is too long")
+        }
+    }
+}
+
 /// Update modes from the Windows "Add to Archive" dialog.
 public enum UpdateMode: String, CaseIterable, Codable, Identifiable, Sendable {
     case addAndReplace
@@ -275,6 +298,12 @@ public struct AddOptions: Codable, Equatable, Sendable {
         self.format = format
         self.method = format.defaultMethod
         self.encryptionMethod = format == .zip ? .zipCrypto : .aes256
+    }
+
+    /// A password 7-Zip can't encrypt this zip with (nil for other formats).
+    public var zipPasswordProblem: ZipPasswordProblem? {
+        guard format == .zip, let pw = password, !pw.isEmpty else { return nil }
+        return ZipPasswordProblem.check(pw, method: encryptionMethod)
     }
 
     /// Switches for `7zz a`.

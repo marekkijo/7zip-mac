@@ -104229,6 +104229,460 @@
         }
       }
     },
+    "Password is too long": {
+      "localizations": {
+        "an": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A clau ye masiau larga."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلمة المرور طويلة جداً"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifrə şox uzundur"
+          }
+        },
+        "ba": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль бик оҙон"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль занадта доўгі"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Паролата е твърде дълга"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পাসওয়ার্ডটি খুব বেশী বড় হয়েছে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contrasenya és massa llarga"
+          }
+        },
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تێپەڕەوشە زۆر درێژە"
+          }
+        },
+        "co": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A parolla d’intesa hè troppu longa"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heslo je příliš dlouhé"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adgangskoden er for lang"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Passwort ist zu lang."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο κωδικός είναι πολύ μεγάλος."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña es demasiado larga."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parool on liiga pikk."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarhitza luzeegia da"
+          }
+        },
+        "ext": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conseña tieni largura'n demasía"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمزعبور خیلی بلند است"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liian pitkä salasana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mot de passe est trop long"
+          }
+        },
+        "fur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La peraule clâf e je masse lungje"
+          }
+        },
+        "fy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachtwurd is te lang"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tá an focal faire rófhada"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O contrasinal é moi longo"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કૂટશબ્દ ખૂબ જ મોટું છે"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסיסמה ארוכה מדי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कूटशब्द बहुत ज्यादा बड़ा है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lozinka je preduga"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A jelszó túl hosszú"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գաղտնաբառը չափազանց երկար է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kata sandi terlalu panjang"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aðgangsorðið er of langt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La password è troppo lunga"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードが長過ぎます"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პაროლი მეტისმეტად გრძელია"
+          }
+        },
+        "kaa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol dım uzın"
+          }
+        },
+        "kab": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awal uffir ɣezzif aṭas"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кілтсөз өте ұзақ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호가 너무 깁니다."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Купуя-белги өтө узун"
+          }
+        },
+        "lij": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paròlla d'ordine tròppo longa"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slaptažodis yra per ilgas"
+          }
+        },
+        "mn-Mong": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ᠨᠢᠭᠤᠴᠠ ᠨᠣᠮᠧᠷ ᠨᠢ ᠬᠡᠲᠦᠷᠬᠡᠢ ᠤᠷᠲᠤ"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passordet er for langt"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachtwoord is te lang"
+          }
+        },
+        "nn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passordet er for langt"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਪਾਸਵਰਡ ਬਹੁੱਤ ਲੰਬਾ ਹੈ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasło jest zbyt długie"
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تېرنويې ډېره اوږده ده"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A palavra-passe é muito comprida"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A senha é muito longa"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parola este prea lungă"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль слишком длинный"
+          }
+        },
+        "sa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कूटशब्दम् अत्यधिक विशाल अस्ति"
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "මුරපදය දිග වැඩිය"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heslo je príliš dlhé"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geslo je predolgo"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лозинка је предугачка"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lozinka je predugačka"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lösenordet är för långt"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nywila ni ndefu kupindukia"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гузарвожа хеле дароз аст"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รห้สผ่านยาวเกินไป"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol gaty uzyn"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parola çok uzun"
+          }
+        },
+        "tt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серсүз артык озын"
+          }
+        },
+        "ug": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئىم بەك ئۇزۇن"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль занадто довгий"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol juda uzun!"
+          }
+        },
+        "uz-Cyrl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Парол жуда узун!"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mật khẩu quá dài"
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ọ̀rọ̀ aṣínà ti gùn ju"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码过长"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密碼太長"
+          }
+        }
+      }
+    },
     "Password:": {
       "localizations": {
         "ar": {
@@ -147619,6 +148073,460 @@
           "stringUnit": {
             "state": "translated",
             "value": "如果檔案夾已存在，則使用新的檔案夾（「名稱 2」）"
+          }
+        }
+      }
+    },
+    "Use only English letters, numbers and special characters (!, #, $, …) for password": {
+      "localizations": {
+        "an": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emplega en a clau nomás as letras de l'alfabeto anglés, numeros y caracters especials (!, #, $, …)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم فقط حروف إنجليزية و أرقام وعلامات خاصة (!,#,,$ …) لكلمة المرور"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifrə üçün yalnız latın hərfləri, rəqəmlər və xüsusi işarələr istifadə edin (!, #, $, …)"
+          }
+        },
+        "ba": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль өсөн тик латин хәрефтәрен, һандарҙы һәм махсус символдарҙы (!, #, $, …) ҡулланығыҙ"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для пароля выкарыстайце толькі знакі лацінскага алфавіту, лічбы і адмысловыя знакі (!, #, $, …)"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За паролата си използвайте само латински букви, цифри и специални символи (!, #, $, …)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শুধু ইংলিশ বর্ণ, সংখ্যা এবং বিশেষ বর্ণ (!, #, $, …) পাসওয়ার্ড হিসেবে ব্যবহার করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la contrasenya utilitzeu només lletres (sense accents), números i caràcters especials (!, #, $…)"
+          }
+        },
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تەنها پیتە ئینگلیزییەکان، ژمارە و نووسە تیبەتییەکان ($، %، #) بۆ تێپەڕەوشە بەکاربهێنە"
+          }
+        },
+        "co": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impiegate solu : lettere senza aletta, cifri è segni particulari (!, #, $, …) per a parolla d’intesa"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro heslo použijte pouze anglická písmena, číslice a speciální znaky (!, #, $, …)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brug kun engelske bogstaver, numre og specialtegn (!, #, $, …) til adgangskoden"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte nur Buchstaben des englischen Alphabets, Ziffern und Sonderzeichen (!, #, $, …) im Passwort verwenden!"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρησιμοποιήστε μόνο Αγγλικά γράμματα, αριθμούς και ειδικούς χαρακτήρες (!, #, …) για κωδικό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa solo letras en inglés, números y caracteres especiales (!, #, $, …) para la contraseña"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasutage paroolis ainult inglise keele tähti, numbreid ja erimärke (!, #, $, …)."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erabili bakarrik Ingelerazko hizkiak, zenbakiak eta hizki bereziak (!, #, $, …) sarhitzarentzat"
+          }
+        },
+        "ext": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usi sólu letras ingresas, númirus i caráteris especialis (!, #, $, …) pala conseña"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فقط از حروف انگليسى، اعداد و علامت‌هاى خاص (!، #، $، …) در رمزعبور استفاده كنيد"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käytä salasanassa vain englanninkielisiä kirjaimia, numeroita ja erikoismerkkejä (!, #, $, …)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour le mot de passe, n'utiliser que des lettres non accentuées, des chiffres et des caractères spéciaux (!, #, $, …)"
+          }
+        },
+        "fur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopre dome lis letaris inglesis (no acentadis), i numars e i caratars speciâi (!, #, $, …) inte peraule clâf"
+          }
+        },
+        "fy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brûk allinne ingelske letters, nûmers en spesjale karakters (!, #, $, …) foar it wachtwurd"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bain feidhm as litreacha gan síntí fada, uimhreacha agus carachtair shainiúla (!, #, $, …)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa só letras latinas, números e caracteres especiais (!, #, $, …) para o contrasinal"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કૂટશબ્દ માટે ફક્ત ઇંગ્લિશ વર્ણમાલા, અંકો અને વિશેષ અક્ષરોં (!, #, $, …) નો જ ઉપયોગ કરો"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השתמש רק באותיות אנגליות, מספרים ותווים מיוחדים (!, #, $, …) עבור סיסמה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कूटशब्द के लिये सिर्फ़ इंग्लिश वर्णमाला, अंको और विशेष अक्षरों (!, #, $, …) का ही उपयोग करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koristite samo engleska slova, brojeve i specijalne znake (!, #, $, …) za lozinku"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csak ékezetmentes karaktereket, számokat és speciális karaktereket (!, #, $, …) használjon a jelszavaknak"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գաղտնաբառի համար օգտագործեք միայն լատիներեն տառեր, թվեր և հատուկ նշաններ (!, #, $, …)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakanlah hanya huruf Indonesia, nomor dan karakter khusus (!, #, $, …) untuk kata sandi"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notaðu einungis enska stafi, tölur og sérstök rittákn (!, #, $, …) í aðgangsorðunum"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per la password, utilizzare solo lettere ASCII, numeri e caratteri speciali (!, #, $, …)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードには半角英数記号 (!, #, $, …) のみを使用してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პაროლად შეიყვანეთ მხოლოდ ლათინური ასოები, ციფრები და განსაკუთერებული სიმბოლოები (!, #, $, …)"
+          }
+        },
+        "kaa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol ushın tek latın a'lipbesi ha'riplerin, sanlar ha'm arnawlı simvollardı (!, #, $, …) paydalanın'"
+          }
+        },
+        "kab": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seqdec kan isekkilen n Tlaṭinit, Imḍanen akked isekkilen Imeẓliyen (!, #, $, …) i wawal Uffir"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кілтсөзге тек ағылшын әліпбиін пайдаланыңыз, сандар және арнайы нышандар (!, #, $, …)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호는 영어, 숫자 및 특수 문자 (!, #, $, …)만 사용"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Купуя-белги үчүн латын алфавитиндеги символдорду гана колдонуңуз,сандарды жана атайын (!, #, $, …) символдорун"
+          }
+        },
+        "lij": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deuvia solo segni de l'ingleize, numeri e carateri speciali (!, #, $, …) pe-a paròlla d'ordine"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slaptažodžiui naudokite tik lotyniškas raides, numerius bei specialiuosius simbolius (!, #, $, …)"
+          }
+        },
+        "mn-Mong": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ᠨᠢᠭᠤᠴᠠ ᠨᠣᠮᠧᠷ ᠨᠢ ᠵᠥᠪᠬᠡᠨ ᠠᠩᠭ᠍ᠯᠢ ᠬᠡᠯᠡ ᠪᠣᠯᠣᠨ ᠲᠣᠭ᠎ᠠ ᠬᠢᠭᠡᠳ ᠣᠨᠴᠠᠭᠠᠢ ᠲᠡᠮᠳᠡᠭ (!、#、$…)"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kan bare bruke engelske bokstaver, tall eller spesialtegn (!, #, $, …) i passordet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik alleen alfanumerieke en speciale karakters (!, #, $, …) voor het wachtwoord"
+          }
+        },
+        "nn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bruk berre Engelske bokstavar, tal og spesielle teikn (!, #, $, …) i passordet"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਪਾਸਵਰਡ ਲਈ ਸਿਰਫ਼ ਅੰਗ੍ਰੇਜ਼ੀ ਅੱਖਰ, ਅੰਕ, ਅਤੇ ਖ਼ਾਸ ਅੱਖਰਾਂ (!, #, $, …) ਦੀ ਹੀ ਵਰਤੋਂ ਕਰੋ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W haśle używaj tylko liter alfabetu angielskiego, cyfr i znaków specjalnych (!, #, $, …)"
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تېرنويې لپاره يوازې انګريزي توري، شمېرې او ځانګړي لوښې (!, #, $, …) وکاروئ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para a palavra-passe, utilize apenas letras Inglesas, números e os caracteres especiais (!, #, $, …)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar apenas letras em inglês, números e caracteres especiais (!, #, $, …) para a senha"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilizaţi numai litere, cifre şi caracterele speciale (!, #, $, …) pentru parolă"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для пароля используйте только символы латинского алфавита, цифры и специальные символы (!, #, $, …)"
+          }
+        },
+        "sa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कूटशब्दम् के लिये मात्र इंग्लिश वर्णमाला, अंकाः और विशेष अक्षरों (!, #, $, …) का ही उपयोग कुरु"
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "මුරපද සඳහා ඉංග්‍රිසි අකුරු, ඉලක්කම් සහ විශේෂිත සංකේත පමණක් භාවිතා කරන්න (!, #, $, …)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Používajte len písmená bez diakritiky, čísla a špeciálne znaky (!, #, $, …)"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za geslo uporabite le črke, številke in posebne znake angleške abecede (!, #, $,…)"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Користи само енглеска слова, бројева и специјалних знакова (!, #, $, …) За лозинке"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koristi samo engleska slova, brojeva i specijalnih znakova (!, #, $, …) Za lozinke"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd endast engelska bokstäver, siffror och specialtecken (!, #, $, …) till lösenord"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tumia tu herufi za Kiingereza, nambari na vibambo spesheli (!, #, $, …) katika nywila"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барои гузарвожа танҳо аломатҳои лотинӣ, рақамҳо ва аломатҳои махсусро истифода баред (!, #, $,…)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งรหัสผ่านด้วยอักษรภาษาอังกฤษ หรืออักขระ (!, #, $, …)"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol üçin diňe Iňlis harplary, sifrlar we ýörite siýmbollar (!, #, $, …) ulanmaly"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parolada yalnızca İngilizce harf, sayı ve özel karakterleri (!, #, $, …) kullanabilirsiniz"
+          }
+        },
+        "tt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серсүз өчен латин хәрефләрен, саннарны һәм махсус символларны (!, #, $, …) гына кулланыгыз"
+          }
+        },
+        "ug": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（!、#、$…）ئىمغا ئىنگلىزچە ھەرپ، سان ۋە ئالاھىدە ھەرپ-بەلگىلەرلا ئىشلىتىلىدۇ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для паролю використовуйте лише англійські літери, цифри та спеціальні символи (!, #, $, …)"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol uchun faqat inglizcha harflar, raqamlar va maxsus belgilar (!, #, $, …)dan foydalaning."
+          }
+        },
+        "uz-Cyrl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Парол учун фақат инглизча ҳарфлар, рақамлар ва махсус белгилар (!, #, $, …)дан фойдаланинг."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ đặt mật khẩu bằng tiếng Anh, số và những kí tự đặc biệt (!, #, $, …) cho mật khẩu"
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lò ábídí, iye tàbí aami Gẹ̀ẹ́sì nìkan (!, #, $, …) fun ọ̀rọ̀ aṣínà"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码只允许英文字符，数字，以及特殊字符 (!、#、$…)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅能使用英文字母、數字和特殊字元 (!, #, $, …) 當作密碼"
           }
         }
       }
