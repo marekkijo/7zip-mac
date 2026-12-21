@@ -195,6 +195,37 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(read(out.appendingPathComponent("src/a.txt")), "hello")
     }
 
+    func testAddToArchiveWithEncryptedFilesKeepsThemEncrypted() async throws {
+        var o = AddOptions()
+        o.password = "pw"
+        let arc = try await makeArchive("encadd.7z", options: o)
+        let listing = try await engine.list(archive: arc)  // names readable, no password needed
+        let item = try XCTUnwrap(listing.smallestEncryptedFile)
+
+        // The archive window checks the password against one encrypted file first.
+        do {
+            try await engine.test(archive: arc, items: [item.archivePath], password: "bad")
+            XCTFail("expected wrong password")
+        } catch let e as SevenZipError {
+            if case .wrongPassword = e {} else { XCTFail("unexpected \(e)") }
+        }
+        try await engine.test(archive: arc, items: [item.archivePath], password: "pw")
+
+        let extra = dir.appendingPathComponent("extra.txt")
+        try "extra".write(to: extra, atomically: true, encoding: .utf8)
+        var add = AddOptions()
+        add.password = "pw"
+        add.encryptFileNames = false
+        try await engine.add(files: [extra], to: arc, options: add)
+
+        let l = try await engine.list(archive: arc)
+        XCTAssertTrue(try XCTUnwrap(l.node(at: "extra.txt")).encrypted)
+        let out = dir.appendingPathComponent("out")
+        try await engine.extract(archive: arc, to: out, overwrite: .overwrite, password: "pw")
+        XCTAssertEqual(read(out.appendingPathComponent("extra.txt")), "extra")
+        XCTAssertEqual(read(out.appendingPathComponent("src/a.txt")), "hello")
+    }
+
     func testZipAESEncryption() async throws {
         var o = AddOptions(format: .zip)
         o.password = "pw"

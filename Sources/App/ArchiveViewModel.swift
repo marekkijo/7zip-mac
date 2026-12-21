@@ -1148,9 +1148,10 @@ final class ArchiveViewModel: ObservableObject {
             if let m = listing?.zipEncryption { options.encryptionMethod = m }
             do {
                 try await withPassword(title: String(localized: "Adding to \(archiveName)…"), kind: .compressing) { pw, c in
+                    let key = try await self.passwordForNewItems(pw, c)
                     var o = options
-                    if let pw {
-                        o.password = pw
+                    if let key {
+                        o.password = key
                         o.encryptFileNames = self.headersEncrypted
                     }
                     let out = self.archiveURL
@@ -1164,6 +1165,24 @@ final class ArchiveViewModel: ObservableObject {
                 Prompts.showError(error, title: String(localized: "Cannot add files"), window: window)
             }
         }
+    }
+
+    /// The password new items are encrypted with. An archive with readable names
+    /// but encrypted files opens without a password, so it is asked for here and
+    /// checked against an encrypted file first; otherwise the added files would be
+    /// stored unencrypted. A wrong one throws `.wrongPassword` (asked again).
+    private func passwordForNewItems(_ pw: String?, _ c: OperationController) async throws -> String? {
+        guard password == nil, let item = listing?.smallestEncryptedFile else { return pw }
+        let key: String
+        if let pw {
+            key = pw
+        } else {
+            guard let entered = await c.askPassword() else { throw SevenZipError.cancelled }
+            key = entered
+        }
+        guard !key.isEmpty else { throw SevenZipError.wrongPassword("") }
+        try await engine.test(archive: archiveURL, items: [item.archivePath], password: key)
+        return key
     }
 
     /// Answer "… to All" given in the replace dialog during the current drag: the
