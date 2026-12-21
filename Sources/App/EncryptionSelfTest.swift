@@ -11,7 +11,10 @@ import SevenZipKit
 /// the original password. Prints "ENCTEST PASS" or "ENCTEST FAIL" and quits.
 @MainActor
 enum EncryptionSelfTest {
-    static let password = "Zażółć gęślą jaźń 7"
+    /// 7zz accepts only ASCII passwords for zip.
+    static func password(for format: ArchiveFormat) -> String {
+        format == .zip ? "Zip pass 7" : "Zażółć gęślą jaźń 7"
+    }
 
     static func runIfRequested() {
         guard ProcessInfo.processInfo.environment["SEVENZIPMANAGER_ENCTEST"] != nil else { return }
@@ -61,7 +64,7 @@ enum EncryptionSelfTest {
         for c in cases {
             let arc = dir.appendingPathComponent(c.name)
             var o = AddOptions(format: c.format)
-            o.password = password
+            o.password = Self.password(for: c.format)
             o.encryptFileNames = c.encryptNames
             if let m = c.zipMethod { o.encryptionMethod = m }
             if c.format == .sevenZip { o.solidBlock = .solid }
@@ -83,6 +86,7 @@ enum EncryptionSelfTest {
             if !cond() { out("\(c.name): timeout waiting for \(what)") }
             return cond()
         }
+        let password = Self.password(for: c.format)
         // Answers for every password prompt in this case (opening, then adding).
         Prompts.debugPasswords = (c.firstAnswerWrong ? ["wrong"] : []) + Array(repeating: password, count: 4)
         defer { Prompts.debugPasswords = nil }
